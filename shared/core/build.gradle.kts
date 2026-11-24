@@ -13,6 +13,7 @@ kotlin {
         minSdk = 26
         withHostTestBuilder {}
     }
+    jvm()
     if (iosEnabled) {
         iosArm64()
         iosSimulatorArm64()

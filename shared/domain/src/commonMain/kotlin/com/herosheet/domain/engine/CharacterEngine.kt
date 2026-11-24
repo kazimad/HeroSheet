@@ -1,0 +1,518 @@
+package com.herosheet.domain.engine
+
+import com.herosheet.domain.formula.FormulaContext
+import com.herosheet.domain.formula.Formulas
+import com.herosheet.domain.model.Ability
+import com.herosheet.domain.model.AbilityScoreGrant
+import com.herosheet.domain.model.AbilityScoreTemplate
+import com.herosheet.domain.model.ActionGrant
+import com.herosheet.domain.model.BackgroundDef
+import com.herosheet.domain.model.CastingProgression
+import com.herosheet.domain.model.Character
+import com.herosheet.domain.model.ChoiceGrant
+import com.herosheet.domain.model.ClassDef
+import com.herosheet.domain.model.Entity
+import com.herosheet.domain.model.FeatDef
+import com.herosheet.domain.model.FeatGrant
+import com.herosheet.domain.model.FeatTemplate
+import com.herosheet.domain.model.Feature
+import com.herosheet.domain.model.FeatureTemplate
+import com.herosheet.domain.model.Grant
+import com.herosheet.domain.model.ItemDef
+import com.herosheet.domain.model.ItemTemplate
+import com.herosheet.domain.model.ModifierGrant
+import com.herosheet.domain.model.ProficiencyGrant
+import com.herosheet.domain.model.ProficiencyTemplate
+import com.herosheet.domain.model.ResistanceGrant
+import com.herosheet.domain.model.ResourceGrant
+import com.herosheet.domain.model.SenseGrant
+import com.herosheet.domain.model.SpeciesDef
+import com.herosheet.domain.model.SpeedGrant
+import com.herosheet.domain.model.SpellGrant
+import com.herosheet.domain.model.SpellTemplate
+import com.herosheet.domain.model.SubclassDef
+import com.herosheet.domain.model.SubclassTemplate
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlin.math.min
+
+/**
+ * Pure rules engine implementing "How the sheet is computed" (docs/data-model/README.md §15):
+ * collect active features -> apply grants -> derived values -> modifiers -> overrides.
+ *
+ * Unknown IDs never crash the computation: they are reported in [CharacterSheet.unresolved].
+ * Malformed formulas throw [com.herosheet.domain.formula.FormulaException] naming the entity.
+ */
+class CharacterEngine(
+    private val index: ContentIndex,
+) {
+    private class Active(
+        val key: String,
+        val feature: Feature,
+        val classLevel: Int,
+        val cls: ClassDef?,
+        val sourceId: String,
+        val listed: Boolean = true,
+    )
+
+    private class Pending<T>(
+        val grant: T,
+        val classLevel: Int,
+        val cls: ClassDef?,
+        val sourceId: String,
+    )
+
+    fun compute(character: Character): CharacterSheet {
+        val b = character.build
+        val unresolved = mutableSetOf<String>()
+        val warnings = mutableListOf<String>()
+        val pending = mutableListOf<PendingChoice>()
+
+        fun lookup(id: String): Entity? = index[id].also { if (it == null) unresolved += id }
+
+        fun <T : Entity> lookupAs(id: String, cast: (Entity) -> T?): T? {
+            val entity = lookup(id) ?: return null
+            return cast(entity) ?: run {
+                unresolved += id
+                warnings += "$id exists but has an unexpected type (${entity::class.simpleName})."
+                null
+            }
+        }
+
+        fun noteRef(id: String) {
+            if (!id.startsWith("ref:")) lookup(id)
+        }
+
+        val classes = b.classes
+        val totalLevel = classes.sumOf { it.level }.coerceAtLeast(1)
+        if (classes.any { it.level !in 1..20 } || classes.sumOf { it.level } > 20) {
+            warnings += "Class levels should be within 1..20 (total at most 20)."
+        }
+        val prof = 2 + (totalLevel - 1) / 4
+
+        // 1. Collect active features.
+        val active = mutableListOf<Active>()
+
+        fun addOwner(
+            id: String,
+            name: String,
+            grants: List<Grant>,
+            level: Int,
+            cls: ClassDef?,
+            listed: Boolean = true,
+        ) {
+            active += Active(id, Feature(id = id, name = name, grants = grants), level, cls, id, listed)
+        }
+
+        val species = lookupAs(b.speciesId) { it as? SpeciesDef }
+        species?.features?.forEach { active += Active(it.id, it, totalLevel, null, species.id) }
+        val background = lookupAs(b.backgroundId) { it as? BackgroundDef }
+        background?.let { addOwner(it.id, it.name, it.grants, totalLevel, null) }
+
+        val classDefs = classes.map { cl -> lookupAs(cl.classId) { it as? ClassDef } }
+        classes.forEachIndexed { i, cl ->
+            val cls = classDefs[i] ?: return@forEachIndexed
+            val classGrants = if (i == 0) cls.startingGrants else cls.multiclass?.grants.orEmpty()
+            if (classGrants.isNotEmpty()) {
+                addOwner(cls.id, "Class proficiencies", classGrants, cl.level, cls, listed = false)
+            }
+            cls.features
+                .filter { (it.level ?: 1) <= cl.level }
+                .forEach { active += Active(it.id, it, cl.level, cls, cls.id) }
+            val sub = cl.subclassId?.let { id -> lookupAs(id) { it as? SubclassDef } }
+            sub
+                ?.features
+                ?.filter { (it.level ?: 1) <= cl.level }
+                ?.forEach { active += Active(it.id, it, cl.level, cls, sub.id) }
+        }
+        for (ft in b.feats) {
+            val feat = lookupAs(ft.id) { it as? FeatDef } ?: continue
+            addOwner(feat.id, feat.name, feat.grants, totalLevel, null)
+        }
+
+        // `replaces`: an active feature replaces another one, which then contributes nothing.
+        val replaced = active.mapNotNull { it.feature.replaces }.toSet()
+        val effective = active.filter { it.feature.id !in replaced }
+
+        // 2. Apply grants.
+        val scores = Ability.entries.associateWith { b.abilityScores.base[it] ?: 10 }.toMutableMap()
+        val profs = mutableMapOf<String, MutableSet<String>>()
+        val expertise = mutableSetOf<String>()
+        val resources = mutableListOf<Pending<ResourceGrant>>()
+        val modifiers = mutableListOf<Pending<ModifierGrant>>()
+        val actions = mutableListOf<Pending<ActionGrant>>()
+        val speedGrants = mutableListOf<Pending<SpeedGrant>>()
+        val alwaysPrepared = mutableSetOf<String>()
+        val granted = mutableSetOf<String>()
+        val senses = mutableMapOf<String, Int>()
+        val resist = mutableSetOf<String>()
+
+        for (a in effective) {
+            for (g in a.feature.grants) {
+                when (g) {
+                    is ProficiencyGrant -> {
+                        profs.getOrPut(g.kind) { mutableSetOf() }.addAll(g.ids)
+                        if (g.expertise) expertise.addAll(g.ids)
+                    }
+                    is ChoiceGrant -> {
+                        val key = "${a.key}#${g.id}"
+                        val picked = b.choices[key].orEmpty()
+                        if (picked.isEmpty()) {
+                            pending += PendingChoice(key, g.prompt, g.choose, 0, PendingReason.MISSING)
+                            continue
+                        }
+                        if (picked.size != g.choose) {
+                            pending +=
+                                PendingChoice(
+                                    key,
+                                    g.prompt,
+                                    g.choose,
+                                    picked.size,
+                                    PendingReason.INCOMPLETE,
+                                    "picked ${picked.size} of ${g.choose}",
+                                )
+                        }
+                        val offered = g.from.options
+                        if (offered != null) {
+                            val bad = picked.filter { it !in offered }.distinct()
+                            if (bad.isNotEmpty()) {
+                                pending +=
+                                    PendingChoice(
+                                        key,
+                                        g.prompt,
+                                        g.choose,
+                                        picked.size,
+                                        PendingReason.INVALID,
+                                        "not offered: ${bad.joinToString()}",
+                                    )
+                            }
+                        }
+                        when (val t = g.grant) {
+                            is ProficiencyTemplate -> {
+                                profs.getOrPut(t.kind) { mutableSetOf() }.addAll(picked)
+                                if (t.expertise) expertise.addAll(picked)
+                            }
+                            is AbilityScoreTemplate -> {
+                                // Rule (ADR-006): no single score may be raised by more than +2 by one choice.
+                                val perAbility = picked.groupingBy { it }.eachCount()
+                                if (perAbility.values.any { it * t.amount > 2 }) {
+                                    pending +=
+                                        PendingChoice(
+                                            key,
+                                            g.prompt,
+                                            g.choose,
+                                            picked.size,
+                                            PendingReason.INVALID,
+                                            "a score cannot be raised by more than 2 with one choice",
+                                        )
+                                }
+                                for (p in picked) {
+                                    Ability.fromId(p.substringAfterLast('/'))?.let { ab ->
+                                        scores[ab] = scores.getValue(ab) + t.amount
+                                    }
+                                }
+                            }
+                            is SpellTemplate -> {
+                                picked.forEach(::noteRef)
+                                if (t.alwaysPrepared) alwaysPrepared += picked else granted += picked
+                            }
+                            FeatTemplate, SubclassTemplate, ItemTemplate, FeatureTemplate -> picked.forEach(::noteRef)
+                        }
+                    }
+                    is AbilityScoreGrant -> for ((ab, amount) in g.bonus) {
+                        val raised = scores.getValue(ab) + amount
+                        scores[ab] = if (g.max != null) min(raised, maxOf(g.max, scores.getValue(ab))) else raised
+                    }
+                    is SpellGrant -> {
+                        g.ids.forEach { lookup(it) }
+                        if (g.alwaysPrepared) alwaysPrepared += g.ids else granted += g.ids
+                    }
+                    is ResourceGrant -> resources += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is ModifierGrant -> modifiers += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is SenseGrant -> senses[g.sense] = maxOf(senses[g.sense] ?: 0, g.range)
+                    is SpeedGrant -> speedGrants += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is ResistanceGrant -> resist += g.damageTypes
+                    is FeatGrant -> lookup(g.id)
+                    is ActionGrant -> actions += Pending(g, a.classLevel, a.cls, a.feature.id)
+                }
+            }
+        }
+
+        fun ctx(classLevel: Int, cls: ClassDef?): FormulaContext {
+            val vars =
+                mutableMapOf(
+                    "level" to totalLevel.toDouble(),
+                    "class_level" to classLevel.toDouble(),
+                    "prof" to prof.toDouble(),
+                )
+            for (ab in Ability.entries) {
+                vars[ab.id] = scores.getValue(ab).toDouble()
+                vars["${ab.id}_mod"] = mod(scores.getValue(ab)).toDouble()
+            }
+            val spellAbility =
+                cls?.spellcasting?.ability
+                    ?: classDefs.firstNotNullOfOrNull { it?.spellcasting?.ability }
+            if (spellAbility != null) vars["spell_mod"] = mod(scores.getValue(spellAbility)).toDouble()
+            val cols =
+                cls?.let { c ->
+                    c.columns.mapValues { (_, cells) -> cells.getOrNull(classLevel - 1)?.asDouble() }
+                }
+            return FormulaContext(vars, cols)
+        }
+
+        fun eval(formula: String, classLevel: Int, cls: ClassDef?, entityId: String): Int =
+            Formulas.evaluateInt(formula, ctx(classLevel, cls), entityId)
+
+        // 3. Derived values.
+        val mods = Ability.entries.associateWith { mod(scores.getValue(it)) }
+
+        val modTotals = mutableMapOf<String, Int>()
+        val conditional = mutableListOf<ConditionalModifier>()
+        for (m in modifiers) {
+            val value = eval(m.grant.value, m.classLevel, m.cls, m.sourceId)
+            val cond = m.grant.condition
+            // Auras apply only to the character itself in the MVP (ADR-008).
+            if (cond == null || cond == "aura") {
+                modTotals[m.grant.target] = (modTotals[m.grant.target] ?: 0) + value
+            } else {
+                conditional += ConditionalModifier(m.grant.target, value, cond, m.sourceId)
+            }
+        }
+
+        fun modOf(target: String) = modTotals[target] ?: 0
+        val overrides = character.overrides.associate { it.target to it.value }
+
+        fun ov(target: String, computed: Int) = overrides[target] ?: computed
+
+        // Hit points.
+        var hp = 0
+        val hitDice = mutableMapOf<Int, Int>()
+        classes.forEachIndexed { i, cl ->
+            val cls = classDefs[i] ?: return@forEachIndexed
+            val die = cls.hitDie
+            hitDice[die] = (hitDice[die] ?: 0) + cl.level
+            for (lvl in 1..cl.level) {
+                val base =
+                    when {
+                        i == 0 && lvl == 1 -> die
+                        cl.hpRolls.size >= lvl -> cl.hpRolls[lvl - 1]
+                        else -> die / 2 + 1
+                    }
+                hp += base + mods.getValue(Ability.CON)
+            }
+        }
+        val hpMax = ov("hp_max", hp + modOf("hp_max"))
+
+        // Saves and skills.
+        val saveProfs = profs["save"].orEmpty()
+        val saves =
+            Ability.entries.associateWith { ab ->
+                ov(
+                    "save:${ab.id}",
+                    mods.getValue(ab) + (if ("ref:save/${ab.id}" in saveProfs) prof else 0) + modOf("save:${ab.id}"),
+                )
+            }
+        val skillProfs = profs["skill"].orEmpty()
+        val skills =
+            SKILL_ABILITIES.mapKeys { "ref:skill/${it.key}" }.entries.associate { (id, ab) ->
+                val short = id.substringAfterLast('/')
+                val proficient = id in skillProfs
+                val expert = id in expertise
+                val bonus =
+                    mods.getValue(ab) + (
+                        if (expert) {
+                            prof * 2
+                        } else if (proficient) {
+                            prof
+                        } else {
+                            0
+                        }
+                    ) +
+                        modOf("skill:$short") + modOf("skill:$id")
+                id to SkillBonus(id, ab, ov("skill:$short", bonus), proficient || expert, expert)
+            }
+
+        // Spellcasting.
+        val casterEntries =
+            classes.mapIndexedNotNull { i, cl ->
+                classDefs[i]?.let { cls -> cls.spellcasting?.let { sc -> Triple(cl, cls, sc) } }
+            }
+        val slotCasters =
+            casterEntries.filter {
+                it.third.progression in
+                    setOf(CastingProgression.FULL, CastingProgression.HALF, CastingProgression.THIRD)
+            }
+        val multiclassCasting = slotCasters.size > 1
+        val casterLevel =
+            slotCasters.sumOf { (cl, _, sc) ->
+                SpellSlots.casterLevel(sc.progression, cl.level, character.ruleset, multiclassCasting)
+            }
+        val slots = SpellSlots.forCasterLevel(casterLevel)
+        val pact =
+            casterEntries.firstOrNull { it.third.progression == CastingProgression.PACT }?.let { (cl, cls, _) ->
+                val count =
+                    cls.columns["pact_slots"]
+                        ?.getOrNull(cl.level - 1)
+                        ?.asDouble()
+                        ?.toInt()
+                val level =
+                    cls.columns["pact_slot_level"]
+                        ?.getOrNull(cl.level - 1)
+                        ?.asDouble()
+                        ?.toInt()
+                if (count != null && level != null && count > 0) PactSlots(count, level) else null
+            }
+        val casting =
+            casterEntries.map { (cl, cls, sc) ->
+                val abilityMod = mods.getValue(sc.ability)
+                ClassSpellcasting(
+                    classId = cls.id,
+                    ability = sc.ability,
+                    spellDc = ov("spell_dc", 8 + prof + abilityMod + modOf("spell_dc")),
+                    spellAttack = ov("spell_attack", prof + abilityMod + modOf("spell_attack")),
+                    cantripsKnown = sc.cantripsKnown.getOrNull(cl.level - 1),
+                    spellsPrepared =
+                        when (val sp = sc.spellsPrepared) {
+                            null, JsonNull -> null
+                            is JsonArray -> sp.getOrNull(cl.level - 1)?.let { (it as? JsonPrimitive)?.intOrNull }
+                            is JsonPrimitive -> eval(sp.content, cl.level, cls, cls.id)
+                            else -> null
+                        },
+                )
+            }
+
+        // Resources, actions, speed.
+        val resourceInfos =
+            resources.map { r ->
+                ResourceInfo(
+                    id = r.grant.id,
+                    name = r.grant.name,
+                    max = eval(r.grant.max, r.classLevel, r.cls, r.sourceId),
+                    recharge = r.grant.recharge,
+                    die = r.grant.die,
+                    sourceId = r.sourceId,
+                )
+            }
+        val actionInfos =
+            actions.map { a ->
+                ActionInfo(
+                    name = a.grant.name,
+                    actionType = a.grant.actionType,
+                    description = a.grant.description,
+                    maxUses = a.grant.uses?.let { eval(it.max, a.classLevel, a.cls, a.sourceId) },
+                    recharge = a.grant.uses?.recharge,
+                    resourceId = a.grant.uses?.resourceId,
+                    sourceId = a.sourceId,
+                )
+            }
+        val speeds = mutableMapOf("walk" to (species?.speed ?: 30))
+        for (s in speedGrants) speeds[s.grant.mode] = eval(s.grant.value, s.classLevel, s.cls, s.sourceId)
+        speeds["walk"] = ov("speed", speeds.getValue("walk") + modOf("speed"))
+
+        // Armor class from equipped inventory.
+        val unresolvedInventory = mutableListOf<String>()
+        var armor: ItemDef? = null
+        var shieldBonus = 0
+        for (entry in character.state.inventory.filter { it.equipped && it.id != null }) {
+            val item = index.find<ItemDef>(entry.id!!)
+            if (item == null) {
+                unresolvedInventory += entry.id
+                continue
+            }
+            when {
+                item.category == "armor" && item.armor != null -> armor = item
+                item.category == "shield" -> shieldBonus += item.armor?.baseAc ?: 2
+            }
+        }
+        val dex = mods.getValue(Ability.DEX)
+        val baseAc = armor?.armor?.let { a -> a.baseAc + (a.dexCap?.let { min(dex, it) } ?: dex) } ?: (10 + dex)
+        val ac = ov("ac", baseAc + shieldBonus + modOf("ac"))
+
+        val features =
+            effective
+                .filter { it.listed }
+                .map {
+                    ActiveFeature(
+                        it.feature.id,
+                        it.feature.name,
+                        it.feature.description,
+                        it.feature.level,
+                        it.sourceId,
+                        it.feature.hidden,
+                    )
+                }
+
+        return CharacterSheet(
+            level = totalLevel,
+            proficiencyBonus = prof,
+            abilityScores = scores,
+            abilityMods = mods,
+            hpMax = hpMax,
+            hitDice = hitDice,
+            saves = saves,
+            proficiencies = profs,
+            expertise = expertise,
+            skills = skills,
+            initiative = ov("initiative", mods.getValue(Ability.DEX) + modOf("initiative")),
+            armorClass = ac,
+            speeds = speeds,
+            senses = senses,
+            resistances = resist,
+            resources = resourceInfos,
+            spellSlots = slots,
+            pactSlots = pact,
+            spellcasting = casting,
+            alwaysPrepared = alwaysPrepared,
+            grantedSpells = granted,
+            actions = actionInfos,
+            features = features,
+            attackModifier = modOf("attack"),
+            damageModifier = modOf("damage"),
+            conditionalModifiers = conditional,
+            pendingChoices = pending,
+            unresolved = unresolved.sorted(),
+            unresolvedInventory = unresolvedInventory.distinct(),
+            warnings = warnings,
+        )
+    }
+
+    private fun JsonPrimitive.asDouble(): Double? =
+        if (this is JsonNull) {
+            null
+        } else {
+            doubleOrNull
+                ?: contentOrNull?.toDoubleOrNull()
+        }
+
+    companion object {
+        /** Ability modifier: floor((score - 10) / 2). */
+        fun mod(score: Int): Int = (score - 10).floorDiv(2)
+
+        /** Standard skill list and governing abilities (core rules). */
+        val SKILL_ABILITIES: Map<String, Ability> =
+            mapOf(
+                "acrobatics" to Ability.DEX,
+                "animal-handling" to Ability.WIS,
+                "arcana" to Ability.INT,
+                "athletics" to Ability.STR,
+                "deception" to Ability.CHA,
+                "history" to Ability.INT,
+                "insight" to Ability.WIS,
+                "intimidation" to Ability.CHA,
+                "investigation" to Ability.INT,
+                "medicine" to Ability.WIS,
+                "nature" to Ability.INT,
+                "perception" to Ability.WIS,
+                "performance" to Ability.CHA,
+                "persuasion" to Ability.CHA,
+                "religion" to Ability.INT,
+                "sleight-of-hand" to Ability.DEX,
+                "stealth" to Ability.DEX,
+                "survival" to Ability.WIS,
+            )
+    }
+}

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.kover)
 }
 
 val iosEnabled = gradle.extra["iosEnabled"] as Boolean
@@ -14,6 +15,7 @@ kotlin {
         minSdk = 26
         withHostTestBuilder {}
     }
+    jvm()
     if (iosEnabled) {
         iosArm64()
         iosSimulatorArm64()
@@ -27,6 +29,29 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+    }
+}
+
+// Rules engine coverage gate (AGENT_PROMPT §5: >= 90%). Model classes are generated-code heavy, so they are excluded.
+kover {
+    reports {
+        filters {
+            includes {
+                packages(
+                    "com.herosheet.domain.engine",
+                    "com.herosheet.domain.formula",
+                    "com.herosheet.domain.usecase",
+                )
+            }
+        }
+        verify {
+            rule("Rules engine line coverage") {
+                bound {
+                    minValue = 90
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
+                }
+            }
         }
     }
 }

@@ -1,0 +1,162 @@
+package com.herosheet.domain.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** What a feature gives to a character. See docs/data-model/README.md §5. */
+@Serializable
+sealed interface Grant
+
+@Serializable
+@SerialName("proficiency")
+data class ProficiencyGrant(
+    val kind: String,
+    val ids: List<String>,
+    val expertise: Boolean = false,
+) : Grant
+
+@Serializable
+@SerialName("choice")
+data class ChoiceGrant(
+    val id: String,
+    val prompt: String,
+    val choose: Int,
+    val from: ChoiceSource,
+    val grant: GrantTemplate,
+) : Grant
+
+@Serializable
+@SerialName("ability_score")
+data class AbilityScoreGrant(
+    val bonus: Map<Ability, Int> = emptyMap(),
+    val max: Int? = null,
+) : Grant
+
+@Serializable
+@SerialName("spell")
+data class SpellGrant(
+    val ids: List<String>,
+    val alwaysPrepared: Boolean = false,
+    val ability: Ability? = null,
+    val uses: Uses? = null,
+) : Grant
+
+@Serializable
+@SerialName("resource")
+data class ResourceGrant(
+    val id: String,
+    val name: String,
+    val max: String,
+    val recharge: Recharge,
+    val die: String? = null,
+) : Grant
+
+@Serializable
+@SerialName("modifier")
+data class ModifierGrant(
+    val target: String,
+    val value: String,
+    @SerialName("when") val condition: String? = null,
+) : Grant
+
+@Serializable
+@SerialName("sense")
+data class SenseGrant(
+    val sense: String,
+    val range: Int,
+) : Grant
+
+@Serializable
+@SerialName("speed")
+data class SpeedGrant(
+    val mode: String,
+    val value: String,
+) : Grant
+
+@Serializable
+@SerialName("resistance")
+data class ResistanceGrant(
+    val damageTypes: List<String>,
+) : Grant
+
+@Serializable
+@SerialName("feat")
+data class FeatGrant(
+    val id: String,
+) : Grant
+
+@Serializable
+@SerialName("action")
+data class ActionGrant(
+    val name: String,
+    val actionType: String,
+    val description: String = "",
+    val uses: Uses? = null,
+) : Grant
+
+/** Where the options of a [ChoiceGrant] come from: an explicit list or a filter over content. */
+@Serializable
+data class ChoiceSource(
+    val options: List<String>? = null,
+    val filter: ChoiceFilter? = null,
+)
+
+@Serializable
+data class ChoiceFilter(
+    val type: String,
+    val tags: List<String> = emptyList(),
+    val spellList: String? = null,
+    val level: Int? = null,
+    val maxLevel: Int? = null,
+    val category: String? = null,
+)
+
+/** What is received for every selected option of a choice. */
+@Serializable
+sealed interface GrantTemplate
+
+@Serializable
+@SerialName("proficiency")
+data class ProficiencyTemplate(
+    val kind: String,
+    val expertise: Boolean = false,
+) : GrantTemplate
+
+@Serializable
+@SerialName("ability_score")
+data class AbilityScoreTemplate(
+    val amount: Int,
+) : GrantTemplate
+
+@Serializable
+@SerialName("spell")
+data class SpellTemplate(
+    val alwaysPrepared: Boolean = false,
+) : GrantTemplate
+
+@Serializable
+@SerialName("feat")
+data object FeatTemplate : GrantTemplate
+
+@Serializable
+@SerialName("feature")
+data object FeatureTemplate : GrantTemplate
+
+@Serializable
+@SerialName("subclass")
+data object SubclassTemplate : GrantTemplate
+
+@Serializable
+@SerialName("item")
+data object ItemTemplate : GrantTemplate
+
+@Serializable
+data class Feature(
+    val id: String,
+    val name: String,
+    val level: Int? = null,
+    val description: String = "",
+    val grants: List<Grant> = emptyList(),
+    val replaces: String? = null,
+    val hidden: Boolean = false,
+)
