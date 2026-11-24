@@ -26,6 +26,7 @@ class CreateCharacterSmokeTest {
         rule.onNodeWithText("New character").performClick()
 
         waitFor("Choose a class")
+        waitFor("Paladin") // options load asynchronously
         rule.onNodeWithText("Paladin").performClick()
         next()
         rule.onNodeWithText("Dwarf").performClick()

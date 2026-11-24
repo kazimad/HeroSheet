@@ -5,6 +5,8 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import android.util.Log
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -12,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.herosheet.app.ui.HeroSheetRoot
 import com.herosheet.presentation.content.ContentBootstrap
+import com.herosheet.presentation.content.ContentState
 import com.herosheet.presentation.settings.SettingsViewModel
 import org.koin.core.context.GlobalContext
 import kotlinx.coroutines.flow.map
@@ -41,6 +44,9 @@ class MainActivity : ComponentActivity() {
         val bootstrap = GlobalContext.get().get<ContentBootstrap>()
         setContent {
             val content by bootstrap.state.collectAsStateWithLifecycle()
+            LaunchedEffect(content) {
+                if (content == ContentState.Ready) Log.i("HeroSheet", "content ready after ${bootstrap.loadMillis} ms")
+            }
             HeroSheetRoot(settingsViewModel, content)
         }
     }

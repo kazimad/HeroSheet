@@ -18,3 +18,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: ./gradlew check :shared:presentation:assembleHeroSheetSharedXCFramework
+      # Not yet exercised: no Xcode was available when these steps were written (see docs/decisions.md ADR-017).
+      - run: brew install xcodegen swiftlint
+      - run: cd iosApp && swiftlint && xcodegen
+      - run: >
+          cd iosApp && xcodebuild -project HeroSheet.xcodeproj -scheme HeroSheet
+          -destination 'platform=iOS Simulator,name=iPhone 16' build

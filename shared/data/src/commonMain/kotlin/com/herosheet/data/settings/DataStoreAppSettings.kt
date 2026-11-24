@@ -5,7 +5,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.herosheet.domain.settings.AppSettings
+import com.herosheet.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import okio.Path.Companion.toPath
@@ -15,12 +17,20 @@ class DataStoreAppSettings(
 ) : AppSettings {
     override val keepScreenOn: Flow<Boolean> = store.data.map { it[KEEP_SCREEN_ON] ?: true }
 
+    override val themeMode: Flow<ThemeMode> =
+        store.data.map { prefs -> ThemeMode.entries.firstOrNull { it.name == prefs[THEME_MODE] } ?: ThemeMode.SYSTEM }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        store.edit { it[THEME_MODE] = mode.name }
+    }
+
     override suspend fun setKeepScreenOn(enabled: Boolean) {
         store.edit { it[KEEP_SCREEN_ON] = enabled }
     }
 
     private companion object {
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 }
 

@@ -3,6 +3,8 @@ package com.herosheet.app.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.domain.model.ItemDef
@@ -35,6 +39,7 @@ import kotlinx.coroutines.delay
 
 // ---------------------------------------------------------------- Actions
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ActionsTab(
     state: SheetUiState,
@@ -59,14 +64,18 @@ fun ActionsTab(
         if (s.resources.isEmpty()) Text("This character has no tracked resources.")
         s.resources.forEach { r ->
             val used = c.state.resourcesUsed[r.id] ?: 0
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Column(Modifier.fillMaxWidth()) {
                     Text(r.name, style = MaterialTheme.typography.titleSmall)
                     Text("${rechargeLabel(r.recharge.name)}${r.die?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.bodySmall)
                 }
-                BigButton("−", { vm.spend(r.id, 1) }, enabled = used < r.max)
+                BigButton("−", { vm.spend(r.id, 1) }, enabled = used < r.max, description = "Use one ${r.name}")
                 Text("${r.max - used}/${r.max}", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
-                BigButton("+", { vm.spend(r.id, -1) }, enabled = used > 0)
+                BigButton("+", { vm.spend(r.id, -1) }, enabled = used > 0, description = "Restore one ${r.name}")
             }
         }
     }
@@ -126,7 +135,9 @@ fun SpellsTab(
             val used = c.state.spellSlotsUsed.getOrElse(i) { 0 }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Level ${i + 1}", Modifier.weight(1f))
-                (0 until total).forEach { k -> Checkbox(k < used, { vm.setSlotSpent(i, spent = k >= used) }) }
+                (0 until total).forEach { k ->
+                    Checkbox(k < used, { vm.setSlotSpent(i, spent = k >= used) }, Modifier.semantics { contentDescription = "Level ${i + 1} slot ${k + 1}, ${if (k < used) "spent" else "available"}" })
+                }
             }
         }
         s.pactSlots?.let { Text("Pact slots: ${it.count} × level ${it.slotLevel} (tracked on your table)") }
@@ -153,7 +164,7 @@ private fun SpellCard(
     always: Boolean,
 ) {
     var open by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { open = !open }) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable(onClickLabel = if (open) "Collapse" else "Expand") { open = !open }) {
         Column(Modifier.padding(12.dp)) {
             Row {
                 Text(spell.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
@@ -241,7 +252,7 @@ fun FeaturesTab(state: SheetUiState) {
     Section("Features") {
         s.features.filter { !it.hidden }.sortedWith(compareBy({ it.level ?: 0 }, { it.name })).forEach { f ->
             var open by remember(f.id) { mutableStateOf(false) }
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { open = !open }) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable(onClickLabel = if (open) "Collapse" else "Expand") { open = !open }) {
                 Column(Modifier.padding(12.dp)) {
                     Text("${f.name}${f.level?.let { " · level $it" } ?: ""}", style = MaterialTheme.typography.titleSmall)
                     Text(state.nameOf(f.sourceId), style = MaterialTheme.typography.labelSmall)
@@ -254,6 +265,7 @@ fun FeaturesTab(state: SheetUiState) {
 
 // ---------------------------------------------------------------- Inventory
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InventoryTab(
     state: SheetUiState,
@@ -266,31 +278,38 @@ fun InventoryTab(
     if (s.unresolvedInventory.isNotEmpty()) {
         Text("Some equipped items are not in the loaded content, so AC may be inaccurate.", color = MaterialTheme.colorScheme.error)
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Gold ${c.state.currency.gp} gp", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        BigButton("−10", { vm.adjustGold(-10) })
-        BigButton("−1", { vm.adjustGold(-1) }, Modifier.padding(start = 4.dp))
-        BigButton("+1", { vm.adjustGold(1) }, Modifier.padding(start = 4.dp))
-        BigButton("+10", { vm.adjustGold(10) }, Modifier.padding(start = 4.dp))
+    FlowRow(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text("Gold ${c.state.currency.gp} gp", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium)
+        BigButton("−10", { vm.adjustGold(-10) }, description = "Remove 10 gold")
+        BigButton("−1", { vm.adjustGold(-1) }, Modifier.padding(start = 4.dp), description = "Remove 1 gold")
+        BigButton("+1", { vm.adjustGold(1) }, Modifier.padding(start = 4.dp), description = "Add 1 gold")
+        BigButton("+10", { vm.adjustGold(10) }, Modifier.padding(start = 4.dp), description = "Add 10 gold")
     }
     Section("Items") {
         if (c.state.inventory.isEmpty()) Text("Nothing carried.")
         c.state.inventory.forEachIndexed { i, e ->
             val def = e.id?.let { state.index[it] as? ItemDef }
             Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                FlowRow(
+                    Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
                         Text(def?.name ?: e.name ?: "Item", style = MaterialTheme.typography.titleSmall)
                         Text(
                             listOfNotNull(def?.category, def?.armor?.let { "AC ${it.baseAc}" }, def?.weapon?.damage?.let { "${it.dice}" }).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1)
+                    BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1, description = "Decrease quantity")
                     Text("×${e.qty}", Modifier.padding(horizontal = 6.dp))
-                    BigButton("+", { vm.setQuantity(i, e.qty + 1) })
-                    Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp))
-                    TextButton({ vm.removeItem(i) }) { Text("✕") }
+                    BigButton("+", { vm.setQuantity(i, e.qty + 1) }, description = "Increase quantity")
+                    Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp).semantics { contentDescription = "Equipped: ${def?.name ?: e.name ?: "item"}" })
+                    TextButton({ vm.removeItem(i) }, Modifier.semantics { contentDescription = "Remove ${def?.name ?: e.name ?: "item"}" }) { Text("✕") }
                 }
             }
         }

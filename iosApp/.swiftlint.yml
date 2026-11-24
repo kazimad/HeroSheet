@@ -1,0 +1,20 @@
+# Run from iosApp/: swiftlint. Needs SwiftLint (brew install swiftlint); not run in this repo's Linux/Android setup.
+included:
+  - HeroSheet
+  - HeroSheetUITests
+disabled_rules:
+  - todo
+  - identifier_name        # Kotlin-generated names such as `description_` and short ids like `vm`, `s`
+opt_in_rules:
+  - empty_count
+  - closure_spacing
+  - sorted_imports
+line_length:
+  warning: 160
+  error: 220
+file_length:
+  warning: 500
+type_body_length:
+  warning: 400
+function_body_length:
+  warning: 80

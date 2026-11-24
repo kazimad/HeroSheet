@@ -3,7 +3,11 @@ import UniformTypeIdentifiers
 import HeroSheetShared
 
 struct SettingsView: View {
-    private let viewModel = SharedFactory.shared.settingsViewModel()
+    @StateObject private var themeBox: ViewModelBox<SettingsViewModel, SettingsUiState> = {
+        let vm = SharedFactory.shared.settingsViewModel()
+        return ViewModelBox(vm, flow: vm.state)
+    }()
+    private var viewModel: SettingsViewModel { themeBox.vm }
     @StateObject private var box: ViewModelBox<PacksViewModel, PacksUiState> = {
         let vm = SharedFactory.shared.packsViewModel()
         return ViewModelBox(vm, flow: vm.state)
@@ -23,6 +27,14 @@ struct SettingsView: View {
                         KeepScreenOn.shared.enabled = value
                         UIApplication.shared.isIdleTimerDisabled = value
                     }
+                Section("Theme") {
+                    Picker("Theme", selection: Binding(get: { themeBox.state.themeMode }, set: { viewModel.onThemeModeChanged(mode: $0) })) {
+                        Text("System").tag(ThemeMode.system)
+                        Text("Light").tag(ThemeMode.light)
+                        Text("Dark").tag(ThemeMode.dark)
+                    }
+                    .pickerStyle(.segmented)
+                }
                 Section("Content packs") {
                     ForEach(s.packs, id: \.id) { p in
                         HStack {

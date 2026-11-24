@@ -39,6 +39,8 @@ struct ValueRow: View {
     let value: String
     var body: some View {
         HStack { Text(label); Spacer(); Text(value).bold() }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) \(value)")
     }
 }
 
@@ -53,7 +55,7 @@ struct SelectRow: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
                 VStack(alignment: .leading) {
                     Text(title)
                     if let subtitle = subtitle { Text(subtitle).font(.caption).foregroundColor(.secondary) }
@@ -63,6 +65,7 @@ struct SelectRow: View {
             .frame(minHeight: 44)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

@@ -4,6 +4,10 @@ import HeroSheetShared
 @main
 struct HeroSheetApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var settings: ViewModelBox<SettingsViewModel, SettingsUiState> = {
+        let vm = SharedFactory.shared.settingsViewModel()
+        return ViewModelBox(vm, flow: vm.state)
+    }()
 
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -16,6 +20,7 @@ struct HeroSheetApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .preferredColorScheme(colorScheme(for: settings.state.themeMode))
         }
         .onChange(of: scenePhase) { phase in
             // Keep the screen awake only while the app is in the foreground.
@@ -28,4 +33,13 @@ struct HeroSheetApp: App {
 final class KeepScreenOn {
     static let shared = KeepScreenOn()
     var enabled = true
+}
+
+/// `nil` follows the system setting.
+private func colorScheme(for mode: ThemeMode) -> ColorScheme? {
+    switch mode {
+    case .light: return .light
+    case .dark: return .dark
+    default: return nil
+    }
 }

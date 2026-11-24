@@ -17,6 +17,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class ContentImportTest {
     private lateinit var db: HeroSheetDatabase
@@ -93,5 +96,17 @@ class ContentImportTest {
                     .entities.keys
                     .toList(),
             )
+        }
+
+    @Test
+    fun buildingTheFullIndexStaysFast() =
+        runBlocking {
+            importer.importAll()
+            val repo = RoomContentRepository(db.contentDao())
+            val took = measureTime { repo.loadIndex(listOf("srd-2024")) }
+            // The brief budgets 2 s for a cold start on a mid-range phone; the index is a small part of it.
+            assertTrue(took < 3.seconds, "index build took $took")
+            val cached = measureTime { repo.loadIndex(listOf("srd-2024")) }
+            assertTrue(cached < 100.milliseconds, "cached lookup took $cached")
         }
 }

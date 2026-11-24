@@ -1,6 +1,7 @@
 package com.herosheet.app.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,7 +56,12 @@ fun Section(
     content: @Composable () -> Unit,
 ) {
     Column(modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Text(
+            title,
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
         Spacer(Modifier.size(4.dp))
         content()
     }
@@ -62,11 +72,13 @@ fun StatCard(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
+    /** Spoken text when the visible label is an abbreviation ("AC" -> "Armor Class 18"). */
+    spoken: String = "$label $value",
 ) {
-    Card(modifier) {
+    Card(modifier.clearAndSetSemantics { contentDescription = spoken }) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).widthIn(min = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, style = MaterialTheme.typography.headlineSmall)
-            Text(label, style = MaterialTheme.typography.labelMedium)
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -78,8 +90,12 @@ fun BigButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     outlined: Boolean = false,
+    /** Spoken label when the visible text is a symbol ("+", "−") or ambiguous on its own. */
+    description: String? = null,
 ) {
-    val m = modifier.heightIn(min = TouchTarget).widthIn(min = TouchTarget)
+    val m = modifier.heightIn(min = TouchTarget).widthIn(min = TouchTarget).then(
+        if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
+    )
     if (outlined) {
         OutlinedButton(onClick, m, enabled = enabled) { Text(text) }
     } else {
@@ -103,10 +119,11 @@ fun SelectRow(
     radio: Boolean = true,
     supporting: String? = null,
 ) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(role = if (radio) Role.RadioButton else Role.Checkbox, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val base = Modifier.fillMaxWidth().heightIn(min = TouchTarget)
+    // selectable/toggleable expose the checked state to TalkBack, not just a role.
+    val interactive =
+        if (radio) base.selectable(selected, role = Role.RadioButton, onClick = onClick) else base.toggleable(selected, role = Role.Checkbox, onValueChange = { onClick() })
+    Row(interactive, verticalAlignment = Alignment.CenterVertically) {
         if (radio) RadioButton(selected = selected, onClick = null) else Checkbox(checked = selected, onCheckedChange = null)
         Column(Modifier.padding(start = 12.dp)) {
             Text(text, style = MaterialTheme.typography.bodyLarge)
@@ -130,9 +147,9 @@ fun ChoicePicker(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(option.name, style = MaterialTheme.typography.bodyLarge)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BigButton("−", { onChange(info.picked.removeOne(option.id)) }, enabled = count > 0)
+                        BigButton("−", { onChange(info.picked.removeOne(option.id)) }, enabled = count > 0, description = "Decrease ${option.name}")
                         Text("+$count", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
-                        BigButton("+", { onChange(info.picked + option.id) }, enabled = info.picked.size < info.choose)
+                        BigButton("+", { onChange(info.picked + option.id) }, enabled = info.picked.size < info.choose, description = "Increase ${option.name}")
                     }
                 }
             }

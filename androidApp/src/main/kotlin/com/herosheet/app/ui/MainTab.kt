@@ -3,6 +3,8 @@ package com.herosheet.app.ui
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,6 +38,7 @@ private val CONDITIONS =
         "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious",
     )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainTab(
     state: SheetUiState,
@@ -49,19 +53,28 @@ fun MainTab(
     Text(classLine, style = MaterialTheme.typography.titleLarge)
     Text("${state.nameOf(c.build.speciesId)} · ${state.nameOf(c.build.backgroundId)}", style = MaterialTheme.typography.bodyMedium)
 
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatCard("AC", "${s.armorClass}", Modifier.weight(1f))
-        StatCard("Initiative", signed(s.initiative), Modifier.weight(1f))
-        StatCard("Speed", "${s.speeds["walk"] ?: 0}", Modifier.weight(1f))
-        StatCard("Prof.", signed(s.proficiencyBonus), Modifier.weight(1f))
+    // FlowRow: at large font sizes the cards wrap onto a second line instead of breaking words.
+    FlowRow(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        StatCard("AC", "${s.armorClass}", spoken = "Armor Class ${s.armorClass}")
+        StatCard("Initiative", signed(s.initiative))
+        StatCard("Speed", "${s.speeds["walk"] ?: 0}", spoken = "Speed ${s.speeds["walk"] ?: 0} feet")
+        StatCard("Prof.", signed(s.proficiencyBonus), spoken = "Proficiency bonus ${signed(s.proficiencyBonus)}")
     }
 
     HpCard(state, vm)
 
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BigButton("Short Rest", vm::startShortRest, Modifier.weight(1f))
-        BigButton("Long Rest", onLongRest, Modifier.weight(1f))
-        BigButton("Level Up", onLevelUp, Modifier.weight(1f))
+    FlowRow(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BigButton("Short Rest", vm::startShortRest)
+        BigButton("Long Rest", onLongRest)
+        BigButton("Level Up", onLevelUp)
     }
 
     Section("Ability scores") {
@@ -102,8 +115,8 @@ fun MainTab(
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
             Text("Exhaustion ${c.state.exhaustion}", Modifier.weight(1f))
-            BigButton("−", { vm.setExhaustion(c.state.exhaustion - 1) })
-            BigButton("+", { vm.setExhaustion(c.state.exhaustion + 1) }, Modifier.padding(start = 8.dp))
+            BigButton("−", { vm.setExhaustion(c.state.exhaustion - 1) }, description = "Lower exhaustion")
+            BigButton("+", { vm.setExhaustion(c.state.exhaustion + 1) }, Modifier.padding(start = 8.dp), description = "Raise exhaustion")
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Heroic Inspiration", Modifier.weight(1f))
@@ -119,13 +132,18 @@ private fun ProfRow(
     proficient: Boolean,
     expertise: Boolean,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    val status = if (expertise) "expertise" else if (proficient) "proficient" else "not proficient"
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp).clearAndSetSemantics { contentDescription = "$label ${signed(bonus)}, $status" },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(if (expertise) "★" else if (proficient) "●" else "○", Modifier.padding(end = 8.dp))
         Text(label, Modifier.weight(1f))
         Text(signed(bonus), style = MaterialTheme.typography.titleSmall)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HpCard(
     state: SheetUiState,
@@ -136,43 +154,54 @@ private fun HpCard(
     val hp = c.state.hp
     var amount by remember { mutableStateOf("") }
     Section("Hit Points") {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            BigButton("−5", { vm.damage(5) })
-            BigButton("−1", { vm.damage(1) })
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics { contentDescription = "Hit points ${hp.current} of ${s.hpMax}, temporary ${hp.temp}" }) {
-                Text("${hp.current} / ${s.hpMax}", style = MaterialTheme.typography.headlineMedium)
-                if (hp.temp > 0) Text("+${hp.temp} temp", style = MaterialTheme.typography.labelLarge)
-            }
-            BigButton("+1", { vm.heal(1) })
-            BigButton("+5", { vm.heal(5) })
+        Column(
+            Modifier.fillMaxWidth().semantics { contentDescription = "Hit points ${hp.current} of ${s.hpMax}, temporary ${hp.temp}" },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("${hp.current} / ${s.hpMax}", style = MaterialTheme.typography.headlineMedium)
+            if (hp.temp > 0) Text("+${hp.temp} temp", style = MaterialTheme.typography.labelLarge)
         }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                amount,
-                { amount = it.filter(Char::isDigit).take(4) },
-                Modifier.weight(1f),
-                label = { Text("Amount") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BigButton("−5", { vm.damage(5) }, description = "Take 5 damage")
+            BigButton("−1", { vm.damage(1) }, description = "Take 1 damage")
+            BigButton("+1", { vm.heal(1) }, description = "Heal 1")
+            BigButton("+5", { vm.heal(5) }, description = "Heal 5")
+        }
+        OutlinedTextField(
+            amount,
+            { amount = it.filter(Char::isDigit).take(4) },
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            label = { Text("Amount") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+        FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BigButton("Damage", { amount.toIntOrNull()?.let(vm::damage); amount = "" })
             BigButton("Heal", { amount.toIntOrNull()?.let(vm::heal); amount = "" })
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Temp HP ${hp.temp}", Modifier.weight(1f))
-            BigButton("−", { vm.setTempHp(hp.temp - 1) })
-            BigButton("+", { vm.setTempHp(hp.temp + 1) }, Modifier.padding(start = 8.dp))
+            BigButton("−", { vm.setTempHp(hp.temp - 1) }, description = "Decrease temporary hit points")
+            BigButton("+", { vm.setTempHp(hp.temp + 1) }, Modifier.padding(start = 8.dp), description = "Increase temporary hit points")
         }
         if (hp.current == 0) {
             val ds = c.state.deathSaves
             Text("Death saves", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Successes", Modifier.weight(1f))
-                (0 until 3).forEach { i -> Checkbox(i < ds.success, { vm.setDeathSaves(if (it) i + 1 else i, ds.failure) }) }
+                (0 until 3).forEach { i ->
+                    Checkbox(i < ds.success, { vm.setDeathSaves(if (it) i + 1 else i, ds.failure) }, Modifier.semantics { contentDescription = "Death save success ${i + 1}" })
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Failures", Modifier.weight(1f))
-                (0 until 3).forEach { i -> Checkbox(i < ds.failure, { vm.setDeathSaves(ds.success, if (it) i + 1 else i) }) }
+                (0 until 3).forEach { i ->
+                    Checkbox(i < ds.failure, { vm.setDeathSaves(ds.success, if (it) i + 1 else i) }, Modifier.semantics { contentDescription = "Death save failure ${i + 1}" })
+                }
             }
         }
     }

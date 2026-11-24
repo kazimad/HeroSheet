@@ -23,12 +23,14 @@ import com.herosheet.domain.usecase.SetTempHp
 import com.herosheet.domain.usecase.SpendResource
 import com.herosheet.domain.usecase.TakeLongRest
 import com.herosheet.domain.usecase.TakeShortRest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
 /** Hit Dice rolled in an open Short Rest dialog; nothing is saved until the rest is finished. */
@@ -360,7 +362,7 @@ class SheetViewModel(
         if (save) characters.save(character)
         val index = content.loadIndex(character.packs)
         try {
-            val sheet = CharacterEngine(index).compute(character)
+            val sheet = withContext(Dispatchers.Default) { CharacterEngine(index).compute(character) }
             mutable.update { it.copy(loading = false, character = character, sheet = sheet, index = index) }
         } catch (e: FormulaException) {
             mutable.update { it.copy(loading = false, character = character, index = index, message = e.message) }

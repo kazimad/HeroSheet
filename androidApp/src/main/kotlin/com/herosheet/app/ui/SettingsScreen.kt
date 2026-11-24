@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.domain.repository.PackInfo
+import com.herosheet.domain.settings.ThemeMode
 import com.herosheet.presentation.settings.AboutText
 import com.herosheet.presentation.settings.PacksViewModel
 import com.herosheet.presentation.settings.SettingsViewModel
@@ -66,6 +68,13 @@ fun SettingsScreen(
         ) {
             Text("Keep screen on", style = MaterialTheme.typography.bodyLarge)
             Switch(checked = settings.keepScreenOn, onCheckedChange = settingsViewModel::onKeepScreenOnChanged)
+        }
+        Section("Theme") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(ThemeMode.SYSTEM to "System", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark").forEach { (m, label) ->
+                    FilterChip(settings.themeMode == m, { settingsViewModel.onThemeModeChanged(m) }, label = { Text(label) })
+                }
+            }
         }
         Section("Content packs") {
             packs.packs.forEach { p ->

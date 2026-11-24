@@ -107,26 +107,27 @@ private struct MainTab: View {
     var body: some View {
         Text(header.classLine).font(.title2)
         Text(header.subtitle).foregroundColor(.secondary)
-        HStack {
-            stat("AC", "\(header.armorClass)")
-            stat("Initiative", signed(header.initiative))
-            stat("Speed", "\(header.speed)")
-            stat("Prof.", signed(header.proficiencyBonus))
+        // Adaptive grid: cards wrap at large Dynamic Type sizes instead of truncating.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
+            stat("AC", "\(header.armorClass)", spoken: "Armor Class \(header.armorClass)")
+            stat("Initiative", signed(header.initiative), spoken: "Initiative \(signed(header.initiative))")
+            stat("Speed", "\(header.speed)", spoken: "Speed \(header.speed) feet")
+            stat("Prof.", signed(header.proficiencyBonus), spoken: "Proficiency bonus \(signed(header.proficiencyBonus))")
         }
 
         GroupBox("Hit Points") {
             VStack {
-                HStack {
-                    Button("−5") { vm.damage(amount: 5) }
-                    Button("−1") { vm.damage(amount: 1) }
-                    Spacer()
-                    VStack {
-                        Text("\(header.hpCurrent) / \(header.hpMax)").font(.title)
-                        if header.tempHp > 0 { Text("+\(header.tempHp) temp").font(.caption) }
-                    }
-                    Spacer()
-                    Button("+1") { vm.heal(amount: 1) }
-                    Button("+5") { vm.heal(amount: 5) }
+                VStack {
+                    Text("\(header.hpCurrent) / \(header.hpMax)").font(.title)
+                    if header.tempHp > 0 { Text("+\(header.tempHp) temp").font(.caption) }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Hit points \(header.hpCurrent) of \(header.hpMax), temporary \(header.tempHp)")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], spacing: 8) {
+                    Button("−5") { vm.damage(amount: 5) }.accessibilityLabel("Take 5 damage")
+                    Button("−1") { vm.damage(amount: 1) }.accessibilityLabel("Take 1 damage")
+                    Button("+1") { vm.heal(amount: 1) }.accessibilityLabel("Heal 1")
+                    Button("+5") { vm.heal(amount: 5) }.accessibilityLabel("Heal 5")
                 }
                 HStack {
                     TextField("Amount", text: $amount).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
@@ -136,8 +137,8 @@ private struct MainTab: View {
                 HStack {
                     Text("Temp HP \(header.tempHp)")
                     Spacer()
-                    Button("−") { vm.setTempHp(value: max(0, header.tempHp - 1)) }
-                    Button("+") { vm.setTempHp(value: header.tempHp + 1) }
+                    Button("−") { vm.setTempHp(value: max(0, header.tempHp - 1)) }.accessibilityLabel("Decrease temporary hit points")
+                    Button("+") { vm.setTempHp(value: header.tempHp + 1) }.accessibilityLabel("Increase temporary hit points")
                 }
                 if header.hpCurrent == 0 {
                     HStack {
@@ -146,11 +147,15 @@ private struct MainTab: View {
                         ForEach(0..<3, id: \.self) { i in
                             Image(systemName: i < Int(header.deathSuccesses) ? "checkmark.circle.fill" : "circle")
                                 .onTapGesture { vm.setDeathSaves(success: Int32(i < Int(header.deathSuccesses) ? i : i + 1), failure: header.deathFailures) }
+                                .accessibilityLabel("Death save success \(i + 1)")
+                                .accessibilityAddTraits(.isButton)
                         }
                         Text("/")
                         ForEach(0..<3, id: \.self) { i in
                             Image(systemName: i < Int(header.deathFailures) ? "xmark.circle.fill" : "circle")
                                 .onTapGesture { vm.setDeathSaves(success: header.deathSuccesses, failure: Int32(i < Int(header.deathFailures) ? i : i + 1)) }
+                                .accessibilityLabel("Death save failure \(i + 1)")
+                                .accessibilityAddTraits(.isButton)
                         }
                     }
                 }
@@ -158,7 +163,7 @@ private struct MainTab: View {
             .buttonStyle(.bordered)
         }
 
-        HStack {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
             Button("Short Rest") { vm.startShortRest() }
             Button("Long Rest", action: longRest)
             Button("Level Up", action: levelUp)
@@ -173,6 +178,8 @@ private struct MainTab: View {
                     Text("\(a.score)")
                     Text(signed(a.modifier)).bold().frame(minWidth: 40)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(a.name) \(a.score), modifier \(signed(a.modifier))")
             }
         }
         GroupBox("Saving throws") {
@@ -201,12 +208,14 @@ private struct MainTab: View {
         }
     }
 
-    private func stat(_ label: String, _ value: String) -> some View {
-        VStack { Text(value).font(.title2); Text(label).font(.caption) }
+    private func stat(_ label: String, _ value: String, spoken: String) -> some View {
+        VStack { Text(value).font(.title2); Text(label).font(.caption).lineLimit(1) }
             .frame(maxWidth: .infinity)
             .padding(8)
             .background(Color.secondary.opacity(0.15))
             .cornerRadius(8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
     }
 }
 
@@ -236,9 +245,9 @@ private struct ActionsTab: View {
                 HStack {
                     VStack(alignment: .leading) { Text(r.name).bold(); Text(r.recharge).font(.caption) }
                     Spacer()
-                    Button("−") { vm.spend(resourceId: r.id, amount: 1) }.disabled(r.left == 0)
+                    Button("−") { vm.spend(resourceId: r.id, amount: 1) }.disabled(r.left == 0).accessibilityLabel("Use one \(r.name)")
                     Text("\(r.left)/\(r.max)").frame(minWidth: 56)
-                    Button("+") { vm.spend(resourceId: r.id, amount: -1) }.disabled(r.left == r.max)
+                    Button("+") { vm.spend(resourceId: r.id, amount: -1) }.disabled(r.left == r.max).accessibilityLabel("Restore one \(r.name)")
                 }
                 .buttonStyle(.bordered)
             }
@@ -282,6 +291,8 @@ private struct SpellsTab: View {
                         ForEach(0..<Int(row.total), id: \.self) { k in
                             Image(systemName: k < Int(row.used) ? "square.fill" : "square")
                                 .onTapGesture { vm.setSlotSpent(levelIndex: row.level - 1, spent: k >= Int(row.used)) }
+                                .accessibilityLabel("Level \(row.level) slot \(k + 1), \(k < Int(row.used) ? "spent" : "available")")
+                                .accessibilityAddTraits(.isButton)
                         }
                     }
                 }
@@ -362,11 +373,11 @@ private struct InventoryTab: View {
             HStack {
                 VStack(alignment: .leading) { Text(row.name).bold(); Text(row.detail).font(.caption) }
                 Spacer()
-                Button("−") { vm.setQuantity(position: row.position, qty: row.qty - 1) }.disabled(row.qty <= 1)
+                Button("−") { vm.setQuantity(position: row.position, qty: row.qty - 1) }.disabled(row.qty <= 1).accessibilityLabel("Decrease quantity of \(row.name)")
                 Text("×\(row.qty)")
-                Button("+") { vm.setQuantity(position: row.position, qty: row.qty + 1) }
-                Toggle("", isOn: Binding(get: { row.equipped }, set: { _ in vm.toggleEquipped(position: row.position) })).labelsHidden()
-                Button("✕") { vm.removeItem(position: row.position) }
+                Button("+") { vm.setQuantity(position: row.position, qty: row.qty + 1) }.accessibilityLabel("Increase quantity of \(row.name)")
+                Toggle("Equipped \(row.name)", isOn: Binding(get: { row.equipped }, set: { _ in vm.toggleEquipped(position: row.position) })).labelsHidden()
+                Button("✕") { vm.removeItem(position: row.position) }.accessibilityLabel("Remove \(row.name)")
             }
             .buttonStyle(.bordered)
         }

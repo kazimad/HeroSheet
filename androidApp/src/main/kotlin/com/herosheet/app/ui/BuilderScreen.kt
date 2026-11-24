@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -60,7 +62,10 @@ fun BuilderScreen(
         topBar = { TopAppBar(title = { Text("New character · ${state.step.title}") }) },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 BigButton(if (atFirst) "Cancel" else "Back", { if (atFirst) onClose() else viewModel.back() }, outlined = true)
                 if (state.step == BuilderStep.DETAILS) {
                     PrimaryButton("Create", viewModel::finish, enabled = !state.saving)
@@ -148,9 +153,9 @@ private fun AbilityStep(
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(ab.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             when (method) {
-                AbilityMethod.STANDARD_ARRAY -> ArrayDropdown(score) { vm.setScore(ab, it) }
-                AbilityMethod.POINT_BUY -> Stepper(score, { vm.adjustPointBuy(ab, -1) }, { vm.adjustPointBuy(ab, 1) })
-                else -> Stepper(score, { vm.setScore(ab, (score - 1).coerceAtLeast(1)) }, { vm.setScore(ab, (score + 1).coerceAtMost(30)) })
+                AbilityMethod.STANDARD_ARRAY -> ArrayDropdown(ab.name, score) { vm.setScore(ab, it) }
+                AbilityMethod.POINT_BUY -> Stepper(ab.name, score, { vm.adjustPointBuy(ab, -1) }, { vm.adjustPointBuy(ab, 1) })
+                else -> Stepper(ab.name, score, { vm.setScore(ab, (score - 1).coerceAtLeast(1)) }, { vm.setScore(ab, (score + 1).coerceAtMost(30)) })
             }
         }
     }
@@ -158,24 +163,26 @@ private fun AbilityStep(
 
 @Composable
 private fun Stepper(
+    label: String,
     value: Int,
     onMinus: () -> Unit,
     onPlus: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BigButton("−", onMinus)
+        BigButton("−", onMinus, description = "Decrease $label")
         Text("$value", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
-        BigButton("+", onPlus)
+        BigButton("+", onPlus, description = "Increase $label")
     }
 }
 
 @Composable
 private fun ArrayDropdown(
+    label: String,
     value: Int,
     onPick: (Int) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    BigButton("$value ▾", { open = true })
+    BigButton("$value ▾", { open = true }, description = "$label score $value, choose a value")
     DropdownMenu(open, { open = false }) {
         AbilityScoreRules.STANDARD_ARRAY.forEach { v ->
             DropdownMenuItem(text = { Text("$v") }, onClick = { open = false; onPick(v) })

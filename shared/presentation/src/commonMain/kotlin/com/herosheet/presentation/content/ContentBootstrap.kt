@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.TimeSource
 
 sealed interface ContentState {
     data object Loading : ContentState
@@ -28,13 +29,19 @@ class ContentBootstrap(
 
     private var started = false
 
+    /** How long start-up content preparation took (import on first run, a version check afterwards); null until done. */
+    var loadMillis: Long? = null
+        private set
+
     fun start() {
         if (started) return
         started = true
+        val begin = TimeSource.Monotonic.markNow()
         scope.launch {
             mutableState.value =
                 try {
                     importer.importAll()
+                    loadMillis = begin.elapsedNow().inWholeMilliseconds
                     ContentState.Ready
                 } catch (e: Exception) {
                     ContentState.Failed(e.message ?: "Content import failed")
