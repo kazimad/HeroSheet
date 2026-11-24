@@ -9,7 +9,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
 @Database(
-    entities = [ContentPackEntity::class, ContentEntity::class, CharacterEntity::class],
+    entities = [
+        ContentPackEntity::class,
+        ContentEntity::class,
+        CharacterEntity::class,
+        SpellEntity::class,
+        SpellListEntryEntity::class,
+        SubclassEntity::class,
+    ],
     version = 1,
     exportSchema = true,
 )
@@ -18,6 +25,8 @@ abstract class HeroSheetDatabase : RoomDatabase() {
     abstract fun contentPackDao(): ContentPackDao
 
     abstract fun characterDao(): CharacterDao
+
+    abstract fun contentDao(): ContentDao
 }
 
 // Room generates the `actual` implementations of this constructor.

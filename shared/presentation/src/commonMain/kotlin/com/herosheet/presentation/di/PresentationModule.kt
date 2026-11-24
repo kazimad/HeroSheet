@@ -5,6 +5,7 @@ import com.herosheet.data.di.dataModule
 import com.herosheet.data.di.platformDatabaseModule
 import com.herosheet.domain.usecase.ObserveKeepScreenOn
 import com.herosheet.domain.usecase.SetKeepScreenOn
+import com.herosheet.presentation.content.ContentBootstrap
 import com.herosheet.presentation.settings.SettingsViewModel
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
@@ -19,6 +20,7 @@ val domainModule: Module =
 
 val presentationModule: Module =
     module {
+        single { ContentBootstrap(get()) }
         viewModel { SettingsViewModel(get(), get()) }
     }
 

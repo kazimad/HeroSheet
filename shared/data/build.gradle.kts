@@ -16,6 +16,7 @@ kotlin {
         minSdk = 26
         withHostTestBuilder {}
     }
+    jvm()
     if (iosEnabled) {
         iosArm64()
         iosSimulatorArm64()
@@ -42,8 +43,15 @@ room {
 
 dependencies {
     add("kspAndroid", libs.room.compiler)
+    add("kspJvm", libs.room.compiler)
     if (iosEnabled) {
         add("kspIosArm64", libs.room.compiler)
         add("kspIosSimulatorArm64", libs.room.compiler)
     }
+}
+
+// The jvm target exists for tests only, and KSP's generated Room code lands in its source set where ktlint cannot be
+// filtered; the two small hand-written jvmMain files are formatted by `ktlintFormat` on the common/test source sets.
+tasks.matching { it.name.startsWith("ktlint") && it.name.contains("JvmMainSourceSet") }.configureEach {
+    enabled = false
 }

@@ -1,0 +1,257 @@
+[
+    {
+        "type": "class",
+        "id": "srd-2024:wizard",
+        "name": "Wizard",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "hitDie": 6,
+        "primaryAbility": [
+            "int"
+        ],
+        "savingThrows": [
+            "int",
+            "wis"
+        ],
+        "startingGrants": [
+            {
+                "type": "proficiency",
+                "kind": "save",
+                "ids": [
+                    "ref:save/int",
+                    "ref:save/wis"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "weapon",
+                "ids": [
+                    "ref:weapon/simple"
+                ]
+            },
+            {
+                "type": "choice",
+                "id": "skills",
+                "prompt": "Choose 2 skills",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:skill/arcana",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/religion"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill"
+                }
+            }
+        ],
+        "multiclass": {
+            "requirements": {
+                "int": 13
+            }
+        },
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/dagger",
+                                "qty": 2
+                            },
+                            {
+                                "id": "srd-2024:item/quarterstaff"
+                            },
+                            {
+                                "id": "srd-2024:item/robe"
+                            },
+                            {
+                                "id": "srd-2024:item/spellbook"
+                            },
+                            {
+                                "id": "srd-2024:item/scholars-pack"
+                            }
+                        ],
+                        "gold": 5
+                    },
+                    {
+                        "label": "B",
+                        "gold": 55
+                    }
+                ]
+            }
+        ],
+        "spellcasting": {
+            "ability": "int",
+            "progression": "full",
+            "spellList": "srd-2024:spell-list/wizard",
+            "cantripsKnown": [
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+            ],
+            "spellsPrepared": [
+                4,
+                5,
+                6,
+                7,
+                9,
+                10,
+                11,
+                12,
+                14,
+                15,
+                16,
+                16,
+                17,
+                17,
+                18,
+                18,
+                19,
+                20,
+                21,
+                22
+            ]
+        },
+        "features": [
+            {
+                "id": "srd-2024:wizard/arcane-recovery",
+                "name": "Arcane Recovery",
+                "level": 1,
+                "description": "You can regain some of your magical energy by studying your spellbook. When you finish a Short Rest, you can choose expended spell slots to recover.\nThe spell slots can have a combined level equal to no more than half your Wizard level (round up), and none of the slots can be level 6 or higher.\nFor example, if you’re a level 4 Wizard, you can recover up to two levels’ worth of spell slots, regaining either one level 2 spell slot or two level 1 spell slots.\nOnce you use this feature, you can’t do so again until you finish a Long Rest."
+            },
+            {
+                "id": "srd-2024:wizard/ritual-adept",
+                "name": "Ritual Adept",
+                "level": 1,
+                "description": "You can cast any spell as a Ritual if that spell has the Ritual tag and the spell is in your spellbook. You needn’t have the spell prepared, but you must read from the book to cast a spell in this way."
+            },
+            {
+                "id": "srd-2024:wizard/spellcasting",
+                "name": "Spellcasting",
+                "level": 1,
+                "description": "As a student of arcane magic, you have learned to cast spells. See \"Spells\" for the rules on spellcasting.\nThe information below details how you use those rules with Wizard spells, which appear in the Wizard spell list later in the class’s description.\nCantrips. You know three Wizard cantrips of your choice. Light, Mage Hand, and Ray of Frost are recommended.\nWhenever you finish a Long Rest, you can replace one of your cantrips from this feature with another Wizard cantrip of your choice.\nanother Wizard cantrip of your choice, as shown in the Cantrips column of the Wizard Features table.\nSpellbook. Your wizardly apprenticeship culminated in the creation of a unique book: your spellbook. It is a Tiny object that weighs 3 pounds, contains 100 pages, and can be read only by you or someone casting Identify. You determine the book’s appearance and materials, such as a gilt-edged tome or a collection of vellum bound with twine.\nThe book contains the level 1+ spells you know. It starts with six level 1 Wizard spells of your choice.\nDetect Magic, Feather Fall, Mage Armor, Magic Missile, Sleep, and Thunderwave are recommended.\nWhenever you gain a Wizard level after 1, add two Wizard spells of your choice to your spellbook. Each of these spells must be of a level for which you have spell slots, as shown in the Wizard Features table.\nThe spells are the culmination of arcane research you do regularly.\nSpell Slots. The Wizard Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.\nPrepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To do so, choose four spells from your spellbook. The chosen spells must be of a level for which you have spell slots.\nThe number of spells on your list increases as you gain Wizard levels, as shown in the Prepared Spells column of the Wizard Features table. Whenever that number increases, choose additional Wizard spells until the number of spells on your list matches the number in the table. The chosen spells must be of a level for which you have spell slots. For example, if you’re a level 3 Wizard, your list of prepared spells can include six spells of levels 1 and 2 in any combination, chosen from your spellbook.\nIf another Wizard feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Wizard spells for you.\nChanging Your Prepared Spells. Whenever you finish a Long Rest, you can change your list of prepared spells, replacing any of the spells there with spells from your spellbook.\nSpellcasting Ability. Intelligence is your spellcasting ability for your Wizard spells.\nSpellcasting Focus. You can use an Arcane Focus or your spellbook as a Spellcasting Focus for your Wizard spells."
+            },
+            {
+                "id": "srd-2024:wizard/scholar",
+                "name": "Scholar",
+                "level": 2,
+                "description": "While studying magic, you also specialized in another field of study. Choose one of the following skills in which you have proficiency: Arcana, History, Investigation, Medicine, Nature, or Religion.\nYou have Expertise in the chosen skill."
+            },
+            {
+                "id": "srd-2024:wizard/subclass",
+                "name": "Wizard Subclass",
+                "level": 3,
+                "description": "You gain a Wizard subclass of your choice. The Evoker subclass is detailed after this class’s description.\nA subclass is a specialization that grants you features at certain Wizard levels. For the rest of your career, you gain each of your subclass’s features that are of your Wizard level or lower.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "subclass",
+                        "prompt": "Choose your Wizard subclass",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "subclass",
+                                "tags": [
+                                    "wizard"
+                                ]
+                            }
+                        },
+                        "grant": {
+                            "type": "subclass"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:wizard/ability-score-improvement",
+                "name": "Ability Score Improvement",
+                "level": 4,
+                "description": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Wizard levels 8, 12, and 16.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-general",
+                        "prompt": "Choose a general feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "general"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:wizard/memorize-spell",
+                "name": "Memorize Spell",
+                "level": 5,
+                "description": "Whenever you finish a Short Rest, you can study your spellbook and replace one of the level 1+ Wizard spells you have prepared for your Spellcasting feature with another level 1+ spell from the book."
+            },
+            {
+                "id": "srd-2024:wizard/spell-mastery",
+                "name": "Spell Mastery",
+                "level": 18,
+                "description": "You have achieved such mastery over certain spells that you can cast them at will. Choose a level 1 and a level 2 spell in your spellbook that have a casting time of an action. You always have those spells prepared, and you can cast them at their lowest level without expending a spell slot. To cast either spell at a higher level, you must expend a spell slot.\nWhenever you finish a Long Rest, you can study your spellbook and replace one of those spells with an eligible spell of the same level from the book."
+            },
+            {
+                "id": "srd-2024:wizard/epic-boon",
+                "name": "Epic Boon",
+                "level": 19,
+                "description": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Spell Recall is recommended.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-epic_boon",
+                        "prompt": "Choose a epic boon feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "epic_boon"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:wizard/signature-spells",
+                "name": "Signature Spells",
+                "level": 20,
+                "description": "Choose two level 3 spells in your spellbook as your signature spells. You always have these spells prepared, and you can cast each of them once at level 3 without expending a spell slot. When you do so, you can’t cast them in this way again until you finish a Short or Long Rest. To cast either spell at a higher level, you must expend a spell slot."
+            }
+        ]
+    }
+]

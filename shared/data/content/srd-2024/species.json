@@ -1,0 +1,881 @@
+[
+    {
+        "type": "species",
+        "id": "srd-2024:dragonborn",
+        "name": "Dragonborn",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "features": [
+            {
+                "id": "srd-2024:dragonborn/lineage",
+                "name": "Draconic Ancestor",
+                "description": "Choose one: Black, Blue, Brass, Bronze, Copper, Gold, Green, Red, Silver, White.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "lineage",
+                        "prompt": "Choose your Draconic Ancestor",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "srd-2024:dragonborn/draconic-ancestor-black",
+                                "srd-2024:dragonborn/draconic-ancestor-blue",
+                                "srd-2024:dragonborn/draconic-ancestor-brass",
+                                "srd-2024:dragonborn/draconic-ancestor-bronze",
+                                "srd-2024:dragonborn/draconic-ancestor-copper",
+                                "srd-2024:dragonborn/draconic-ancestor-gold",
+                                "srd-2024:dragonborn/draconic-ancestor-green",
+                                "srd-2024:dragonborn/draconic-ancestor-red",
+                                "srd-2024:dragonborn/draconic-ancestor-silver",
+                                "srd-2024:dragonborn/draconic-ancestor-white"
+                            ]
+                        },
+                        "grant": {
+                            "type": "feature"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/darkvision-60",
+                "name": "Darkvision (60 ft.)",
+                "description": "You have Darkvision with a range of 60 feet.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 60
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-flight",
+                "name": "Draconic Flight",
+                "description": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a Long Rest."
+            }
+        ],
+        "variants": [
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-black",
+                "name": "Draconic Ancestor: Black",
+                "description": "**Breath Weapon: Acid.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 acid damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Acid.** You have Resistance to acid damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/acid"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-blue",
+                "name": "Draconic Ancestor: Blue",
+                "description": "**Breath Weapon: Lightning.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 lightning damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Lightning.** You have Resistance to lightning damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/lightning"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-brass",
+                "name": "Draconic Ancestor: Brass",
+                "description": "**Breath Weapon: Fire.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 fire damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Fire.** You have Resistance to fire damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/fire"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-bronze",
+                "name": "Draconic Ancestor: Bronze",
+                "description": "**Breath Weapon: Lightning.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 lightning damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Lightning.** You have Resistance to lightning damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/lightning"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-copper",
+                "name": "Draconic Ancestor: Copper",
+                "description": "**Breath Weapon: Acid.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 acid damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Acid.** You have Resistance to acid damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/acid"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-gold",
+                "name": "Draconic Ancestor: Gold",
+                "description": "**Breath Weapon: Fire.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 fire damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Fire.** You have Resistance to fire damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/fire"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-green",
+                "name": "Draconic Ancestor: Green",
+                "description": "**Breath Weapon: Poison.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 poison damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Poison.** You have Resistance to poison damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/poison"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-red",
+                "name": "Draconic Ancestor: Red",
+                "description": "**Breath Weapon: Fire.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 fire damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Fire.** You have Resistance to fire damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/fire"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-silver",
+                "name": "Draconic Ancestor: Silver",
+                "description": "**Breath Weapon: Cold.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 cold damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Cold.** You have Resistance to cold damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/cold"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dragonborn/draconic-ancestor-white",
+                "name": "Draconic Ancestor: White",
+                "description": "**Breath Weapon: Cold.** When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 cold damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n**Damage Resistance: Cold.** You have Resistance to cold damage, as determined by your Draconic Ancestry trait.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/cold"
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:dwarf",
+        "name": "Dwarf",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "features": [
+            {
+                "id": "srd-2024:dwarf/darkvision-120",
+                "name": "Darkvision (120 ft.)",
+                "description": "You have Darkvision with a range of 120 feet.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 120
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:dwarf/dwarven-resilience",
+                "name": "Dwarven Resilience",
+                "description": "You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition."
+            },
+            {
+                "id": "srd-2024:dwarf/dwarven-toughness",
+                "name": "Dwarven Toughness",
+                "description": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level."
+            },
+            {
+                "id": "srd-2024:dwarf/stonecunning",
+                "name": "Stonecunning",
+                "description": "As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.\nYou can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:elf",
+        "name": "Elf",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "features": [
+            {
+                "id": "srd-2024:elf/lineage",
+                "name": "Elven Lineage",
+                "description": "Choose one: Drow, High Elf, Wood Elf.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "lineage",
+                        "prompt": "Choose your Elven Lineage",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "srd-2024:elf/elven-lineage-drow",
+                                "srd-2024:elf/elven-lineage-high-elf",
+                                "srd-2024:elf/elven-lineage-wood-elf"
+                            ]
+                        },
+                        "grant": {
+                            "type": "feature"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:elf/darkvision-60",
+                "name": "Darkvision (60 ft.)",
+                "description": "You have Darkvision with a range of 60 feet.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 60
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:elf/elven-lineage",
+                "name": "Elven Lineage",
+                "description": "You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table.\nYou always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\nElven Lineages\nDrow\nLevel 1. The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip.\nLevel 3. Faerie Fire\nLevel 5. Darkness\nHigh Elf\nLevel 1. You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.\nLevel 3. Detect Magic\nLevel 5. Misty Step\nWood Elf\nLevel 1. Your Speed increases to 35 feet. You also know the Druidcraft cantrip.\nLevel 3. Longstrider\nLevel 5. Pass without Trace\nIntelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage)."
+            },
+            {
+                "id": "srd-2024:elf/fey-ancestry",
+                "name": "Fey Ancestry",
+                "description": "You have Advantage on saving throws you make to avoid or end the Charmed condition."
+            },
+            {
+                "id": "srd-2024:elf/keen-senses",
+                "name": "Keen Senses",
+                "description": "You have proficiency in the Insight, Perception, or Survival skill.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "skill",
+                        "prompt": "Choose 1 skill",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "ref:skill/insight",
+                                "ref:skill/perception",
+                                "ref:skill/survival"
+                            ]
+                        },
+                        "grant": {
+                            "type": "proficiency",
+                            "kind": "skill"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:elf/trance",
+                "name": "Trance",
+                "description": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+            }
+        ],
+        "variants": [
+            {
+                "id": "srd-2024:elf/elven-lineage-drow",
+                "name": "Elven Lineage: Drow",
+                "description": "**Darkvision (120 ft.).** You have Darkvision with a range of 120 feet.\n**Dancing Lights.** You know the spell Dancing Lights.\n**Faerie Fire.** You know the spell Faerie Fire.\n**Darkness.** You know the spell Darkness.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 120
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:dancing-lights"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:faerie-fire"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:darkness"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:elf/elven-lineage-high-elf",
+                "name": "Elven Lineage: High Elf",
+                "description": "**High Elf: Cantrip Versatility.** You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.\n**Detect Magic.** You know the spell Detect Magic.\n**Misty Step.** You know the spell Misty Step.",
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:prestidigitation"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:detect-magic"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:misty-step"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:elf/elven-lineage-wood-elf",
+                "name": "Elven Lineage: Wood Elf",
+                "description": "**Wood Elf: Movement Speed Increase.** Your Movement Speed increases to 35 feet.\n**Longstrider.** You learn the spell Longstrider.\n**Pass without Trace.** You learn the spell Pass without Trace.",
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:longstrider"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:pass-without-trace"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:gnome",
+        "name": "Gnome",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "size": [
+            "small"
+        ],
+        "features": [
+            {
+                "id": "srd-2024:gnome/lineage",
+                "name": "Gnomish Lineage",
+                "description": "Choose one: Forest Gnome, Rock Gnome.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "lineage",
+                        "prompt": "Choose your Gnomish Lineage",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "srd-2024:gnome/gnomish-lineage-forest-gnome",
+                                "srd-2024:gnome/gnomish-lineage-rock-gnome"
+                            ]
+                        },
+                        "grant": {
+                            "type": "feature"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:gnome/darkvision-60",
+                "name": "Darkvision (60 ft.)",
+                "description": "You have Darkvision with a range of 60 feet.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 60
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:gnome/gnomish-cunning",
+                "name": "Gnomish Cunning",
+                "description": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws."
+            },
+            {
+                "id": "srd-2024:gnome/gnomish-lineage",
+                "name": "Gnomish Lineage",
+                "description": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):\nForest Gnome. You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.\nRock Gnome. You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it.\nFor example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action."
+            }
+        ],
+        "variants": [
+            {
+                "id": "srd-2024:gnome/gnomish-lineage-forest-gnome",
+                "name": "Gnomish Lineage: Forest Gnome",
+                "description": "**Gnomish Lineage: Forest Gnome.** You always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.\n**Minor Illusion.** You know the spell Minor Illusion.",
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:speak-with-animals"
+                        ],
+                        "alwaysPrepared": true,
+                        "uses": {
+                            "max": "prof",
+                            "recharge": "long_rest"
+                        }
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:minor-illusion"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:gnome/gnomish-lineage-rock-gnome",
+                "name": "Gnomish Lineage: Rock Gnome",
+                "description": "**Gnomish Lineage: Rock Gnome.** You know the Prestidigitation cantrip. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.\n**Mending.** You know the cantrip Mending.",
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:prestidigitation"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:mending"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:goliath",
+        "name": "Goliath",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "speed": 35,
+        "features": [
+            {
+                "id": "srd-2024:goliath/lineage",
+                "name": "Giant Ancestry",
+                "description": "Choose one: Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance, Storm's Thunder.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "lineage",
+                        "prompt": "Choose your Giant Ancestry",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "srd-2024:goliath/giant-ancestry-clouds-jaunt",
+                                "srd-2024:goliath/giant-ancestry-fires-burn",
+                                "srd-2024:goliath/giant-ancestry-frosts-chill",
+                                "srd-2024:goliath/giant-ancestry-hills-tumble",
+                                "srd-2024:goliath/giant-ancestry-stones-endurance",
+                                "srd-2024:goliath/giant-ancestry-storms-thunder"
+                            ]
+                        },
+                        "grant": {
+                            "type": "feature"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:goliath/giant-ancestry",
+                "name": "Giant Ancestry",
+                "description": "You are descended from Giants. Choose one of the following benefits-a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest:\nCloud's Jaunt (Cloud Giant). As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see.\nFire's Burn (Fire Giant). When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.\nFrost's Chill (Frost Giant). When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn.\nHill's Tumble (Hill Giant). When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition.\nStone's Endurance (Stone Giant). When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total.\n- Storm's Thunder (Storm Giant). When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature."
+            },
+            {
+                "id": "srd-2024:goliath/large-form",
+                "name": "Large Form",
+                "description": "Starting at character level 5, you can change your size to Large as a Bonus Action if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can't use it again until you finish a Long Rest."
+            },
+            {
+                "id": "srd-2024:goliath/powerful-build",
+                "name": "Powerful Build",
+                "description": "You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity."
+            }
+        ],
+        "variants": [
+            {
+                "id": "srd-2024:goliath/giant-ancestry-clouds-jaunt",
+                "name": "Giant Ancestry: Cloud's Jaunt",
+                "description": "**Giant Ancestry: Cloud's Jaunt.** As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see."
+            },
+            {
+                "id": "srd-2024:goliath/giant-ancestry-fires-burn",
+                "name": "Giant Ancestry: Fire's Burn",
+                "description": "**Giant Ancestry: Fire's Burn.** When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target."
+            },
+            {
+                "id": "srd-2024:goliath/giant-ancestry-frosts-chill",
+                "name": "Giant Ancestry: Frost's Chill",
+                "description": "**Giant Ancestry: Frost's Chill.** When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn."
+            },
+            {
+                "id": "srd-2024:goliath/giant-ancestry-hills-tumble",
+                "name": "Giant Ancestry: Hill's Tumble",
+                "description": "**Giant Ancestry: Hill's Tumble.** When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition."
+            },
+            {
+                "id": "srd-2024:goliath/giant-ancestry-stones-endurance",
+                "name": "Giant Ancestry: Stone's Endurance",
+                "description": "**Giant Ancestry: Stone's Endurance.** When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total."
+            },
+            {
+                "id": "srd-2024:goliath/giant-ancestry-storms-thunder",
+                "name": "Giant Ancestry: Storm's Thunder",
+                "description": "**Giant Ancestry: Storm's Thunder.** When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature."
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:halfling",
+        "name": "Halfling",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "size": [
+            "small"
+        ],
+        "features": [
+            {
+                "id": "srd-2024:halfling/brave",
+                "name": "Brave",
+                "description": "You have Advantage on saving throws you make to avoid or end the Frightened condition."
+            },
+            {
+                "id": "srd-2024:halfling/halfling-nimbleness",
+                "name": "Halfling Nimbleness",
+                "description": "You can move through the space of any creature that is a size larger than you, but you can't stop in the same space."
+            },
+            {
+                "id": "srd-2024:halfling/luck",
+                "name": "Luck",
+                "description": "When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll."
+            },
+            {
+                "id": "srd-2024:halfling/naturally-stealthy",
+                "name": "Naturally Stealthy",
+                "description": "You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you."
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:human",
+        "name": "Human",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "features": [
+            {
+                "id": "srd-2024:human/resourceful",
+                "name": "Resourceful",
+                "description": "You gain Heroic Inspiration whenever you finish a Long Rest."
+            },
+            {
+                "id": "srd-2024:human/skillful",
+                "name": "Skillful",
+                "description": "You gain proficiency in one skill of your choice.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "skill",
+                        "prompt": "Choose 1 skill",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "ref:skill/acrobatics",
+                                "ref:skill/animal-handling",
+                                "ref:skill/arcana",
+                                "ref:skill/athletics",
+                                "ref:skill/deception",
+                                "ref:skill/history",
+                                "ref:skill/insight",
+                                "ref:skill/intimidation",
+                                "ref:skill/investigation",
+                                "ref:skill/medicine",
+                                "ref:skill/nature",
+                                "ref:skill/perception",
+                                "ref:skill/performance",
+                                "ref:skill/persuasion",
+                                "ref:skill/religion",
+                                "ref:skill/sleight-of-hand",
+                                "ref:skill/stealth",
+                                "ref:skill/survival"
+                            ]
+                        },
+                        "grant": {
+                            "type": "proficiency",
+                            "kind": "skill"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:human/versatile",
+                "name": "Versatile",
+                "description": "You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended."
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:orc",
+        "name": "Orc",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "features": [
+            {
+                "id": "srd-2024:orc/adrenaline-rush",
+                "name": "Adrenaline Rush",
+                "description": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus.\nYou can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest."
+            },
+            {
+                "id": "srd-2024:orc/darkvision-120",
+                "name": "Darkvision (120 ft.)",
+                "description": "You have Darkvision with a range of 120 feet.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 120
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:orc/relentless-endurance",
+                "name": "Relentless Endurance",
+                "description": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest."
+            }
+        ]
+    },
+    {
+        "type": "species",
+        "id": "srd-2024:tiefling",
+        "name": "Tiefling",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "size": [
+            "small",
+            "medium"
+        ],
+        "features": [
+            {
+                "id": "srd-2024:tiefling/lineage",
+                "name": "Fiendish Legacy",
+                "description": "Choose one: Abyssal, Chthonic, Infernal.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "lineage",
+                        "prompt": "Choose your Fiendish Legacy",
+                        "choose": 1,
+                        "from": {
+                            "options": [
+                                "srd-2024:tiefling/fiendish-legacy-abyssal",
+                                "srd-2024:tiefling/fiendish-legacy-chthonic",
+                                "srd-2024:tiefling/fiendish-legacy-infernal"
+                            ]
+                        },
+                        "grant": {
+                            "type": "feature"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:tiefling/darkvision-60",
+                "name": "Darkvision (60 ft.)",
+                "description": "You have Darkvision with a range of 60 feet.",
+                "grants": [
+                    {
+                        "type": "sense",
+                        "sense": "darkvision",
+                        "range": 60
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:tiefling/fiendish-legacy",
+                "name": "Fiendish Legacy",
+                "description": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy.\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table.\nYou always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\nIntelligence, Wisdom, or Charisma is your spell-casting ability for the spells you cast with this trait (choose the ability when you select the legacy).\nFiendish Legacies\nAbyssal.\nLevel 1. You have Resistance to Poison damage. You also know the Poison Spray cantrip.\nLevel 3. Ray of Sickness\nLevel 5. Hold Person\nChthonic.\nLevel 1. You have Resistance to Necrotic damage. You also know the Chill Touch cantrip.\nLevel 3. False Life\nLevel 5. Ray of Enfeeblement\nInfernal.\nLevel 1. You have Resistance to Fire damage. You also know the Fire Bolt cantrip.\nLevel 3. Hellish Rebuke\nLevel 5. Darkness"
+            },
+            {
+                "id": "srd-2024:tiefling/otherworldly-presence",
+                "name": "Otherworldly Presence",
+                "description": "You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait."
+            }
+        ],
+        "variants": [
+            {
+                "id": "srd-2024:tiefling/fiendish-legacy-abyssal",
+                "name": "Fiendish Legacy: Abyssal",
+                "description": "**Damage Resistance: Poison.** You have Resistance to Poison damage.\n**Poison Spray.** You know the spell Poison Spray.\n**Ray of Sickness.** You know the spell Ray of Sickness.\n**Hold Person.** You know the spell Hold Person.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/poison"
+                        ]
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:poison-spray"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:ray-of-sickness"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:hold-person"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:tiefling/fiendish-legacy-chthonic",
+                "name": "Fiendish Legacy: Chthonic",
+                "description": "**Damage Resistance: Necrotic.** You have Resistance to Necrotic damage.\n**Chill Touch.** You know the spell Chill Touch.\n**False Life.** You know the spell False Life.\n**Ray of Enfeeblement.** You know the spell Ray of Enfeeblement.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/necrotic"
+                        ]
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:chill-touch"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:false-life"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:ray-of-enfeeblement"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:tiefling/fiendish-legacy-infernal",
+                "name": "Fiendish Legacy: Infernal",
+                "description": "**Damage Resistance: Fire.** You have Resistance to Fire damage.\n**Fire Bolt.** You know the spell Fire Bolt.\n**Hellish Rebuke.** You know the spell Hellish Rebuke.\n**Darkness.** You know the spell Darkness.",
+                "grants": [
+                    {
+                        "type": "resistance",
+                        "damageTypes": [
+                            "ref:damage/fire"
+                        ]
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:fire-bolt"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:hellish-rebuke"
+                        ],
+                        "alwaysPrepared": true
+                    },
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:darkness"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    }
+]

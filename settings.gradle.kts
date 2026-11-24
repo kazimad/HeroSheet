@@ -20,6 +20,7 @@ include(":shared:domain")
 include(":shared:data")
 include(":shared:presentation")
 include(":androidApp")
+include(":content-pipeline")
 
 // Apple targets need a full Xcode install. Auto-detect it; override with -Pherosheet.ios=true|false.
 val iosEnabled: Boolean = providers.gradleProperty("herosheet.ios").map { it.toBoolean() }.orElse(

@@ -134,6 +134,19 @@ class CharacterEngine(
             addOwner(feat.id, feat.name, feat.grants, totalLevel, null)
         }
 
+        // Picking a species variant (Lineage, Ancestry...) activates that variant feature.
+        val variantPool = species?.variants.orEmpty().associateBy { it.id }
+        val pickedVariants =
+            active.flatMap { a ->
+                a.feature.grants
+                    .filterIsInstance<ChoiceGrant>()
+                    .filter { it.grant is FeatureTemplate }
+                    .flatMap { g -> b.choices["${a.key}#${g.id}"].orEmpty() }
+            }
+        for (variantId in pickedVariants.distinct()) {
+            variantPool[variantId]?.let { active += Active(it.id, it, totalLevel, null, species!!.id) }
+        }
+
         // `replaces`: an active feature replaces another one, which then contributes nothing.
         val replaced = active.mapNotNull { it.feature.replaces }.toSet()
         val effective = active.filter { it.feature.id !in replaced }
@@ -220,7 +233,8 @@ class CharacterEngine(
                                 picked.forEach(::noteRef)
                                 if (t.alwaysPrepared) alwaysPrepared += picked else granted += picked
                             }
-                            FeatTemplate, SubclassTemplate, ItemTemplate, FeatureTemplate -> picked.forEach(::noteRef)
+                            FeatureTemplate -> picked.filter { it !in variantPool }.forEach(::noteRef)
+                            FeatTemplate, SubclassTemplate, ItemTemplate -> picked.forEach(::noteRef)
                         }
                     }
                     is AbilityScoreGrant -> for ((ab, amount) in g.bonus) {
@@ -429,7 +443,9 @@ class CharacterEngine(
             }
         }
         val dex = mods.getValue(Ability.DEX)
-        val baseAc = armor?.armor?.let { a -> a.baseAc + (a.dexCap?.let { min(dex, it) } ?: dex) } ?: (10 + dex)
+        val baseAc =
+            armor?.armor?.let { a -> a.baseAc + (a.dexCap?.let { if (it == 0) 0 else min(dex, it) } ?: dex) }
+                ?: (10 + dex)
         val ac = ov("ac", baseAc + shieldBonus + modOf("ac"))
 
         val features =

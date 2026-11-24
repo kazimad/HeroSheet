@@ -1,0 +1,352 @@
+[
+    {
+        "type": "class",
+        "id": "srd-2024:paladin",
+        "name": "Paladin",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "hitDie": 10,
+        "primaryAbility": [
+            "str",
+            "cha"
+        ],
+        "savingThrows": [
+            "wis",
+            "cha"
+        ],
+        "startingGrants": [
+            {
+                "type": "proficiency",
+                "kind": "save",
+                "ids": [
+                    "ref:save/wis",
+                    "ref:save/cha"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "armor",
+                "ids": [
+                    "ref:armor/light",
+                    "ref:armor/medium",
+                    "ref:armor/heavy",
+                    "ref:armor/shield"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "weapon",
+                "ids": [
+                    "ref:weapon/simple",
+                    "ref:weapon/martial"
+                ]
+            },
+            {
+                "type": "choice",
+                "id": "skills",
+                "prompt": "Choose 2 skills",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:skill/athletics",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/medicine",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill"
+                }
+            }
+        ],
+        "multiclass": {
+            "requirements": {
+                "str": 13,
+                "cha": 13
+            },
+            "grants": [
+                {
+                    "type": "proficiency",
+                    "kind": "armor",
+                    "ids": [
+                        "ref:armor/light",
+                        "ref:armor/medium",
+                        "ref:armor/shield"
+                    ]
+                },
+                {
+                    "type": "proficiency",
+                    "kind": "weapon",
+                    "ids": [
+                        "ref:weapon/martial"
+                    ]
+                }
+            ]
+        },
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/chain-mail"
+                            },
+                            {
+                                "id": "srd-2024:item/shield"
+                            },
+                            {
+                                "id": "srd-2024:item/longsword"
+                            },
+                            {
+                                "id": "srd-2024:item/javelin",
+                                "qty": 6
+                            },
+                            {
+                                "id": "srd-2024:category/holy-symbols"
+                            },
+                            {
+                                "id": "srd-2024:item/priests-pack"
+                            }
+                        ],
+                        "gold": 9
+                    },
+                    {
+                        "label": "B",
+                        "gold": 150
+                    }
+                ]
+            }
+        ],
+        "spellcasting": {
+            "ability": "cha",
+            "progression": "half",
+            "spellList": "srd-2024:spell-list/paladin",
+            "spellsPrepared": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                6,
+                7,
+                7,
+                9,
+                9,
+                10,
+                10,
+                11,
+                11,
+                12,
+                12,
+                14,
+                14,
+                15,
+                15
+            ]
+        },
+        "columns": {
+            "channel_divinity_charges": [
+                0,
+                0,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+            ]
+        },
+        "features": [
+            {
+                "id": "srd-2024:paladin/lay-on-hands",
+                "name": "Lay On Hands",
+                "level": 1,
+                "description": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you finish a Long Rest. With that pool, you can restore a total number of Hit Points equal to five times your Paladin level.\nAs a Bonus Action, you can touch a creature (which could be yourself) and draw power from the pool of healing to restore a number of Hit Points to that creature, up to the maximum amount remaining in the pool.\nYou can also expend 5 Hit Points from the pool of healing power to remove the Poisoned condition from the creature; those points don't also restore Hit Points to the creature."
+            },
+            {
+                "id": "srd-2024:paladin/spellcasting",
+                "name": "Spellcasting",
+                "level": 1,
+                "description": "You have learned to cast spells through prayer and meditation. See \"Spells\" for the rules on spellcasting. The information below details how you use those rules with Paladin spells, which appear in the Paladin spell list later in the class's description.\nSpell Slots. The Paladin Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.\nPrepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Paladin spells. Heroism and Searing Smite are recommended.\nThe number of spells on your list increases as you gain Paladin levels, as shown in the Prepared Spells column of the Paladin Features table. Whenever that number increases, choose additional Paladin spells until the number of spells on your list matches the number in the Paladin Features table. The chosen spells must be of a level for which you have spell slots. For example, if you're a level 5 Paladin, your list of prepared spells can include six Paladin spells of level 1 or 2 in any combination.\nIf another Paladin feature gives you spells that you always have prepared, those spells don't count against the number of spells you can prepare with this feature, but those spells otherwise count as Paladin spells for you.\nChanging Your Prepared Spells. Whenever you finish a Long Rest, you can replace one spell on your list with another Paladin spell for which you have spell slots.\nSpellcasting Ability. Charisma is your spellcasting ability for your Paladin spells.\nSpellcasting Focus. You can use a Holy Symbol as a Spellcasting Focus for your Paladin spells."
+            },
+            {
+                "id": "srd-2024:paladin/weapon-mastery",
+                "name": "Weapon Mastery",
+                "level": 1,
+                "description": "Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Longswords and Javelins.\nWhenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Halberds and Flails."
+            },
+            {
+                "id": "srd-2024:paladin/fighting-style",
+                "name": "Fighting Style",
+                "level": 2,
+                "description": "You gain a Fighting Style feat of your choice (see \"Feats\" for feats). Instead of choosing one of those feats, you can choose the option below.\nBlessed Warrior. You learn two Cleric cantrips of your choice (see the Cleric class's section for a list of Cleric spells). Guidance and Sacred Flame are recommended. The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-fighting_style",
+                        "prompt": "Choose a fighting style feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "fighting_style"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:paladin/paladins-smite",
+                "name": "Paladin's Smite",
+                "level": 2,
+                "description": "You always have the Divine Smite spell prepared. In addition, you can cast it without expending a spell slot, but you must finish a Long Rest before you can cast it in this way again."
+            },
+            {
+                "id": "srd-2024:paladin/channel-divinity",
+                "name": "Channel Divinity",
+                "level": 3,
+                "description": "You can channel divine energy directly from the Outer Planes, using it to fuel magical effects. You start with one such effect: Divine Sense, which is described below. Other Paladin features give additional Channel Divinity effect options. Each time you use this class's Channel Divinity, you choose which effect from this class to create.\nYou can use this class's Channel Divinity twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. You gain an additional use when you reach Paladin level 11.\nIf a Channel Divinity effect requires a saving throw, the DC equals the spell save DC from this class's Spellcasting feature.\nDivine Sense. As a Bonus Action, you can open your awareness to detect Celestials, Fiends, and Undead. For the next 10 minutes or until you have the Incapacitated condition, you know the location of any creature of those types within 60 feet of yourself, and you know its creature type. Within the same radius, you also detect the presence of any place or object that has been consecrated or desecrated, as with the Hallow spell."
+            },
+            {
+                "id": "srd-2024:paladin/subclass",
+                "name": "Paladin Subclass",
+                "level": 3,
+                "description": "You gain a Paladin subclass of your choice. A subclass is a specialization that grants you features at certain Paladin levels. For the rest of your career, you gain each of your subclass's features that are of your Paladin level or lower.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "subclass",
+                        "prompt": "Choose your Paladin subclass",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "subclass",
+                                "tags": [
+                                    "paladin"
+                                ]
+                            }
+                        },
+                        "grant": {
+                            "type": "subclass"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:paladin/ability-score-improvement",
+                "name": "Ability Score Improvement",
+                "level": 4,
+                "description": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Paladin levels 8, 12, and 16.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-general",
+                        "prompt": "Choose a general feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "general"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:paladin/extra-attack",
+                "name": "Extra Attack",
+                "level": 5,
+                "description": "You can attack twice instead of once whenever you take the Attack action on your turn."
+            },
+            {
+                "id": "srd-2024:paladin/faithful-steed",
+                "name": "Faithful Steed",
+                "level": 5,
+                "description": "You can call on the aid of an otherworldly steed. You always have the Find Steed spell prepared.\nYou can also cast the spell once without expending a spell slot, and you regain the ability to do so when you finish a Long Rest."
+            },
+            {
+                "id": "srd-2024:paladin/aura-of-protection",
+                "name": "Aura of Protection",
+                "level": 6,
+                "description": "You radiate a protective, unseeable aura in a 10-foot Emanation that originates from you. The aura is inactive while you have the Incapacitated condition.\nYou and your allies in the aura gain a bonus to saving throws equal to your Charisma modifier (minimum bonus of +1).\nIf another Paladin is present, a creature can benefit from only one Aura of Protection at a time; the creature chooses which aura while in them."
+            },
+            {
+                "id": "srd-2024:paladin/abjure-foes",
+                "name": "Abjure Foes",
+                "level": 9,
+                "description": "As a Magic action, you can expend one use of this class's Channel Divinity to overwhelm foes with awe. As you present your Holy Symbol or weapon, you can target a number of creatures equal to your Charisma modifier (minimum of one creature) that you can see within 60 feet of yourself. Each target must succeed on a Wisdom saving throw or have the Frightened condition for 1 minute or until it takes any damage. While Frightened in this way, a target can do only one of the following on its turns: move, take an action, or take a Bonus Action."
+            },
+            {
+                "id": "srd-2024:paladin/aura-of-courage",
+                "name": "Aura of Courage",
+                "level": 10,
+                "description": "You and your allies have Immunity to the Frightened condition while in your Aura of Protection. If a Frightened ally enters the aura, that condition has no effect on that ally while there."
+            },
+            {
+                "id": "srd-2024:paladin/radiant-strikes",
+                "name": "Radiant Strikes",
+                "level": 11,
+                "description": "Your strikes now carry supernatural power. When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, the target takes an extra 1d8 Radiant damage."
+            },
+            {
+                "id": "srd-2024:paladin/restoring-touch",
+                "name": "Restoring Touch",
+                "level": 14,
+                "description": "When you use Lay On Hands on a creature, you can also remove one or more of the following conditions from the creature: Blinded, Charmed, Deafened, Frightened, Paralyzed, or Stunned. You must expend 5 Hit Points from the healing pool of Lay On Hands for each of these conditions you remove; those points don't also restore Hit Points to the creature."
+            },
+            {
+                "id": "srd-2024:paladin/aura-expansion",
+                "name": "Aura Expansion",
+                "level": 18,
+                "description": "Your Aura of Protection is now a 30-foot Emanation."
+            },
+            {
+                "id": "srd-2024:paladin/epic-boon",
+                "name": "Epic Boon",
+                "level": 19,
+                "description": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Truesight is recommended.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-epic_boon",
+                        "prompt": "Choose a epic boon feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "epic_boon"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+]

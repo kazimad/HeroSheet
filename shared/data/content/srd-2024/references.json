@@ -1,0 +1,302 @@
+[
+    {
+        "type": "reference",
+        "id": "srd-2024:category/adventuring-gear",
+        "name": "Adventuring Gear",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/ammunition",
+        "name": "Ammunition",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/arcane-foci",
+        "name": "Arcane Foci",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/armor",
+        "name": "Armor",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/artisans-tools",
+        "name": "Artisan's Tools",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/druidic-foci",
+        "name": "Druidic Foci",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/equipment-packs",
+        "name": "Equipment Packs",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/gaming-sets",
+        "name": "Gaming Sets",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/heavy-armor",
+        "name": "Heavy Armor",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/holy-symbols",
+        "name": "Holy Symbols",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/light-armor",
+        "name": "Light Armor",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/martial-weapons",
+        "name": "Martial Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/martial-melee-weapons",
+        "name": "Martial Melee Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/martial-ranged-weapons",
+        "name": "Martial Ranged Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/medium-armor",
+        "name": "Medium Armor",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/melee-weapons",
+        "name": "Melee Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/musical-instruments",
+        "name": "Musical Instruments",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/other-tools",
+        "name": "Other Tools",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/potions",
+        "name": "Potions",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/ranged-weapons",
+        "name": "Ranged Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/rings",
+        "name": "Rings",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/shields",
+        "name": "Shields",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/simple-melee-weapons",
+        "name": "Simple Melee Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/simple-ranged-weapons",
+        "name": "Simple Ranged Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/simple-weapons",
+        "name": "Simple Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/staffs",
+        "name": "Staffs",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/tools",
+        "name": "Tools",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/wands",
+        "name": "Wands",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/weapons",
+        "name": "Weapons",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    },
+    {
+        "type": "reference",
+        "id": "srd-2024:category/wondrous-items",
+        "name": "Wondrous Items",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "kind": "equipment_category"
+    }
+]

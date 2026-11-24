@@ -1,0 +1,319 @@
+[
+    {
+        "type": "background",
+        "id": "srd-2024:acolyte",
+        "name": "Acolyte",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "description": "Origin feat: Magic Initiate (Cleric).",
+        "grants": [
+            {
+                "type": "choice",
+                "id": "asi",
+                "prompt": "Increase one score by 2 and another by 1, or three scores by 1 (INT, WIS, CHA)",
+                "choose": 3,
+                "from": {
+                    "options": [
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1
+                }
+            },
+            {
+                "type": "feat",
+                "id": "srd-2024:magic-initiate"
+            },
+            {
+                "type": "proficiency",
+                "kind": "skill",
+                "ids": [
+                    "ref:skill/insight",
+                    "ref:skill/religion"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "tool",
+                "ids": [
+                    "ref:tool/calligraphers-supplies"
+                ]
+            }
+        ],
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/calligraphers-supplies"
+                            },
+                            {
+                                "id": "srd-2024:item/book"
+                            },
+                            {
+                                "id": "srd-2024:category/holy-symbols"
+                            },
+                            {
+                                "id": "srd-2024:item/parchment",
+                                "qty": 10
+                            },
+                            {
+                                "id": "srd-2024:item/robe"
+                            }
+                        ],
+                        "gold": 8
+                    },
+                    {
+                        "label": "B",
+                        "gold": 50
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "background",
+        "id": "srd-2024:criminal",
+        "name": "Criminal",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "description": "Origin feat: Alert.",
+        "grants": [
+            {
+                "type": "choice",
+                "id": "asi",
+                "prompt": "Increase one score by 2 and another by 1, or three scores by 1 (DEX, CON, INT)",
+                "choose": 3,
+                "from": {
+                    "options": [
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1
+                }
+            },
+            {
+                "type": "feat",
+                "id": "srd-2024:alert"
+            },
+            {
+                "type": "proficiency",
+                "kind": "skill",
+                "ids": [
+                    "ref:skill/sleight-of-hand",
+                    "ref:skill/stealth"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "tool",
+                "ids": [
+                    "ref:tool/thieves-tools"
+                ]
+            }
+        ],
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/dagger",
+                                "qty": 2
+                            },
+                            {
+                                "id": "srd-2024:item/thieves-tools"
+                            },
+                            {
+                                "id": "srd-2024:item/crowbar"
+                            },
+                            {
+                                "id": "srd-2024:item/pouch",
+                                "qty": 2
+                            },
+                            {
+                                "id": "srd-2024:item/clothes-travelers"
+                            }
+                        ],
+                        "gold": 16
+                    },
+                    {
+                        "label": "B",
+                        "gold": 50
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "background",
+        "id": "srd-2024:sage",
+        "name": "Sage",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "description": "Origin feat: Magic Initiate.",
+        "grants": [
+            {
+                "type": "choice",
+                "id": "asi",
+                "prompt": "Increase one score by 2 and another by 1, or three scores by 1 (CON, INT, WIS)",
+                "choose": 3,
+                "from": {
+                    "options": [
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1
+                }
+            },
+            {
+                "type": "feat",
+                "id": "srd-2024:magic-initiate"
+            },
+            {
+                "type": "proficiency",
+                "kind": "skill",
+                "ids": [
+                    "ref:skill/arcana",
+                    "ref:skill/history"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "tool",
+                "ids": [
+                    "ref:tool/calligraphers-supplies"
+                ]
+            }
+        ],
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/quarterstaff"
+                            },
+                            {
+                                "id": "srd-2024:item/calligraphers-supplies"
+                            },
+                            {
+                                "id": "srd-2024:item/book"
+                            },
+                            {
+                                "id": "srd-2024:item/parchment",
+                                "qty": 8
+                            },
+                            {
+                                "id": "srd-2024:item/robe"
+                            }
+                        ],
+                        "gold": 8
+                    },
+                    {
+                        "label": "B",
+                        "gold": 50
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "background",
+        "id": "srd-2024:soldier",
+        "name": "Soldier",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "description": "Origin feat: Savage Attacker.",
+        "grants": [
+            {
+                "type": "choice",
+                "id": "asi",
+                "prompt": "Increase one score by 2 and another by 1, or three scores by 1 (STR, DEX, CON)",
+                "choose": 3,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1
+                }
+            },
+            {
+                "type": "feat",
+                "id": "srd-2024:savage-attacker"
+            },
+            {
+                "type": "proficiency",
+                "kind": "skill",
+                "ids": [
+                    "ref:skill/athletics",
+                    "ref:skill/intimidation"
+                ]
+            }
+        ],
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/spear"
+                            },
+                            {
+                                "id": "srd-2024:item/shortbow"
+                            },
+                            {
+                                "id": "srd-2024:item/arrows",
+                                "qty": 20
+                            },
+                            {
+                                "id": "srd-2024:item/healers-kit"
+                            },
+                            {
+                                "id": "srd-2024:item/quiver"
+                            },
+                            {
+                                "id": "srd-2024:item/clothes-travelers"
+                            }
+                        ],
+                        "gold": 14
+                    },
+                    {
+                        "label": "B",
+                        "gold": 50
+                    }
+                ]
+            }
+        ]
+    }
+]

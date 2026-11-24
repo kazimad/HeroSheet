@@ -1,8 +1,11 @@
 package com.herosheet.data.di
 
+import com.herosheet.data.content.ContentImporter
+import com.herosheet.data.content.RoomContentRepository
 import com.herosheet.data.db.HeroSheetDatabase
 import com.herosheet.data.settings.DataStoreAppSettings
 import com.herosheet.data.settings.createSettingsDataStore
+import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.settings.AppSettings
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -15,4 +18,7 @@ val dataModule: Module =
         single<AppSettings> { DataStoreAppSettings(createSettingsDataStore(get<PlatformPaths>().settingsPath)) }
         single { get<HeroSheetDatabase>().contentPackDao() }
         single { get<HeroSheetDatabase>().characterDao() }
+        single { get<HeroSheetDatabase>().contentDao() }
+        single { ContentImporter(get(), get()) }
+        single<ContentRepository> { RoomContentRepository(get()) }
     }

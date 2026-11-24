@@ -46,3 +46,61 @@
 ## ADR-012: Stage 2 use case scope
 - **Decision:** Implemented the pure ones: `ComputeCharacterSheet`, `GetAvailableOptions`, `ApplyChoice`, `ChangeHp`, `SetTempHp`, `SpendResource`, `TakeShortRest`, `TakeLongRest`. `CreateCharacter`, `LevelUp` and `PrepareSpells` need repositories/UI flows and are deferred to stage 4.
 - **Rest rules used:** long rest restores HP, clears resources and slots, regains half of the total Hit Dice (min 1, largest first), lowers exhaustion by 1; short rest spends rolled Hit Dice (roll + CON, min 0) and resets `short_rest` resources. Pact-slot recovery on short rest is not tracked yet (state has no pact usage field).
+
+## ADR-013: Patches are stored and applied when the index is built
+
+**Context.** The brief says patches are applied at import and the database holds the final result. But a private pack
+may patch SRD entities; if its patch were baked into the SRD rows, disabling the private pack would not undo it.
+
+**Decision.** Entities are stored as imported. Patches are stored as rows of type `patch` (owned by their pack).
+`RoomContentRepository` loads the rows of the *enabled* packs and runs them through `ContentLoader`, which applies the
+patches. The importer validates a pack with the same loader before writing anything.
+
+**Consequences.** Enable/disable is exact. The index is built on first use per set of enabled packs and cached in memory
+(invalidate on pack changes). Cost: parsing ~1 MB of JSON once per process start; revisit in stage 6 if the < 2 s cold
+start budget is at risk.
+
+## ADR-014: Content ships as files in `shared/data/content/<pack>/`, not Compose resources
+
+**Context.** The brief asks for pack JSON in shared resources. Compose Multiplatform resources would add a UI
+framework to a data module that has none.
+
+**Decision.** The pipeline writes `shared/data/content/srd-2024/` (committed). Android packages it as assets
+(`assets.srcDir`), iOS as a folder reference in the bundle (`iosApp/project.yml`). Common code only sees the
+`ContentSource` interface (`AssetContentSource`, `BundleContentSource`, `DirectoryContentSource` for tests).
+
+**Consequences.** One copy of the data for both platforms. The iOS side is untested without Xcode.
+
+## ADR-015: Pack version carries a content hash
+
+**Decision.** The pipeline sets `version = "5.2.1+<8 hex of SHA-256 over the pack files>"`. Any change to converted
+content changes the version and triggers re-import; nobody has to remember to bump it. The same version never
+re-imports (verified by `ContentImportTest`).
+
+## ADR-016: Converter mapping rules (what is and is not mechanics)
+
+**Decision.** `content-pipeline` maps only what is structured in 5e-database, or stated literally in a trait text:
+class proficiencies/saves/skill choices, hit die, primary ability, multiclass proficiencies and AND-requirements,
+spellcasting ability, `columns` from `class_specific`, prepared-spell and cantrip tables, spell lists, structured spell
+fields, items (weapon/armor stats), species size/speed, darkvision range, `Damage Resistance: X` traits, species spells
+and skill choices, the subclass pick, and feat picks named in a feature's text (ASI, Fighting Style, Epic Boon).
+Everything else (resources, actions, modifiers, Weapon Mastery/Expertise picks, bonus subclass spells, Magic Initiate's
+spell choices, ...) stays in `description`. `content-pipeline/report.md` lists the gaps. Mechanics for those belong in
+curated patches/overlays, not in guesses.
+
+Specific choices:
+- Items use ids `srd-2024:item/<index>`, equipment categories `srd-2024:category/<index>` (`spell` `shield` and item
+  `shield` would otherwise collide). Items carry their category indexes in `tags`.
+- Species variants (Lineage, Ancestry, ...) become `variants` plus a synthetic `<species>/lineage` feature with a
+  `feature` choice; the engine now activates a picked variant.
+- Heavy armor is `dexCap: 0`, which the engine treats as "no Dexterity modifier at all", penalties included.
+- Spellcasting `progression` is not in the source; it is detected by matching the 20 slot rows to our tables. All seven
+  slot-table casters match, so **ADR-007's single-class tables are now confirmed against SRD data**; the multiclass
+  rounding rule is still unverified. Warlock is `pact`, its slots come from `pact_slots` / `pact_slot_level` columns.
+- Source-text defects are repaired conservatively: UTF-8 mojibake, indentation after line breaks, and words broken
+  across lines ("ex- pended") are re-joined only when the joined word occurs unbroken elsewhere in the SRD; four leftovers
+  are fixed by an explicit list.
+- Fighter's multiclass requirement is "STR or DEX 13" (an alternative); the model only has AND, so it is omitted (TODO).
+- Room schema stayed at version 1 while adding `spells`, `spell_list_entries`, `subclasses` and `content_packs.name`:
+  nothing has shipped. Migrations start with the first release. A `jvm()` target was added to `shared:data` so Room can
+  be tested in memory on the host.

@@ -1,0 +1,347 @@
+[
+    {
+        "type": "class",
+        "id": "srd-2024:monk",
+        "name": "Monk",
+        "ruleset": "5e-2024",
+        "source": {
+            "pack": "srd-2024"
+        },
+        "hitDie": 8,
+        "primaryAbility": [
+            "dex",
+            "wis"
+        ],
+        "savingThrows": [
+            "str",
+            "dex"
+        ],
+        "startingGrants": [
+            {
+                "type": "proficiency",
+                "kind": "save",
+                "ids": [
+                    "ref:save/str",
+                    "ref:save/dex"
+                ]
+            },
+            {
+                "type": "proficiency",
+                "kind": "weapon",
+                "ids": [
+                    "ref:weapon/simple",
+                    "ref:weapon/scimitars",
+                    "ref:weapon/shortswords",
+                    "ref:weapon/hand-crossbows"
+                ]
+            },
+            {
+                "type": "choice",
+                "id": "skills",
+                "prompt": "Choose 2 skills",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/athletics",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/religion",
+                        "ref:skill/stealth"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill"
+                }
+            }
+        ],
+        "multiclass": {
+            "requirements": {
+                "dex": 13,
+                "wis": 13
+            }
+        },
+        "startingEquipment": [
+            {
+                "options": [
+                    {
+                        "label": "A",
+                        "items": [
+                            {
+                                "id": "srd-2024:item/spear"
+                            },
+                            {
+                                "id": "srd-2024:item/dagger",
+                                "qty": 5
+                            },
+                            {
+                                "id": "srd-2024:item/explorers-pack"
+                            }
+                        ],
+                        "gold": 11
+                    },
+                    {
+                        "label": "B",
+                        "gold": 50
+                    }
+                ]
+            }
+        ],
+        "columns": {
+            "focus_points": [
+                0,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+            ],
+            "martial_arts_die": [
+                6,
+                6,
+                6,
+                6,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                12,
+                12,
+                12,
+                12
+            ],
+            "unarmored_movement_bonus": [
+                0,
+                10,
+                10,
+                10,
+                10,
+                15,
+                15,
+                15,
+                15,
+                20,
+                20,
+                20,
+                20,
+                25,
+                25,
+                25,
+                25,
+                30,
+                30,
+                30
+            ]
+        },
+        "features": [
+            {
+                "id": "srd-2024:monk/martial-arts",
+                "name": "Martial Arts",
+                "level": 1,
+                "description": "Your practice of martial arts gives you mastery of combat styles that use your Unarmed Strike and Monk weapons, which are the following:\n• Simple Melee weapons\n• Martial Melee weapons that have the Light property\nYou gain the following benefits while you are unarmed or wielding only Monk weapons and you aren't wearing armor or wielding a Shield.\nBonus Unarmed Strike. You can make an Unarmed Strike as a Bonus Action.\nMartial Arts Die. You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die changes as you gain Monk levels, as shown in the Martial Arts column of the Monk Features table.\nDexterous Attacks. You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons. In addition, when you use the Grapple or Shove option of your Unarmed Strike, you can use your Dexterity modifier instead of your Strength modifier to determine the save DC."
+            },
+            {
+                "id": "srd-2024:monk/unarmored-defense",
+                "name": "Unarmored Defense",
+                "level": 1,
+                "description": "While you aren't wearing armor or wielding a Shield, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers."
+            },
+            {
+                "id": "srd-2024:monk/monks-focus",
+                "name": "Monk's Focus",
+                "level": 2,
+                "description": "Your focus and martial training allow you to harness a well of extraordinary energy within yourself. This energy is represented by Focus Points. Your Monk level determines the number of points you have, as shown in the Focus Points column of the Monk Features table.\nYou can expend these points to enhance or fuel certain Monk features. You start knowing three such features: Flurry of Blows, Patient Defense, and Step of the Wind, each of which is detailed below.\nWhen you expend a Focus Point, it is unavailable until you finish a Short or Long Rest, at the end of which you regain all your expended points.\nSome features that use Focus Points require your target to make a saving throw. The save DC equals 8 plus your Wisdom modifier and Proficiency Bonus.\nFlurry of Blows. You can expend 1 Focus Point to make two Unarmed Strikes as a Bonus Action.\nPatient Defense. You can take the Disengage action as a Bonus Action. Alternatively, you can expend 1 Focus Point to take both the Disengage and the Dodge actions as a Bonus Action.\nStep of the Wind. You can take the Dash action as a Bonus Action. Alternatively, you can expend 1 Focus Point to take both the Disengage and Dash\nactions as a Bonus Action, and your jump distance is doubled for the turn."
+            },
+            {
+                "id": "srd-2024:monk/unarmored-movement",
+                "name": "Unarmored Movement",
+                "level": 2,
+                "description": "Your speed increases by 10 feet while you aren't wearing armor or wielding a Shield. This bonus increases when you reach certain Monk levels, as shown on the Monk Features table."
+            },
+            {
+                "id": "srd-2024:monk/uncanny-metabolism",
+                "name": "Uncanny Metabolism",
+                "level": 2,
+                "description": "When you roll Initiative, you can regain all expended Focus Points. When you do so, roll your Martial Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled.\nOnce you use this feature, you can't use it again until you finish a Long Rest."
+            },
+            {
+                "id": "srd-2024:monk/deflect-attacks",
+                "name": "Deflect Attacks",
+                "level": 3,
+                "description": "When an attack roll hits you and its damage includes Bludgeoning, Piercing, or Slashing damage, you can take a Reaction to reduce the attack's total damage against you. The reduction equals 1d10 plus your Dexterity modifier and Monk level.\nIf you reduce the damage to 0, you can expend 1 Focus Point to redirect some of the attack's force. If you do so, choose a creature you can see within 5 feet of yourself if the attack was a melee attack or a creature you can see within 60 feet of yourself that isn't behind Total Cover if the attack was a ranged attack. That creature must succeed on a Dexterity saving throw or take damage equal to two rolls of your Martial Arts die plus your Dexterity modifier. The damage is the same type dealt by the attack."
+            },
+            {
+                "id": "srd-2024:monk/subclass",
+                "name": "Monk Subclass",
+                "level": 3,
+                "description": "You gain a Monk subclass of your choice. A subclass is a specialization that grants you features at certain Monk levels. For the rest of your career, you gain each of your subclass's features that are of your Monk level or lower.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "subclass",
+                        "prompt": "Choose your Monk subclass",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "subclass",
+                                "tags": [
+                                    "monk"
+                                ]
+                            }
+                        },
+                        "grant": {
+                            "type": "subclass"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:monk/ability-score-improvement",
+                "name": "Ability Score Improvement",
+                "level": 4,
+                "description": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Monk levels 8, 12, and 16.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-general",
+                        "prompt": "Choose a general feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "general"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:monk/slow-fall",
+                "name": "Slow Fall",
+                "level": 4,
+                "description": "You can take a Reaction when you fall to reduce any damage you take from the fall by an amount equal to five times your Monk level."
+            },
+            {
+                "id": "srd-2024:monk/extra-attack",
+                "name": "Extra Attack",
+                "level": 5,
+                "description": "You can attack twice instead of once whenever you take the Attack action on your turn."
+            },
+            {
+                "id": "srd-2024:monk/stunning-strike",
+                "name": "Stunning Strike",
+                "level": 5,
+                "description": "Once per turn when you hit a creature with a Monk weapon or an Unarmed Strike, you can expend 1 Focus Point to attempt a stunning strike. The target must make a Constitution saving throw. On a failed save, the target has the Stunned condition until the start of your next turn. On a successful save, the target's Speed is halved until the start of your next turn, and the next attack roll made against the target before then has Advantage."
+            },
+            {
+                "id": "srd-2024:monk/empowered-strikes",
+                "name": "Empowered Strikes",
+                "level": 6,
+                "description": "Whenever you deal damage with your Unarmed Strike, it can deal your choice of Force damage or its normal damage type."
+            },
+            {
+                "id": "srd-2024:monk/evasion",
+                "name": "Evasion",
+                "level": 7,
+                "description": "When you're subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you instead take no damage if you succeed on the saving throw and only half damage if you fail.\nYou don't benefit from this feature if you have the Incapacitated condition."
+            },
+            {
+                "id": "srd-2024:monk/acrobatic-movement",
+                "name": "Acrobatic Movement",
+                "level": 9,
+                "description": "While you aren't wearing armor or wielding a Shield, you gain the ability to move along vertical surfaces and across liquids on your turn without falling during the movement."
+            },
+            {
+                "id": "srd-2024:monk/heightened-focus",
+                "name": "Heightened Focus",
+                "level": 10,
+                "description": "Your Flurry of Blows, Patient Defense, and Step of the Wind gain the following benefits.\nFlurry of Blows. You can expend 1 Focus Point to use Flurry of Blows and make three Unarmed Strikes with it instead of two.\nPatient Defense. When you expend a Focus Point to use Patient Defense, you gain a number of Temporary Hit Points equal to two rolls of your Martial Arts die.\nStep of the Wind. When you expend a Focus Point to use Step of the Wind, you can choose a willing creature within 5 feet of yourself that is Large or smaller. You move the creature with you until the end of your turn. The creature's movement doesn't provoke Opportunity Attacks."
+            },
+            {
+                "id": "srd-2024:monk/self-restoration",
+                "name": "Self-Restoration",
+                "level": 10,
+                "description": "Through sheer force of will, you can remove one of the following conditions from yourself at the\nend of each of your turns: Charmed, Frightened, or Poisoned.\nIn addition, forgoing food and drink doesn't give you levels of Exhaustion."
+            },
+            {
+                "id": "srd-2024:monk/deflect-energy",
+                "name": "Deflect Energy",
+                "level": 13,
+                "description": "You can now use your Deflect Attacks feature against attacks that deal any damage type, not just Bludgeoning, Piercing, or Slashing."
+            },
+            {
+                "id": "srd-2024:monk/disciplined-survivor",
+                "name": "Disciplined Survivor",
+                "level": 14,
+                "description": "Your physical and mental discipline grant you proficiency in all saving throws.\nAdditionally, whenever you make a saving throw and fail, you can expend 1 Focus Point to reroll it, and you must use the new roll."
+            },
+            {
+                "id": "srd-2024:monk/perfect-focus",
+                "name": "Perfect Focus",
+                "level": 15,
+                "description": "When you roll Initiative and don't use Uncanny Metabolism, you regain expended Focus Points until you have 4 if you have 3 or fewer."
+            },
+            {
+                "id": "srd-2024:monk/superior-defense",
+                "name": "Superior Defense",
+                "level": 18,
+                "description": "At the start of your turn, you can expend 3 Focus Points to bolster yourself against harm for 1 minute or until you have the Incapacitated condition. During that time, you have Resistance to all damage except Force damage."
+            },
+            {
+                "id": "srd-2024:monk/epic-boon",
+                "name": "Epic Boon",
+                "level": 19,
+                "description": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Irresistible Offense is recommended.",
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "feat-epic_boon",
+                        "prompt": "Choose a epic boon feat",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "feat",
+                                "category": "epic_boon"
+                            }
+                        },
+                        "grant": {
+                            "type": "feat"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:monk/body-and-mind",
+                "name": "Body and Mind",
+                "level": 20,
+                "description": "You have developed your body and mind to new heights. Your Dexterity and Wisdom scores increase by 4, to a maximum of 25."
+            }
+        ]
+    }
+]

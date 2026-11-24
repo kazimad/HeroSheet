@@ -408,6 +408,9 @@ class CharacterEngineTest {
         assertEquals(16 + 2, ac("t:chain", "t:shield"))
         assertEquals(16 + 3, ac("t:chain", "t:shield2"))
         assertEquals(10 + 2, ac("t:club")) // not armor
+        // Heavy armor ignores Dexterity entirely, penalties included; medium armor keeps a penalty.
+        assertEquals(16, ac("t:chain", dex = 8))
+        assertEquals(14 - 1, ac("t:scale", dex = 8))
         val unknown =
             engine.compute(
                 TestContent.character(
@@ -528,5 +531,37 @@ class CharacterEngineTest {
                 )
             assertTrue(ChoiceOptions.forChoice(f, index).isNotEmpty(), type)
         }
+    }
+
+    @Test
+    fun pickedSpeciesVariantBecomesActive() {
+        val header = """"ruleset":"5e-2024","source":{"pack":"t"}"""
+        val elf =
+            """
+            {"id":"t:elf","type":"species","name":"Elf",$header,"speed":30,"features":[
+              {"id":"t:elf/lineage","name":"Lineage","grants":[{"type":"choice","id":"lineage","prompt":"Lineage",
+               "choose":1,"from":{"options":["t:elf/high","t:elf/wood"]},"grant":{"type":"feature"}}]}],
+             "variants":[
+              {"id":"t:elf/high","name":"High","grants":[{"type":"sense","sense":"darkvision","range":60}]},
+              {"id":"t:elf/wood","name":"Wood","grants":[{"type":"sense","sense":"darkvision","range":30}]}]}
+            """.trimIndent()
+        val withElf = CharacterEngine(TestContent.index(extra = listOf(elf)))
+        val classes = listOf(ClassLevel("t:fighter", level = 1))
+
+        val none = withElf.compute(TestContent.character(classes, species = "t:elf", choices = baseChoices))
+        assertTrue(none.pendingChoices.any { it.key == "t:elf/lineage#lineage" })
+        assertNull(none.senses["darkvision"])
+
+        val picked =
+            withElf.compute(
+                TestContent.character(
+                    classes,
+                    species = "t:elf",
+                    choices = baseChoices + ("t:elf/lineage#lineage" to listOf("t:elf/high")),
+                ),
+            )
+        assertEquals(60, picked.senses["darkvision"])
+        assertTrue(picked.pendingChoices.none { it.key.startsWith("t:elf") })
+        assertEquals(emptyList(), picked.unresolved)
     }
 }

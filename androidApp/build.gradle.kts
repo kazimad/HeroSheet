@@ -21,6 +21,8 @@ android {
             isMinifyEnabled = false
         }
     }
+    // Bundled content packs (shared with iOS) are packaged as assets: assets/<pack-id>/...
+    sourceSets.getByName("main").assets.srcDir("../shared/data/content")
     buildFeatures {
         compose = true
     }

@@ -8,7 +8,13 @@ targets:
   HeroSheet:
     type: application
     platform: iOS
-    sources: [HeroSheet]
+    sources:
+      - HeroSheet
+      # Bundled content packs: becomes <app>/content/<pack-id>/... (read by BundleContentSource).
+      - path: ../shared/data/content
+        name: content
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.herosheet.app
