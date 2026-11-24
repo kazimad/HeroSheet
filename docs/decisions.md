@@ -177,3 +177,17 @@ rows (built-in packs can only be switched off).
   categories by name search. Detail pages are generated from the content model (`CompendiumDetails`), no stored text.
 - About / Legal shows the app disclaimer, the CC-BY-4.0 note and the `attribution` of every installed pack (required by
   the licence), plus pack versions. The app name and UI avoid the game's trademark.
+
+## ADR-023: Theme, accessibility and performance (stage 6)
+
+- **Theme.** `ThemeMode` (System/Light/Dark) lives in `AppSettings`/DataStore. Android uses two fixed palettes instead
+  of dynamic colour, so contrast is measured once (`docs/accessibility.md`) and equal on every device.
+- **Large text.** Rows that held several buttons are `FlowRow`s (SwiftUI: adaptive grids); the bottom navigation caps
+  its own font scale at 1.3 while all body text scales fully. Layouts were checked at font scale 2.0.
+- **Screen readers.** Symbol buttons and counters carry spoken labels; selection state is exposed through
+  `selectable`/`toggleable`. Not yet verified by a person with TalkBack or VoiceOver.
+- **Edge-to-edge.** The wizard's bottom bar now respects navigation-bar and IME insets (it was covered by the system
+  buttons).
+- **Performance.** Index parsing and engine runs moved to `Dispatchers.Default`; measurements and the regression test
+  are in `docs/performance.md`. No Baseline Profile.
+- **SwiftLint** has a config (`iosApp/.swiftlint.yml`) and a CI step; detekt was not added (ktlint covers Kotlin).

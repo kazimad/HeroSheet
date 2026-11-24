@@ -5,7 +5,21 @@ Kotlin Multiplatform + Room/SQLite, Jetpack Compose (Android), SwiftUI (iOS), Cl
 
 Personal, non-commercial project.
 
+## Status
+
+All six stages of the brief are implemented on Android and verified on an emulator; the SwiftUI app is written but has
+never been built (no Xcode was available), see `docs/decisions.md` ADR-017 and `docs/accessibility.md`.
+
+    ./gradlew check :androidApp:assembleDebug        # unit tests, lint, coverage gate, debug APK
+    ./gradlew :androidApp:connectedDebugAndroidTest  # Compose smoke tests (needs an emulator/device)
+    ./gradlew :content-pipeline:run --args="--source <5e-database>/src/2024/en --out shared/data/content/srd-2024 --report content-pipeline/report.md"
+
 ## Docs
+
+- [docs/decisions.md](docs/decisions.md) — architecture decision records (ADR-001..023).
+- [docs/accessibility.md](docs/accessibility.md), [docs/performance.md](docs/performance.md) — stage 6 results.
+- [docs/data-model/pack-bundle.md](docs/data-model/pack-bundle.md) — importing your own content.
+- [content-pipeline/report.md](content-pipeline/report.md) — what the SRD converter mapped and what it left as text.
 
 - [docs/AGENT_PROMPT.md](docs/AGENT_PROMPT.md) — implementation brief (requirements, architecture, stages).
 - [docs/data-model/README.md](docs/data-model/README.md) — data schema spec.
