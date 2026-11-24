@@ -1,0 +1,285 @@
+package com.herosheet.presentation.builder
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.herosheet.core.AppResult
+import com.herosheet.domain.engine.CharacterEngine
+import com.herosheet.domain.engine.CharacterSheet
+import com.herosheet.domain.engine.ChoiceInfo
+import com.herosheet.domain.engine.ChoiceOption
+import com.herosheet.domain.engine.ContentIndex
+import com.herosheet.domain.model.Ability
+import com.herosheet.domain.model.AbilityMethod
+import com.herosheet.domain.model.BackgroundDef
+import com.herosheet.domain.model.CharacterProfile
+import com.herosheet.domain.model.ClassDef
+import com.herosheet.domain.model.EquipmentChoice
+import com.herosheet.domain.model.SpeciesDef
+import com.herosheet.domain.repository.CharacterRepository
+import com.herosheet.domain.repository.ContentRepository
+import com.herosheet.domain.repository.PackRepository
+import com.herosheet.domain.usecase.AbilityScoreRules
+import com.herosheet.domain.usecase.ApplyChoice
+import com.herosheet.domain.usecase.CharacterDraft
+import com.herosheet.domain.usecase.CreateCharacter
+import com.herosheet.domain.usecase.toProvisional
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class BuilderStep(
+    val title: String,
+) {
+    CLASS("Class"),
+    SPECIES("Species"),
+    BACKGROUND("Background"),
+    ABILITIES("Ability Scores"),
+    CHOICES("Choices"),
+    EQUIPMENT("Equipment"),
+    DETAILS("Name & details"),
+}
+
+data class EquipmentChoiceUi(
+    val key: String,
+    val owner: String,
+    val options: List<String>,
+    val selected: Int,
+)
+
+data class BuilderUiState(
+    val step: BuilderStep = BuilderStep.CLASS,
+    val draft: CharacterDraft = CharacterDraft(),
+    val classes: List<ChoiceOption> = emptyList(),
+    val species: List<ChoiceOption> = emptyList(),
+    val backgrounds: List<ChoiceOption> = emptyList(),
+    /** The background's own choices (its ability score increase). */
+    val backgroundChoices: List<ChoiceInfo> = emptyList(),
+    /** Class, species and feat choices. */
+    val otherChoices: List<ChoiceInfo> = emptyList(),
+    val equipment: List<EquipmentChoiceUi> = emptyList(),
+    val pointBuyRemaining: Int? = null,
+    /** Per step: null = valid, otherwise what is missing. */
+    val stepErrors: Map<BuilderStep, String?> = emptyMap(),
+    val message: String? = null,
+    val saving: Boolean = false,
+    val createdId: String? = null,
+) {
+    val canAdvance: Boolean get() = stepErrors[step] == null
+}
+
+class BuilderViewModel(
+    private val content: ContentRepository,
+    private val packs: PackRepository,
+    private val characters: CharacterRepository,
+    private val createCharacter: CreateCharacter,
+    private val applyChoice: ApplyChoice,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(BuilderUiState())
+    val state: StateFlow<BuilderUiState> = mutable
+
+    private var index: ContentIndex = ContentIndex.EMPTY
+    private var packIds: List<String> = emptyList()
+
+    init {
+        viewModelScope.launch {
+            packIds = packs.enabledPackIds()
+            index = content.loadIndex(packIds)
+            val sorted = { list: List<com.herosheet.domain.model.Entity> ->
+                list.sortedBy { it.name }.map { ChoiceOption(it.id, it.name) }
+            }
+            mutable.update {
+                it.copy(
+                    classes = sorted(index.all<ClassDef>()),
+                    species = sorted(index.all<SpeciesDef>()),
+                    backgrounds = sorted(index.all<BackgroundDef>()),
+                )
+            }
+            refresh()
+        }
+    }
+
+    fun selectClass(id: String) = edit { it.copy(classId = id, choices = emptyMap(), equipment = emptyMap()) }
+
+    fun selectSpecies(id: String) = edit { it.copy(speciesId = id, choices = emptyMap()) }
+
+    fun selectBackground(id: String) =
+        edit {
+            it.copy(
+                backgroundId = id,
+                choices = emptyMap(),
+                equipment = it.equipment.filterKeys { k -> !k.startsWith("background") },
+            )
+        }
+
+    fun setMethod(method: AbilityMethod) =
+        edit {
+            val defaults =
+                when (method) {
+                    AbilityMethod.STANDARD_ARRAY -> Ability.entries.zip(AbilityScoreRules.STANDARD_ARRAY).toMap()
+                    AbilityMethod.POINT_BUY -> Ability.entries.associateWith { AbilityScoreRules.POINT_BUY_MIN }
+                    else -> Ability.entries.associateWith { 10 }
+                }
+            it.copy(method = method, scores = defaults)
+        }
+
+    /** Standard Array: taking a value another ability holds swaps the two. Other methods just set it. */
+    fun setScore(ability: Ability, value: Int) =
+        edit { d ->
+            val scores = d.scores.toMutableMap()
+            if (d.method == AbilityMethod.STANDARD_ARRAY) {
+                scores.entries.firstOrNull { it.key != ability && it.value == value }?.let { other ->
+                    scores[other.key] =
+                        scores[ability] ?: 10
+                }
+            }
+            scores[ability] = value
+            d.copy(scores = scores)
+        }
+
+    /** Point Buy +/-: ignored when it would leave 8..15 or overspend the budget. */
+    fun adjustPointBuy(ability: Ability, delta: Int) {
+        val d = mutable.value.draft
+        val next = (d.scores[ability] ?: AbilityScoreRules.POINT_BUY_MIN) + delta
+        if (next !in AbilityScoreRules.POINT_BUY_MIN..AbilityScoreRules.POINT_BUY_MAX) return
+        val total = AbilityScoreRules.pointBuyTotal(d.scores + (ability to next)) ?: return
+        if (total > AbilityScoreRules.POINT_BUY_BUDGET) return
+        setScore(ability, next)
+    }
+
+    fun setChoice(key: String, picks: List<String>) =
+        edit { d ->
+            val provisional = d.toProvisional("draft", packIds)
+            if (provisional == null) d else d.copy(choices = applyChoice(provisional, key, picks).build.choices)
+        }
+
+    fun setEquipment(key: String, option: Int) = edit { it.copy(equipment = it.equipment + (key to option)) }
+
+    fun setName(name: String) = edit { it.copy(name = name) }
+
+    fun setProfile(profile: CharacterProfile) = edit { it.copy(profile = profile) }
+
+    fun goTo(step: BuilderStep) = mutable.update { it.copy(step = step) }
+
+    fun next() {
+        val s = mutable.value
+        if (!s.canAdvance) {
+            mutable.update { it.copy(message = s.stepErrors[s.step]) }
+            return
+        }
+        BuilderStep.entries.getOrNull(s.step.ordinal + 1)?.let { n ->
+            mutable.update { it.copy(step = n, message = null) }
+        }
+    }
+
+    fun back() {
+        BuilderStep.entries.getOrNull(mutable.value.step.ordinal - 1)?.let { p ->
+            mutable.update { it.copy(step = p, message = null) }
+        }
+    }
+
+    fun clearMessage() = mutable.update { it.copy(message = null) }
+
+    fun finish() {
+        val s = mutable.value
+        s.stepErrors.entries.firstOrNull { it.value != null }?.let { (step, error) ->
+            mutable.update { it.copy(step = step, message = error) }
+            return
+        }
+        mutable.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            when (val result = createCharacter(s.draft, packIds)) {
+                is AppResult.Success -> {
+                    characters.save(result.value)
+                    mutable.update { it.copy(saving = false, createdId = result.value.id) }
+                }
+                is AppResult.Failure -> mutable.update { it.copy(saving = false, message = result.error.message) }
+            }
+        }
+    }
+
+    private fun edit(change: (CharacterDraft) -> CharacterDraft) {
+        mutable.update { it.copy(draft = change(it.draft), message = null) }
+        viewModelScope.launch { refresh() }
+    }
+
+    private fun refresh() {
+        val draft = mutable.value.draft
+        val provisional = draft.toProvisional("draft", packIds)
+        val sheet: CharacterSheet? = provisional?.let { CharacterEngine(index).compute(it) }
+        val bgId = draft.backgroundId
+        val (bgChoices, others) = sheet?.choices.orEmpty().partition { bgId != null && it.key.startsWith("$bgId#") }
+        val pending = sheet?.pendingChoices.orEmpty()
+        val bgPending = pending.filter { bgId != null && it.key.startsWith("$bgId#") }
+        val otherPending = pending - bgPending.toSet()
+
+        val cls = draft.classId?.let { index.find<ClassDef>(it) }
+        val bg = bgId?.let { index.find<BackgroundDef>(it) }
+        val equipment =
+            equipmentUi("class", cls?.name.orEmpty(), cls?.startingEquipment.orEmpty(), draft) +
+                equipmentUi("background", bg?.name.orEmpty(), bg?.startingEquipment.orEmpty(), draft)
+
+        val errors =
+            mapOf(
+                BuilderStep.CLASS to if (draft.classId == null) "Choose a class." else null,
+                BuilderStep.SPECIES to if (draft.speciesId == null) "Choose a species." else null,
+                BuilderStep.BACKGROUND to
+                    when {
+                        draft.backgroundId == null -> "Choose a background."
+                        bgPending.isNotEmpty() -> "Needs decision: ${bgPending.joinToString { it.prompt }}"
+                        else -> null
+                    },
+                BuilderStep.ABILITIES to AbilityScoreRules.validate(draft.method, draft.scores),
+                BuilderStep.CHOICES to
+                    if (otherPending.isNotEmpty()) {
+                        "Needs decision: ${otherPending.joinToString {
+                            it.prompt
+                        }}"
+                    } else {
+                        null
+                    },
+                BuilderStep.EQUIPMENT to null,
+                BuilderStep.DETAILS to if (draft.name.isBlank()) "Give the character a name." else null,
+            )
+        mutable.update {
+            it.copy(
+                backgroundChoices = bgChoices,
+                otherChoices = others,
+                equipment = equipment,
+                pointBuyRemaining =
+                    if (draft.method == AbilityMethod.POINT_BUY) {
+                        AbilityScoreRules.pointBuyTotal(draft.scores)?.let { t ->
+                            AbilityScoreRules.POINT_BUY_BUDGET - t
+                        }
+                    } else {
+                        null
+                    },
+                stepErrors = errors,
+            )
+        }
+    }
+
+    private fun equipmentUi(
+        prefix: String,
+        owner: String,
+        choices: List<EquipmentChoice>,
+        draft: CharacterDraft,
+    ): List<EquipmentChoiceUi> =
+        choices.mapIndexed { i, choice ->
+            val key = "$prefix:$i"
+            EquipmentChoiceUi(
+                key = key,
+                owner = owner,
+                options =
+                    choice.options.map { o ->
+                        val parts =
+                            o.items.map { item ->
+                                val name = index[item.id]?.name ?: item.id.substringAfterLast('/')
+                                if (item.qty > 1) "$name ×${item.qty}" else name
+                            } + listOfNotNull(o.gold?.let { "$it gp" })
+                        "${o.label}: ${parts.joinToString().ifEmpty { "nothing" }}"
+                    },
+                selected = draft.equipment[key] ?: 0,
+            )
+        }
+}

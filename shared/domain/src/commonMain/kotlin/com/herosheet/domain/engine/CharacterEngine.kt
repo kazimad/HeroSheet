@@ -18,6 +18,7 @@ import com.herosheet.domain.model.FeatTemplate
 import com.herosheet.domain.model.Feature
 import com.herosheet.domain.model.FeatureTemplate
 import com.herosheet.domain.model.Grant
+import com.herosheet.domain.model.GrantTemplate
 import com.herosheet.domain.model.ItemDef
 import com.herosheet.domain.model.ItemTemplate
 import com.herosheet.domain.model.ModifierGrant
@@ -71,6 +72,7 @@ class CharacterEngine(
         val unresolved = mutableSetOf<String>()
         val warnings = mutableListOf<String>()
         val pending = mutableListOf<PendingChoice>()
+        val choiceInfos = mutableListOf<ChoiceInfo>()
 
         fun lookup(id: String): Entity? = index[id].also { if (it == null) unresolved += id }
 
@@ -134,17 +136,56 @@ class CharacterEngine(
             addOwner(feat.id, feat.name, feat.grants, totalLevel, null)
         }
 
-        // Picking a species variant (Lineage, Ancestry...) activates that variant feature.
+        // Picks of feat / subclass / variant choices activate what was picked. Newly activated features may carry
+        // choices of their own, so keep scanning until nothing new appears.
         val variantPool = species?.variants.orEmpty().associateBy { it.id }
-        val pickedVariants =
-            active.flatMap { a ->
-                a.feature.grants
-                    .filterIsInstance<ChoiceGrant>()
-                    .filter { it.grant is FeatureTemplate }
-                    .flatMap { g -> b.choices["${a.key}#${g.id}"].orEmpty() }
+        val activated = active.map { it.key }.toMutableSet()
+        var scan = 0
+        while (scan < active.size) {
+            val a = active[scan++]
+            for (g in a.feature.grants.filterIsInstance<ChoiceGrant>()) {
+                val picks = b.choices["${a.key}#${g.id}"].orEmpty()
+                when (g.grant) {
+                    FeatureTemplate ->
+                        picks.forEach { id ->
+                            variantPool[id]?.takeIf { activated.add(it.id) }?.let {
+                                active += Active(it.id, it, totalLevel, null, species!!.id)
+                            }
+                        }
+                    FeatTemplate ->
+                        picks.forEach { id ->
+                            val feat = lookupAs(id) { it as? FeatDef } ?: return@forEach
+                            // A feat picked here and also listed in build.feats counts once; repeatable ones may repeat.
+                            if (feat.repeatable || b.feats.none { it.id == id }) {
+                                if (activated.add("${feat.id}@${a.key}")) {
+                                    active +=
+                                        Active(
+                                            feat.id,
+                                            Feature(feat.id, feat.name, grants = feat.grants),
+                                            totalLevel,
+                                            null,
+                                            feat.id,
+                                        )
+                                }
+                            }
+                        }
+                    SubclassTemplate ->
+                        picks.firstOrNull()?.let { id ->
+                            val ci = classDefs.indexOfFirst { it?.id == a.cls?.id }
+                            val sub = lookupAs(id) { it as? SubclassDef }
+                            if (ci >= 0 &&
+                                sub != null &&
+                                classes[ci].subclassId == null &&
+                                activated.add("${sub.id}@sub")
+                            ) {
+                                sub.features
+                                    .filter { (it.level ?: 1) <= classes[ci].level }
+                                    .forEach { active += Active(it.id, it, classes[ci].level, a.cls, sub.id) }
+                            }
+                        }
+                    else -> Unit
+                }
             }
-        for (variantId in pickedVariants.distinct()) {
-            variantPool[variantId]?.let { active += Active(it.id, it, totalLevel, null, species!!.id) }
         }
 
         // `replaces`: an active feature replaces another one, which then contributes nothing.
@@ -174,6 +215,17 @@ class CharacterEngine(
                     is ChoiceGrant -> {
                         val key = "${a.key}#${g.id}"
                         val picked = b.choices[key].orEmpty()
+                        choiceInfos +=
+                            ChoiceInfo(
+                                key = key,
+                                prompt = g.prompt,
+                                choose = g.choose,
+                                picked = picked,
+                                options = ChoiceOptions.forChoice(g, index),
+                                repeatable = g.grant is AbilityScoreTemplate,
+                                kind = templateKind(g.grant),
+                                sourceName = a.feature.name,
+                            )
                         if (picked.isEmpty()) {
                             pending += PendingChoice(key, g.prompt, g.choose, 0, PendingReason.MISSING)
                             continue
@@ -490,6 +542,7 @@ class CharacterEngine(
             damageModifier = modOf("damage"),
             conditionalModifiers = conditional,
             pendingChoices = pending,
+            choices = choiceInfos,
             unresolved = unresolved.sorted(),
             unresolvedInventory = unresolvedInventory.distinct(),
             warnings = warnings,
@@ -502,6 +555,17 @@ class CharacterEngine(
         } else {
             doubleOrNull
                 ?: contentOrNull?.toDoubleOrNull()
+        }
+
+    private fun templateKind(t: GrantTemplate): String =
+        when (t) {
+            is ProficiencyTemplate -> "proficiency"
+            is AbilityScoreTemplate -> "ability_score"
+            is SpellTemplate -> "spell"
+            FeatTemplate -> "feat"
+            FeatureTemplate -> "feature"
+            SubclassTemplate -> "subclass"
+            ItemTemplate -> "item"
         }
 
     companion object {

@@ -5,11 +5,15 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.herosheet.app.ui.HeroSheetRoot
+import com.herosheet.presentation.content.ContentBootstrap
 import com.herosheet.presentation.settings.SettingsViewModel
+import org.koin.core.context.GlobalContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -34,6 +38,10 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        setContent { HeroSheetRoot(settingsViewModel) }
+        val bootstrap = GlobalContext.get().get<ContentBootstrap>()
+        setContent {
+            val content by bootstrap.state.collectAsStateWithLifecycle()
+            HeroSheetRoot(settingsViewModel, content)
+        }
     }
 }

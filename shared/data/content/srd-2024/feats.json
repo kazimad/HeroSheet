@@ -61,7 +61,29 @@
                 "min": 4
             }
         ],
-        "repeatable": true
+        "repeatable": true,
+        "grants": [
+            {
+                "type": "choice",
+                "id": "asi",
+                "prompt": "Increase one score by 2, or two scores by 1",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1
+                }
+            }
+        ]
     },
     {
         "type": "feat",

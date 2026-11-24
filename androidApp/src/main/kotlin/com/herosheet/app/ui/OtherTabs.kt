@@ -1,0 +1,357 @@
+package com.herosheet.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.herosheet.domain.model.ClassDef
+import com.herosheet.domain.model.ItemDef
+import com.herosheet.domain.model.SpellDef
+import com.herosheet.domain.model.SpellListDef
+import com.herosheet.presentation.sheet.SheetUiState
+import com.herosheet.presentation.sheet.SheetViewModel
+import kotlinx.coroutines.delay
+
+// ---------------------------------------------------------------- Actions
+
+@Composable
+fun ActionsTab(
+    state: SheetUiState,
+    vm: SheetViewModel,
+) {
+    val c = state.character ?: return
+    val s = state.sheet ?: return
+    Section("Attacks") {
+        state.attacks().forEach { a ->
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(a.name, style = MaterialTheme.typography.titleMedium)
+                        Text(listOfNotNull(a.damage.ifBlank { null }, a.note).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text(signed(a.toHit), style = MaterialTheme.typography.headlineSmall)
+                }
+            }
+        }
+    }
+    Section("Resources") {
+        if (s.resources.isEmpty()) Text("This character has no tracked resources.")
+        s.resources.forEach { r ->
+            val used = c.state.resourcesUsed[r.id] ?: 0
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(r.name, style = MaterialTheme.typography.titleSmall)
+                    Text("${rechargeLabel(r.recharge.name)}${r.die?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.bodySmall)
+                }
+                BigButton("−", { vm.spend(r.id, 1) }, enabled = used < r.max)
+                Text("${r.max - used}/${r.max}", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
+                BigButton("+", { vm.spend(r.id, -1) }, enabled = used > 0)
+            }
+        }
+    }
+    Section("Actions") {
+        if (s.actions.isEmpty()) Text("No special actions.")
+        s.actions.forEach { a ->
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("${a.name} · ${a.actionType}", style = MaterialTheme.typography.titleSmall)
+                    if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.bodyMedium)
+                    a.resourceId?.let { id ->
+                        val max = s.resourcesMax[id] ?: 0
+                        val used = c.state.resourcesUsed[id] ?: 0
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${max - used}/$max uses", Modifier.weight(1f))
+                            BigButton("Use", { vm.spend(id, 1) }, enabled = used < max)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun rechargeLabel(name: String) =
+    when (name) {
+        "SHORT_REST" -> "Short Rest"
+        "LONG_REST" -> "Long Rest"
+        "DAWN" -> "Dawn"
+        "TURN" -> "Each turn"
+        else -> "—"
+    }
+
+// ---------------------------------------------------------------- Spells
+
+@Composable
+fun SpellsTab(
+    state: SheetUiState,
+    vm: SheetViewModel,
+) {
+    val c = state.character ?: return
+    val s = state.sheet ?: return
+    var manage by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    if (s.spellcasting.isEmpty() && s.grantedSpells.isEmpty() && s.alwaysPrepared.isEmpty()) {
+        Text("This character has no spells.")
+        return
+    }
+    s.spellcasting.forEach { sc ->
+        Text(
+            "${state.nameOf(sc.classId)}: ${sc.ability.name} · Spell save DC ${sc.spellDc} · Spell attack ${signed(sc.spellAttack)}",
+            style = MaterialTheme.typography.titleSmall,
+        )
+    }
+    Section("Spell slots") {
+        s.spellSlots.forEachIndexed { i, total ->
+            val used = c.state.spellSlotsUsed.getOrElse(i) { 0 }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Level ${i + 1}", Modifier.weight(1f))
+                (0 until total).forEach { k -> Checkbox(k < used, { vm.setSlotSpent(i, spent = k >= used) }) }
+            }
+        }
+        s.pactSlots?.let { Text("Pact slots: ${it.count} × level ${it.slotLevel} (tracked on your table)") }
+        if (s.spellSlots.isEmpty() && s.pactSlots == null) Text("No spell slots yet.")
+    }
+    BigButton("Manage spells", { manage = true })
+    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Filter spells") }, singleLine = true)
+
+    val known = (c.state.preparedSpells + s.alwaysPrepared + s.grantedSpells).distinct()
+    val spells = known.mapNotNull { state.index.find<SpellDef>(it) }.filter { it.name.contains(query, ignoreCase = true) }
+    spells.groupBy { it.level }.toSortedMap().forEach { (level, list) ->
+        Section(if (level == 0) "Cantrips" else "Level $level") {
+            list.sortedBy { it.name }.forEach { sp -> SpellCard(sp, always = sp.id in s.alwaysPrepared) }
+        }
+    }
+    if (spells.isEmpty()) Text("No spells selected. Use Manage spells.", Modifier.padding(top = 8.dp))
+
+    if (manage) ManageSpellsDialog(state, vm) { manage = false }
+}
+
+@Composable
+private fun SpellCard(
+    spell: SpellDef,
+    always: Boolean,
+) {
+    var open by remember { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { open = !open }) {
+        Column(Modifier.padding(12.dp)) {
+            Row {
+                Text(spell.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    listOfNotNull(if (always) "Always" else null, if (spell.concentration) "C" else null, if (spell.ritual) "R" else null).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            if (open) {
+                Text(
+                    listOfNotNull(
+                        spell.school.replaceFirstChar { it.uppercase() },
+                        spell.castingTime?.let { "${it.amount} ${it.unit}" },
+                        spell.range?.let { it.distance?.let { d -> "$d ft" } ?: it.type },
+                        spell.duration?.let { d -> d.amount?.let { "$it ${d.unit}" } ?: d.type },
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                spell.description?.let { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium) }
+                spell.higherLevels?.let { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManageSpellsDialog(
+    state: SheetUiState,
+    vm: SheetViewModel,
+    onClose: () -> Unit,
+) {
+    val c = state.character ?: return
+    val s = state.sheet ?: return
+    val maxLevel = maxOf(s.spellSlots.size, s.pactSlots?.slotLevel ?: 0)
+    val available =
+        s.spellcasting.mapNotNull { sc -> (state.index[sc.classId] as? ClassDef)?.spellcasting?.spellList }
+            .flatMap { state.index.find<SpellListDef>(it)?.spells.orEmpty() }
+            .distinct()
+            .mapNotNull { state.index.find<SpellDef>(it) }
+            .filter { it.level <= maxLevel && it.id !in s.alwaysPrepared }
+            .sortedWith(compareBy({ it.level }, { it.name }))
+    var picked by remember { mutableStateOf(c.state.preparedSpells.toSet()) }
+    var query by remember { mutableStateOf("") }
+    val cantripLimit = s.spellcasting.sumOf { it.cantripsKnown ?: 0 }
+    val preparedLimit = s.spellcasting.mapNotNull { it.spellsPrepared }.takeIf { it.isNotEmpty() }?.sum()
+    val cantrips = available.count { it.id in picked && it.level == 0 }
+    val prepared = available.count { it.id in picked && it.level > 0 }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Spells · cantrips $cantrips/$cantripLimit · prepared $prepared/${preparedLimit ?: "∞"}") },
+        text = {
+            Column {
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search") }, singleLine = true)
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    available.filter { it.name.contains(query, ignoreCase = true) }.forEach { sp ->
+                        SelectRow(
+                            text = sp.name,
+                            selected = sp.id in picked,
+                            radio = false,
+                            supporting = if (sp.level == 0) "Cantrip" else "Level ${sp.level}",
+                            onClick = { picked = if (sp.id in picked) picked - sp.id else picked + sp.id },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton({ vm.setPrepared(picked.toList()); onClose() }) { Text("Save") } },
+        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+    )
+}
+
+// ---------------------------------------------------------------- Features
+
+@Composable
+fun FeaturesTab(state: SheetUiState) {
+    val s = state.sheet ?: return
+    Section("Proficiencies & senses") {
+        s.proficiencies.filterKeys { it != "save" && it != "skill" }.forEach { (kind, ids) ->
+            Text("${kind.replaceFirstChar { it.uppercase() }}: ${ids.joinToString { prettyId(it) }}", style = MaterialTheme.typography.bodyMedium)
+        }
+        if (s.senses.isNotEmpty()) Text("Senses: ${s.senses.entries.joinToString { "${it.key} ${it.value} ft" }}")
+        if (s.resistances.isNotEmpty()) Text("Resistances: ${s.resistances.joinToString { prettyId(it) }}")
+        Text("Speed: ${s.speeds.entries.joinToString { "${it.key} ${it.value} ft" }}")
+    }
+    Section("Features") {
+        s.features.filter { !it.hidden }.sortedWith(compareBy({ it.level ?: 0 }, { it.name })).forEach { f ->
+            var open by remember(f.id) { mutableStateOf(false) }
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { open = !open }) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("${f.name}${f.level?.let { " · level $it" } ?: ""}", style = MaterialTheme.typography.titleSmall)
+                    Text(state.nameOf(f.sourceId), style = MaterialTheme.typography.labelSmall)
+                    if (open && f.description.isNotBlank()) Text(f.description, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Inventory
+
+@Composable
+fun InventoryTab(
+    state: SheetUiState,
+    vm: SheetViewModel,
+) {
+    val c = state.character ?: return
+    val s = state.sheet ?: return
+    var adding by remember { mutableStateOf(false) }
+    Text("Armor Class ${s.armorClass}", style = MaterialTheme.typography.titleMedium)
+    if (s.unresolvedInventory.isNotEmpty()) {
+        Text("Some equipped items are not in the loaded content, so AC may be inaccurate.", color = MaterialTheme.colorScheme.error)
+    }
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Gold ${c.state.currency.gp} gp", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        BigButton("−10", { vm.adjustGold(-10) })
+        BigButton("−1", { vm.adjustGold(-1) }, Modifier.padding(start = 4.dp))
+        BigButton("+1", { vm.adjustGold(1) }, Modifier.padding(start = 4.dp))
+        BigButton("+10", { vm.adjustGold(10) }, Modifier.padding(start = 4.dp))
+    }
+    Section("Items") {
+        if (c.state.inventory.isEmpty()) Text("Nothing carried.")
+        c.state.inventory.forEachIndexed { i, e ->
+            val def = e.id?.let { state.index[it] as? ItemDef }
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(def?.name ?: e.name ?: "Item", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            listOfNotNull(def?.category, def?.armor?.let { "AC ${it.baseAc}" }, def?.weapon?.damage?.let { "${it.dice}" }).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1)
+                    Text("×${e.qty}", Modifier.padding(horizontal = 6.dp))
+                    BigButton("+", { vm.setQuantity(i, e.qty + 1) })
+                    Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp))
+                    TextButton({ vm.removeItem(i) }) { Text("✕") }
+                }
+            }
+        }
+        BigButton("Add item", { adding = true }, Modifier.padding(top = 8.dp))
+    }
+    if (adding) AddItemDialog(state, vm) { adding = false }
+}
+
+@Composable
+private fun AddItemDialog(
+    state: SheetUiState,
+    vm: SheetViewModel,
+    onClose: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val items = remember(state.index) { state.index.all<ItemDef>().sortedBy { it.name } }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Add item") },
+        text = {
+            Column {
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search or type a custom name") }, singleLine = true)
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    items.filter { it.name.contains(query, ignoreCase = true) }.take(40).forEach { item ->
+                        SelectRow(item.name, false, { vm.addItem(item.id, item.name); onClose() }, supporting = item.category)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton({ vm.addItem(null, query.trim()); onClose() }, enabled = query.isNotBlank()) { Text("Add custom") } },
+        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+    )
+}
+
+// ---------------------------------------------------------------- Notes
+
+@Composable
+fun NotesTab(
+    state: SheetUiState,
+    vm: SheetViewModel,
+) {
+    val profile = state.character?.profile ?: return
+    DebouncedField("Notes", profile.notes.orEmpty(), vm::setNotes)
+    DebouncedField("Backstory", profile.backstory.orEmpty(), vm::setBackstory)
+}
+
+/** Text is kept locally while typing and saved shortly after the last keystroke. */
+@Composable
+private fun DebouncedField(
+    label: String,
+    initial: String,
+    onSave: (String) -> Unit,
+) {
+    var text by remember { mutableStateOf(initial) }
+    LaunchedEffect(text) {
+        if (text != initial) {
+            delay(SAVE_DELAY_MS)
+            onSave(text)
+        }
+    }
+    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(bottom = 12.dp), label = { Text(label) }, minLines = 5)
+}
+
+private const val SAVE_DELAY_MS = 600L

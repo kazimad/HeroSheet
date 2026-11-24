@@ -14,6 +14,7 @@ kotlin {
         compileSdk = 36
         minSdk = 26
         withHostTestBuilder {}
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
     }
 
     if (iosEnabled) {

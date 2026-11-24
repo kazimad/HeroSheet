@@ -496,7 +496,7 @@ class CharacterEngineTest {
         assertEquals(listOf("t:spark"), ChoiceOptions.forChoice(choice("cantrip"), index).map { it.id })
         assertEquals(listOf("t:bolt", "t:spark"), ChoiceOptions.forChoice(choice("always"), index).map { it.id })
         assertEquals(listOf("ref:tool/a", "ref:tool/b"), ChoiceOptions.forChoice(choice("tool"), index).map { it.id })
-        assertEquals(listOf("a", "b"), ChoiceOptions.forChoice(choice("tool"), index).map { it.name })
+        assertEquals(listOf("A", "B"), ChoiceOptions.forChoice(choice("tool"), index).map { it.name })
         assertEquals(listOf("t:defense"), ChoiceOptions.forChoice(choice("style"), index).map { it.id })
         assertEquals(emptyList(), ChoiceOptions.forChoice(choice("sub"), index))
         assertEquals(listOf("t:sword"), ChoiceOptions.forChoice(choice("item"), index).map { it.id })

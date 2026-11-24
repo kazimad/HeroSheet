@@ -18,7 +18,7 @@ data class ChoiceOption(
 object ChoiceOptions {
     fun forChoice(choice: ChoiceGrant, index: ContentIndex): List<ChoiceOption> {
         choice.from.options?.let { ids ->
-            return ids.map { id -> ChoiceOption(id, index[id]?.name ?: id.substringAfterLast('/')) }
+            return ids.map { id -> ChoiceOption(id, index[id]?.name ?: displayName(id)) }
         }
         val filter = choice.from.filter ?: return emptyList()
         val spellListIds: Set<String>? =
@@ -30,6 +30,14 @@ object ChoiceOptions {
             .sortedBy { it.name }
             .map { ChoiceOption(it.id, it.name) }
     }
+
+    /** `ref:skill/sleight-of-hand` -> `Sleight Of Hand` (references have no entity to take a name from). */
+    fun displayName(id: String): String =
+        id.substringAfterLast('/').substringAfterLast(':').split('-').joinToString(" ") { w ->
+            w.replaceFirstChar {
+                it.uppercase()
+            }
+        }
 
     private fun typeId(e: Entity): String =
         when (e) {

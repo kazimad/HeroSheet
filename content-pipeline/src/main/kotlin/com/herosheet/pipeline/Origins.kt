@@ -47,8 +47,19 @@ class FeatConverter(
                 category = category,
                 prerequisites = prerequisites(f),
                 repeatable = f.str("repeatable") != null,
+                grants = if (f.str("index") == "ability-score-improvement") listOf(asiChoice()) else emptyList(),
             )
         }
+
+    /** The feat's text: "Increase one ability score by 2, or two by 1" (ADR-006 rule: at most +2 per score). */
+    private fun asiChoice() =
+        ChoiceGrant(
+            id = "asi",
+            prompt = "Increase one score by 2, or two scores by 1",
+            choose = 2,
+            from = ChoiceSource(options = Ability.entries.map { "ref:ability/${it.id}" }),
+            grant = AbilityScoreTemplate(1),
+        )
 
     private fun prerequisites(f: JsonObject): List<Prerequisite> {
         val p = f.obj("prerequisites") ?: return emptyList()

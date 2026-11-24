@@ -14,8 +14,11 @@ kotlin {
         compileSdk = 36
         minSdk = 26
         withHostTestBuilder {}
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
     }
-    jvm()
+    jvm {
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
+    }
     if (iosEnabled) {
         iosArm64()
         iosSimulatorArm64()

@@ -65,6 +65,20 @@ data class PendingChoice(
     val detail: String? = null,
 )
 
+/** Any choice of an active feature, answered or not, with its options; drives the choice pickers. */
+data class ChoiceInfo(
+    val key: String,
+    val prompt: String,
+    val choose: Int,
+    val picked: List<String>,
+    val options: List<ChoiceOption>,
+    /** Options may be picked more than once (ability score increases). */
+    val repeatable: Boolean,
+    /** `proficiency`, `ability_score`, `spell`, `feat`, `feature`, `subclass`, `item`. */
+    val kind: String,
+    val sourceName: String,
+)
+
 /** A modifier with an unrecognised `when` condition; shown but not applied automatically. */
 data class ConditionalModifier(
     val target: String,
@@ -102,6 +116,7 @@ data class CharacterSheet(
     val damageModifier: Int,
     val conditionalModifiers: List<ConditionalModifier>,
     val pendingChoices: List<PendingChoice>,
+    val choices: List<ChoiceInfo>,
     /** IDs referenced by the character or content that could not be found. */
     val unresolved: List<String>,
     /** Equipped inventory IDs that are not in the content (AC may be inaccurate). */
