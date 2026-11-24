@@ -1,0 +1,58 @@
+{
+  "id": "6f1c2a1e-0000-4000-8000-000000000001",
+  "schemaVersion": 1,
+  "name": "Brunhild Stonevow",
+  "ruleset": "5e-2024",
+  "packs": ["srd-2024", "my-books"],
+  "build": {
+    "abilityScores": {
+      "method": "standard_array",
+      "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 }
+    },
+    "speciesId": "srd-2024:dwarf",
+    "backgroundId": "srd-2024:acolyte",
+    "classes": [
+      { "classId": "srd-2024:paladin", "subclassId": "srd-2024:oath-of-devotion", "level": 5, "hpRolls": [] }
+    ],
+    "choices": {
+      "srd-2024:paladin#skills": ["ref:skill/athletics", "ref:skill/persuasion"],
+      "srd-2024:paladin/weapon-mastery#masteries": ["srd-2024:longsword", "srd-2024:javelin"],
+      "srd-2024:paladin/fighting-style#style": ["srd-2024:defense"],
+      "srd-2024:paladin/subclass#subclass": ["srd-2024:oath-of-devotion"],
+      "srd-2024:paladin/asi-4#feat": ["srd-2024:ability-score-improvement"],
+      "srd-2024:ability-score-improvement#scores": ["ref:ability/str", "ref:ability/cha"],
+      "srd-2024:acolyte#asi": ["ref:ability/wis", "ref:ability/cha", "ref:ability/cha"],
+      "srd-2024:magic-initiate-cleric#cantrips": ["srd-2024:guidance", "srd-2024:sacred-flame"],
+      "srd-2024:magic-initiate-cleric#spell": ["srd-2024:bless"]
+    },
+    "feats": [
+      { "id": "srd-2024:magic-initiate-cleric", "sourceKey": "srd-2024:acolyte" },
+      { "id": "srd-2024:defense", "sourceKey": "srd-2024:paladin/fighting-style#style" },
+      { "id": "srd-2024:ability-score-improvement", "sourceKey": "srd-2024:paladin/asi-4#feat" }
+    ]
+  },
+  "state": {
+    "hp": { "current": 44, "temp": 0 },
+    "hitDiceUsed": { "d10": 1 },
+    "deathSaves": { "success": 0, "failure": 0 },
+    "spellSlotsUsed": [1, 0],
+    "resourcesUsed": { "lay-on-hands": 10, "channel-divinity": 1 },
+    "preparedSpells": ["srd-2024:bless", "srd-2024:cure-wounds", "srd-2024:command", "srd-2024:aid"],
+    "conditions": [],
+    "exhaustion": 0,
+    "inspiration": false,
+    "inventory": [
+      { "id": "srd-2024:chain-mail", "qty": 1, "equipped": true },
+      { "id": "srd-2024:shield", "qty": 1, "equipped": true },
+      { "id": "srd-2024:longsword", "qty": 1, "equipped": true },
+      { "id": "srd-2024:javelin", "qty": 4 },
+      { "id": null, "name": "Letter from the abbess", "qty": 1, "notes": "Sealed" }
+    ],
+    "currency": { "cp": 0, "sp": 12, "ep": 0, "gp": 37, "pp": 0 }
+  },
+  "profile": {
+    "alignment": "Lawful Good",
+    "backstory": "Raised in a mountain monastery..."
+  },
+  "overrides": []
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "type": "patch",
+    "target": "srd-2024:spell-list/paladin",
+    "op": "append",
+    "path": "spells",
+    "value": ["my-books:wrathful-smite"]
+  }
+]

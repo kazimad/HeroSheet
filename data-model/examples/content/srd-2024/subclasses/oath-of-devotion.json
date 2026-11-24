@@ -1,0 +1,64 @@
+{
+  "id": "srd-2024:oath-of-devotion",
+  "type": "subclass",
+  "name": "Oath of Devotion",
+  "ruleset": "5e-2024",
+  "source": { "pack": "srd-2024" },
+  "tags": ["paladin"],
+  "classId": "srd-2024:paladin",
+  "i18n": { "ru": { "name": "Клятва преданности" } },
+  "bonusSpells": [
+    { "level": 3, "spells": ["srd-2024:protection-from-evil-and-good", "srd-2024:shield-of-faith"] },
+    { "level": 5, "spells": ["srd-2024:aid", "srd-2024:zone-of-truth"] },
+    { "level": 9, "spells": ["srd-2024:beacon-of-hope", "srd-2024:dispel-magic"] },
+    { "level": 13, "spells": ["srd-2024:freedom-of-movement", "srd-2024:guardian-of-faith"] },
+    { "level": 17, "spells": ["srd-2024:commune", "srd-2024:flame-strike"] }
+  ],
+  "features": [
+    {
+      "id": "srd-2024:oath-of-devotion/oath-spells-3",
+      "name": "Oath of Devotion Spells",
+      "level": 3,
+      "description": "You always have these spells prepared.",
+      "grants": [ { "type": "spell", "ids": ["srd-2024:protection-from-evil-and-good", "srd-2024:shield-of-faith"], "alwaysPrepared": true } ]
+    },
+    {
+      "id": "srd-2024:oath-of-devotion/sacred-weapon",
+      "name": "Sacred Weapon",
+      "level": 3,
+      "description": "When you take the Attack action, you can expend one use of Channel Divinity to imbue one melee weapon with positive energy for 10 minutes: add your Charisma modifier to attack rolls, and the weapon can deal Radiant damage and sheds Bright Light.",
+      "grants": [
+        { "type": "action", "name": "Sacred Weapon", "actionType": "free", "description": "Expend Channel Divinity; +CHA to attack rolls for 10 minutes.", "uses": { "max": "col:channel_divinity", "recharge": "long_rest", "resourceId": "channel-divinity" } }
+      ]
+    },
+    {
+      "id": "srd-2024:oath-of-devotion/oath-spells-5",
+      "name": "Oath of Devotion Spells",
+      "level": 5,
+      "description": "You always have these spells prepared.",
+      "hidden": true,
+      "grants": [ { "type": "spell", "ids": ["srd-2024:aid", "srd-2024:zone-of-truth"], "alwaysPrepared": true } ]
+    },
+    {
+      "id": "srd-2024:oath-of-devotion/aura-of-devotion",
+      "name": "Aura of Devotion",
+      "level": 7,
+      "description": "You and your allies have Immunity to the Charmed condition while in your Aura of Protection."
+    },
+    {
+      "id": "srd-2024:oath-of-devotion/smite-of-protection",
+      "name": "Smite of Protection",
+      "level": 15,
+      "description": "When you cast Divine Smite, you and your allies have Half Cover while in your aura until the start of your next turn."
+    },
+    {
+      "id": "srd-2024:oath-of-devotion/holy-nimbus",
+      "name": "Holy Nimbus",
+      "level": 20,
+      "description": "As a Bonus Action, your aura is charged with holy power for 10 minutes: Advantage on saves forced by Fiends or Undead, Radiant damage to enemies starting their turn in the aura, and Bright Light. Once per Long Rest, or by expending a level 5 spell slot.",
+      "grants": [
+        { "type": "resource", "id": "holy-nimbus", "name": "Holy Nimbus", "max": "1", "recharge": "long_rest" }
+      ]
+    }
+  ]
+}

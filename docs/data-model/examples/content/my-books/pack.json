@@ -1,0 +1,10 @@
+{
+  "id": "my-books",
+  "name": "My books (private)",
+  "version": "0.1.0",
+  "ruleset": "5e-2024",
+  "license": "private",
+  "private": true,
+  "dependsOn": ["srd-2024"],
+  "files": ["subclasses/oath-of-vengeance.json", "patches.json"]
+}

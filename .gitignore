@@ -1,0 +1,32 @@
+# Private content (closed books) — never commit
+content/private/
+**/my-books/*
+!docs/data-model/examples/content/my-books/**
+
+# Gradle / Kotlin
+.gradle/
+build/
+**/build/
+.kotlin/
+local.properties
+*.hprof
+
+# IDE
+.idea/
+*.iml
+.fleet/
+.vscode/
+
+# Xcode / iOS
+**/xcuserdata/
+**/DerivedData/
+*.xcworkspace/xcuserdata/
+iosApp/Pods/
+*.xcframework
+
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc

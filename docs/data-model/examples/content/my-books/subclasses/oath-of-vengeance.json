@@ -1,0 +1,20 @@
+{
+  "id": "my-books:oath-of-vengeance",
+  "type": "subclass",
+  "name": "Oath of Vengeance",
+  "ruleset": "5e-2024",
+  "source": { "pack": "my-books", "book": "Player's Handbook (2024)" },
+  "tags": ["paladin"],
+  "classId": "srd-2024:paladin",
+  "features": [
+    {
+      "id": "my-books:oath-of-vengeance/vow-of-enmity",
+      "name": "Vow of Enmity",
+      "level": 3,
+      "description": "TODO: внести текст из своей книги.",
+      "grants": [
+        { "type": "action", "name": "Vow of Enmity", "actionType": "free", "description": "TODO", "uses": { "max": "col:channel_divinity", "recharge": "long_rest", "resourceId": "channel-divinity" } }
+      ]
+    }
+  ]
+}

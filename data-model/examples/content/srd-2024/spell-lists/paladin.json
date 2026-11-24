@@ -1,0 +1,12 @@
+{
+  "id": "srd-2024:spell-list/paladin",
+  "type": "spell_list",
+  "name": "Paladin Spells",
+  "ruleset": "5e-2024",
+  "source": { "pack": "srd-2024" },
+  "spells": [
+    "srd-2024:bless", "srd-2024:command", "srd-2024:cure-wounds", "srd-2024:divine-smite",
+    "srd-2024:protection-from-evil-and-good", "srd-2024:shield-of-faith",
+    "srd-2024:aid", "srd-2024:zone-of-truth"
+  ]
+}

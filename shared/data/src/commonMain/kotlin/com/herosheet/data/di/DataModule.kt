@@ -1,0 +1,18 @@
+package com.herosheet.data.di
+
+import com.herosheet.data.db.HeroSheetDatabase
+import com.herosheet.data.settings.DataStoreAppSettings
+import com.herosheet.data.settings.createSettingsDataStore
+import com.herosheet.domain.settings.AppSettings
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+/** [databaseFactory] is platform-specific (Android needs a Context), so apps provide it. */
+expect fun platformDatabaseModule(): Module
+
+val dataModule: Module =
+    module {
+        single<AppSettings> { DataStoreAppSettings(createSettingsDataStore(get<PlatformPaths>().settingsPath)) }
+        single { get<HeroSheetDatabase>().contentPackDao() }
+        single { get<HeroSheetDatabase>().characterDao() }
+    }

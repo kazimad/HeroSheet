@@ -1,0 +1,30 @@
+package com.herosheet.presentation
+
+import com.herosheet.data.di.PlatformPaths
+import com.herosheet.presentation.di.loadSharedModules
+import com.herosheet.presentation.settings.SettingsViewModel
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
+
+/** Called once from Swift (`KoinIosKt.doInitKoin(...)`). */
+fun initKoin(databasePath: String, settingsPath: String) {
+    startKoin {
+        loadSharedModules(
+            module {
+                single<PlatformPaths> {
+                    object : PlatformPaths {
+                        override val databasePath = databasePath
+                        override val settingsPath = settingsPath
+                    }
+                }
+            },
+        )
+    }
+}
+
+/** Swift-friendly accessors; avoids exposing Koin generics to Objective-C. */
+object SharedFactory : KoinComponent {
+    fun settingsViewModel(): SettingsViewModel = get()
+}

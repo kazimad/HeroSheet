@@ -1,0 +1,33 @@
+{
+  "id": "srd-2024:acolyte",
+  "type": "background",
+  "name": "Acolyte",
+  "ruleset": "5e-2024",
+  "source": { "pack": "srd-2024" },
+  "i18n": { "ru": { "name": "Прислужник" } },
+  "grants": [
+    {
+      "type": "choice", "id": "asi", "prompt": "Increase one score by 2 and another by 1, or three scores by 1 (Int, Wis, Cha)", "choose": 3,
+      "from": { "options": ["ref:ability/int", "ref:ability/wis", "ref:ability/cha"] },
+      "grant": { "type": "ability_score", "amount": 1 }
+    },
+    { "type": "feat", "id": "srd-2024:magic-initiate-cleric" },
+    { "type": "proficiency", "kind": "skill", "ids": ["ref:skill/insight", "ref:skill/religion"] },
+    { "type": "proficiency", "kind": "tool", "ids": ["ref:tool/calligraphers-supplies"] }
+  ],
+  "startingEquipment": [
+    {
+      "choose": 1,
+      "options": [
+        { "label": "A", "items": [
+          { "id": "srd-2024:calligraphers-supplies", "qty": 1 },
+          { "id": "srd-2024:book", "qty": 1 },
+          { "id": "srd-2024:holy-symbol", "qty": 1 },
+          { "id": "srd-2024:parchment", "qty": 10 },
+          { "id": "srd-2024:robe", "qty": 1 }
+        ], "gold": 8 },
+        { "label": "B", "items": [], "gold": 50 }
+      ]
+    }
+  ]
+}

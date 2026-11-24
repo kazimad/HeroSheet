@@ -1,0 +1,25 @@
+# XcodeGen spec. Generate the project with: brew install xcodegen && cd iosApp && xcodegen
+name: HeroSheet
+options:
+  bundleIdPrefix: com.herosheet
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  HeroSheet:
+    type: application
+    platform: iOS
+    sources: [HeroSheet]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.herosheet.app
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/presentation/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: ["-framework", "HeroSheetShared"]
+    preBuildScripts:
+      - name: Build shared framework
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:presentation:embedAndSignAppleFrameworkForXcode
