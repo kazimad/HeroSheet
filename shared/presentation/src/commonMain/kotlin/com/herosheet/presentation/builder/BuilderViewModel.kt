@@ -47,6 +47,11 @@ data class EquipmentChoiceUi(
     val selected: Int,
 )
 
+data class ScoreRow(
+    val ability: Ability,
+    val score: Int,
+)
+
 data class BuilderUiState(
     val step: BuilderStep = BuilderStep.CLASS,
     val draft: CharacterDraft = CharacterDraft(),
@@ -66,6 +71,12 @@ data class BuilderUiState(
     val createdId: String? = null,
 ) {
     val canAdvance: Boolean get() = stepErrors[step] == null
+
+    /** What is missing on the current step, or null. */
+    val currentError: String? get() = stepErrors[step]
+
+    val scoreRows: List<ScoreRow>
+        get() = Ability.entries.map { ScoreRow(it, draft.scores[it] ?: 10) }
 }
 
 class BuilderViewModel(
@@ -158,6 +169,12 @@ class BuilderViewModel(
     fun setName(name: String) = edit { it.copy(name = name) }
 
     fun setProfile(profile: CharacterProfile) = edit { it.copy(profile = profile) }
+
+    fun setAlignment(text: String) = edit { it.copy(profile = it.profile.copy(alignment = text)) }
+
+    fun setPersonality(text: String) = edit { it.copy(profile = it.profile.copy(personality = text)) }
+
+    fun setBackstory(text: String) = edit { it.copy(profile = it.profile.copy(backstory = text)) }
 
     fun goTo(step: BuilderStep) = mutable.update { it.copy(step = step) }
 

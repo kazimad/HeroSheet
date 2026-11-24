@@ -2,9 +2,25 @@ import SwiftUI
 import HeroSheetShared
 
 struct ContentView: View {
+    @StateObject private var box: ViewModelBox<ContentBootstrap, ContentState> = {
+        let bootstrap = SharedFactory.shared.contentBootstrap()
+        bootstrap.start()
+        return ViewModelBox(bootstrap, flow: bootstrap.state)
+    }()
+
     var body: some View {
+        if box.state is ContentStateReady {
+            tabs
+        } else if let failed = box.state as? ContentStateFailed {
+            VStack { Text("Could not load game content").font(.title3); Text(failed.message) }.padding()
+        } else {
+            VStack { ProgressView(); Text("Preparing game content…") }
+        }
+    }
+
+    private var tabs: some View {
         TabView {
-            PlaceholderView(title: "Characters").tabItem { Text("Characters") }
+            CharactersView().tabItem { Text("Characters") }
             PlaceholderView(title: "Compendium").tabItem { Text("Compendium") }
             SettingsView().tabItem { Text("Settings") }
         }

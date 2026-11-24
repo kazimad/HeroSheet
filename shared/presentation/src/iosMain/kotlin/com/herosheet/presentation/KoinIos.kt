@@ -1,7 +1,11 @@
 package com.herosheet.presentation
 
 import com.herosheet.data.di.PlatformPaths
+import com.herosheet.presentation.builder.BuilderViewModel
+import com.herosheet.presentation.characters.CharactersViewModel
 import com.herosheet.presentation.content.ContentBootstrap
+import com.herosheet.presentation.sheet.SheetViewModel
+import org.koin.core.parameter.parametersOf
 import com.herosheet.presentation.di.loadSharedModules
 import com.herosheet.presentation.settings.SettingsViewModel
 import org.koin.core.component.KoinComponent
@@ -28,6 +32,12 @@ fun initKoin(databasePath: String, settingsPath: String) {
 /** Swift-friendly accessors; avoids exposing Koin generics to Objective-C. */
 object SharedFactory : KoinComponent {
     fun contentBootstrap(): ContentBootstrap = get()
+
+    fun charactersViewModel(): CharactersViewModel = get()
+
+    fun builderViewModel(): BuilderViewModel = get()
+
+    fun sheetViewModel(id: String): SheetViewModel = get { parametersOf(id) }
 
     fun settingsViewModel(): SettingsViewModel = get()
 }

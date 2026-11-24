@@ -104,3 +104,41 @@ Specific choices:
 - Room schema stayed at version 1 while adding `spells`, `spell_list_entries`, `subclasses` and `content_packs.name`:
   nothing has shipped. Migrations start with the first release. A `jvm()` target was added to `shared:data` so Room can
   be tested in memory on the host.
+
+## ADR-017: iOS screens without SKIE; Kotlin projections for Swift
+
+**Context.** SKIE is still not wired (ADR-003) and there is no Xcode here, so the SwiftUI code cannot be compiled.
+
+**Decision.** `StateWatcher` (presentation, common) turns a `StateFlow` into a callback + `Subscription`; Swift wraps it in
+`ViewModelBox` (an `ObservableObject` owned by `@StateObject`). Kotlin maps, sealed types and default arguments are awkward
+from Swift, so `SheetRows.kt` offers flat projections (`header()`, `abilityRows()`, `skillRows()`, ...). Android reads the
+domain model directly.
+
+**Consequences.** All Swift in `iosApp/HeroSheet` and `HeroSheetUITests` is **unverified**. Expect small compile fixes
+(Kotlin/Native name mangling such as `description_`, `Int32` conversions). View models are never `clear()`ed on iOS yet.
+
+## ADR-018: Picked feats, subclass and species variants are applied by the engine
+
+**Decision.** A `feat`, `subclass` or `feature` choice template now activates what was picked (scanned until nothing new
+appears, since a feat may carry choices of its own). `build.feats` and `ClassLevel.subclassId` still work and win when
+both name the same feat/subclass. `CharacterSheet.choices` lists every choice with its options, so UIs never rebuild
+filters themselves. The SRD "Ability Score Improvement" feat got a grant (choose 2 x +1; ADR-006 caps one score at +2).
+The +20 score cap is not enforced yet (TODO: SRD text says "can't increase an ability score above 20").
+
+## ADR-019: Character creation, level up and spells
+
+- `CreateCharacter` refuses a draft with unmet decisions, so a stored character never starts "Needs decision".
+  Armor and shield from starting equipment are equipped; weapons are carried only.
+- `LevelUp` keeps `hpRolls` aligned by class level (missing entries filled with the average); the first class's level 1
+  is the maximum die as before. Multiclassing checks the ability requirements of the new class **and** the current ones.
+  HP gained is added to current HP.
+- `PrepareSpells` stores cantrips and prepared spells together in `state.preparedSpells`; limits come from the class
+  tables (`cantripsKnown`, `spellsPrepared`), always-prepared spells never count. Wizard spellbook, ritual casting and
+  Pact slot usage tracking are not modelled (TODO).
+- Weapon attacks on the Actions tab use only content data: ability (finesse/ranged), proficiency in the simple/martial
+  group, `attack`/`damage` modifiers. Unarmed Strike is `1 + STR`. Specific-weapon proficiencies (e.g. Rapiers) are not
+  matched yet.
+- Point Buy costs and the Standard Array are the 2024 core values (`AbilityScoreRules`); not yet checked against the SRD
+  text.
+- All shared modules now compile their JVM/Android targets with JVM 11 (inline functions such as `ContentIndex.find` are
+  used from the Android app).

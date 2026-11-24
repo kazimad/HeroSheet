@@ -46,5 +46,21 @@ class CreateCharacterSmokeTest {
         waitFor("Hit Points")
         rule.onNodeWithText("Test Hero").assertIsDisplayed()
         rule.onNodeWithText("Paladin 1", substring = true).assertIsDisplayed()
+
+        // Level Up to 2: the Fighting Style feat becomes a decision.
+        rule.onNodeWithText("Level Up").performClick()
+        rule.onNodeWithText("Paladin").performClick()
+        rule.onAllNodesWithText("Level Up")[1].performClick()
+        waitFor("Paladin 2")
+        waitFor("Needs decision (1)")
+
+        // Short Rest: spend a Hit Die, finish.
+        rule.onNodeWithText("Short Rest").performClick()
+        rule.onNodeWithText("Roll d10").performClick()
+        rule.onNodeWithText("Finish rest").performClick()
+        // Long Rest.
+        rule.onNodeWithText("Long Rest").performClick()
+        rule.onNodeWithText("Take Long Rest").performClick()
+        waitFor("Hit Points")
     }
 }

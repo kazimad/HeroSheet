@@ -1,0 +1,115 @@
+import SwiftUI
+import HeroSheetShared
+
+/// Publishes a Kotlin `StateFlow` to SwiftUI. UNVERIFIED: written without Xcode (see docs/decisions.md ADR-017).
+final class Observed<T: AnyObject>: ObservableObject {
+    @Published private(set) var value: T
+    private var subscription: Subscription?
+
+    init(_ flow: Kotlinx_coroutines_coreStateFlow) {
+        value = flow.value as! T
+        subscription = StateWatcher<T>(flow: flow).watch { [weak self] next in
+            self?.value = next
+        }
+    }
+
+    deinit { subscription?.close() }
+}
+
+/// Owns one Kotlin view model for the lifetime of a screen (via @StateObject) and publishes its state.
+final class ViewModelBox<VM: AnyObject, S: AnyObject>: ObservableObject {
+    let vm: VM
+    @Published private(set) var state: S
+    private var subscription: Subscription?
+
+    init(_ vm: VM, flow: Kotlinx_coroutines_coreStateFlow) {
+        self.vm = vm
+        state = flow.value as! S
+        subscription = StateWatcher<S>(flow: flow).watch { [weak self] next in
+            self?.state = next
+        }
+    }
+
+    deinit { subscription?.close() }
+}
+
+/// Shared look for rows of text with a trailing value.
+struct ValueRow: View {
+    let label: String
+    let value: String
+    var body: some View {
+        HStack { Text(label); Spacer(); Text(value).bold() }
+    }
+}
+
+func signed(_ n: Int32) -> String { n >= 0 ? "+\(n)" : "−\(-n)" }
+
+/// A tappable list row that shows a selection mark (radio or checkbox style).
+struct SelectRow: View {
+    let title: String
+    var subtitle: String? = nil
+    let selected: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                VStack(alignment: .leading) {
+                    Text(title)
+                    if let subtitle = subtitle { Text(subtitle).font(.caption).foregroundColor(.secondary) }
+                }
+                Spacer()
+            }
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Picker for one `ChoiceInfo`: radio for one pick, checkboxes for several, counters for repeatable (ability scores).
+struct ChoicePickerView: View {
+    let info: ChoiceInfo
+    let onChange: ([String]) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(info.prompt).font(.headline)
+            Text("\(info.picked.count) of \(info.choose) chosen · \(info.sourceName)")
+                .font(.caption).foregroundColor(.secondary)
+            if info.repeatable {
+                ForEach(info.options, id: \.id) { option in
+                    let count = info.picked.filter { $0 == option.id }.count
+                    HStack {
+                        Text(option.name)
+                        Spacer()
+                        Button("−") { onChange(removingOne(option.id)) }.disabled(count == 0)
+                        Text("+\(count)").frame(minWidth: 36)
+                        Button("+") { onChange(info.picked + [option.id]) }
+                            .disabled(info.picked.count >= Int(info.choose))
+                    }
+                    .buttonStyle(.bordered)
+                }
+            } else {
+                ForEach(info.options, id: \.id) { option in
+                    let selected = info.picked.contains(option.id)
+                    SelectRow(title: option.name, selected: selected) {
+                        if selected {
+                            onChange(info.picked.filter { $0 != option.id })
+                        } else if info.choose == 1 {
+                            onChange([option.id])
+                        } else if info.picked.count < Int(info.choose) {
+                            onChange(info.picked + [option.id])
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func removingOne(_ id: String) -> [String] {
+        var list = info.picked
+        if let i = list.firstIndex(of: id) { list.remove(at: i) }
+        return list
+    }
+}

@@ -29,3 +29,13 @@ targets:
         script: |
           cd "$SRCROOT/.."
           ./gradlew :shared:presentation:embedAndSignAppleFrameworkForXcode
+  HeroSheetUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [HeroSheetUITests]
+    dependencies:
+      - target: HeroSheet
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.herosheet.app.uitests
