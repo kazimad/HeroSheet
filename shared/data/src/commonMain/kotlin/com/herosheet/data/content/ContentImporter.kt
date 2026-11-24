@@ -52,6 +52,18 @@ class ContentImporter(
             )
         }
 
+        install(pack, files, index.entities.values, existing?.enabled ?: true)
+        return ImportResult.IMPORTED
+    }
+
+    /** Writes an already validated pack. Patches are stored as rows (ADR-013). */
+    internal suspend fun install(
+        pack: ContentPack,
+        files: Map<String, String>,
+        entities: Collection<Entity>,
+        enabled: Boolean,
+    ) {
+        val own = entities.filter { it.id.startsWith("${pack.id}:") }
         val rows = mutableListOf<ContentEntity>()
         var patchNo = 0
         for ((path, text) in files) {
@@ -85,16 +97,15 @@ class ContentImporter(
             check(path.isNotEmpty())
         }
 
-        val entities: Collection<Entity> = index.entities.values
         val spells =
-            entities.filterIsInstance<SpellDef>().map {
+            own.filterIsInstance<SpellDef>().map {
                 SpellEntity(it.id, pack.id, it.level, it.school, it.concentration, it.ritual)
             }
         val listEntries =
-            entities.filterIsInstance<SpellListDef>().flatMap { list ->
+            own.filterIsInstance<SpellListDef>().flatMap { list ->
                 list.spells.map { SpellListEntryEntity(list.id, it, pack.id) }
             }
-        val subclasses = entities.filterIsInstance<SubclassDef>().map { SubclassEntity(it.id, pack.id, it.classId) }
+        val subclasses = own.filterIsInstance<SubclassDef>().map { SubclassEntity(it.id, pack.id, it.classId) }
 
         dao.replacePack(
             pack =
@@ -102,7 +113,7 @@ class ContentImporter(
                     id = pack.id,
                     name = pack.name,
                     version = pack.version,
-                    enabled = existing?.enabled ?: true,
+                    enabled = enabled,
                     isPrivate = pack.private,
                     license = pack.license,
                     attribution = pack.attribution.orEmpty(),
@@ -112,7 +123,6 @@ class ContentImporter(
             listEntries = listEntries,
             subclasses = subclasses,
         )
-        return ImportResult.IMPORTED
     }
 
     private companion object {

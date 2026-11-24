@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://herosheet.invalid/schema/pack-bundle.json",
+  "title": "HeroSheet pack bundle",
+  "type": "object",
+  "required": ["id", "name", "version", "ruleset", "license", "entities"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "ruleset": { "enum": ["5e-2024", "5e-2014", "mixed"] },
+    "license": { "type": "string", "minLength": 1 },
+    "attribution": { "type": "string" },
+    "dependsOn": { "type": "array", "items": { "type": "string" } },
+    "entities": { "type": "array", "items": { "oneOf": [
+      { "$ref": "#/$defs/class" }, { "$ref": "#/$defs/subclass" }, { "$ref": "#/$defs/species" },
+      { "$ref": "#/$defs/background" }, { "$ref": "#/$defs/feat" }, { "$ref": "#/$defs/spell" },
+      { "$ref": "#/$defs/spell_list" }, { "$ref": "#/$defs/item" }, { "$ref": "#/$defs/reference" },
+      { "$ref": "#/$defs/patch" }
+    ] } }
+  },
+  "$defs": {
+    "ability": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
+    "ruleset": { "enum": ["5e-2024", "5e-2014"] },
+    "recharge": { "enum": ["short_rest", "long_rest", "dawn", "turn", "none"] },
+    "formula": { "type": "string", "maxLength": 200 },
+    "uses": {
+      "type": "object", "required": ["max", "recharge"],
+      "properties": { "max": { "$ref": "#/$defs/formula" }, "recharge": { "$ref": "#/$defs/recharge" }, "resourceId": { "type": "string" } }
+    },
+    "entityBase": {
+      "type": "object", "required": ["id", "type", "name", "ruleset"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*:.+" },
+        "name": { "type": "string" },
+        "ruleset": { "$ref": "#/$defs/ruleset" },
+        "source": { "type": "object", "properties": { "pack": { "type": "string" }, "page": { "type": "integer" }, "book": { "type": "string" } } },
+        "description": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "grant": {
+      "type": "object", "required": ["type"],
+      "properties": { "type": { "enum": ["proficiency", "choice", "ability_score", "spell", "resource", "modifier", "sense", "speed", "resistance", "feat", "action"] } },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "proficiency" } } }, "then": { "required": ["kind", "ids"] } },
+        { "if": { "properties": { "type": { "const": "choice" } } }, "then": { "required": ["id", "prompt", "choose", "from", "grant"] } },
+        { "if": { "properties": { "type": { "const": "resource" } } }, "then": { "required": ["id", "name", "max", "recharge"] } },
+        { "if": { "properties": { "type": { "const": "modifier" } } }, "then": { "required": ["target", "value"] } },
+        { "if": { "properties": { "type": { "const": "sense" } } }, "then": { "required": ["sense", "range"] } },
+        { "if": { "properties": { "type": { "const": "speed" } } }, "then": { "required": ["mode", "value"] } },
+        { "if": { "properties": { "type": { "const": "resistance" } } }, "then": { "required": ["damageTypes"] } },
+        { "if": { "properties": { "type": { "const": "spell" } } }, "then": { "required": ["ids"] } },
+        { "if": { "properties": { "type": { "const": "feat" } } }, "then": { "required": ["id"] } },
+        { "if": { "properties": { "type": { "const": "action" } } }, "then": { "required": ["name", "actionType"] } }
+      ]
+    },
+    "feature": {
+      "type": "object", "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "level": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "description": { "type": "string" }, "replaces": { "type": "string" }, "hidden": { "type": "boolean" },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } }
+      }
+    },
+    "class": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "class" }, "hitDie": { "enum": [6, 8, 10, 12] }, "primaryAbility": { "type": "array", "items": { "$ref": "#/$defs/ability" } }, "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/ability" } }, "subclassLevel": { "type": "integer" }, "startingGrants": { "type": "array", "items": { "$ref": "#/$defs/grant" } }, "columns": { "type": "object", "additionalProperties": { "type": "array", "maxItems": 20 } }, "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } } }, "required": ["hitDie"] } ] },
+    "subclass": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "subclass" }, "classId": { "type": "string" }, "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } } }, "required": ["classId"] } ] },
+    "species": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "species" }, "speed": { "type": "integer" }, "size": { "type": "array", "items": { "enum": ["tiny", "small", "medium", "large"] } }, "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } }, "variants": { "type": "array", "items": { "$ref": "#/$defs/feature" } } } } ] },
+    "background": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "background" }, "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } } } } ] },
+    "feat": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "feat" }, "category": { "enum": ["origin", "general", "fighting_style", "epic_boon", "other"] }, "repeatable": { "type": "boolean" }, "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } } } } ] },
+    "spell": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "spell" }, "level": { "type": "integer", "minimum": 0, "maximum": 9 }, "school": { "type": "string" }, "concentration": { "type": "boolean" }, "ritual": { "type": "boolean" } }, "required": ["level", "school"] } ] },
+    "spell_list": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "spell_list" }, "spells": { "type": "array", "items": { "type": "string" } } } } ] },
+    "item": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "item" }, "category": { "enum": ["weapon", "armor", "shield", "gear", "tool", "pack", "magic", "consumable"] }, "weight": { "type": "number" } }, "required": ["category"] } ] },
+    "reference": { "allOf": [ { "$ref": "#/$defs/entityBase" }, { "properties": { "type": { "const": "reference" } } } ] },
+    "patch": {
+      "type": "object", "required": ["type", "target", "op", "path"],
+      "properties": { "type": { "const": "patch" }, "target": { "type": "string" }, "op": { "enum": ["append", "replace", "remove"] }, "path": { "type": "string" }, "value": {} }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "example-homebrew",
+  "name": "Example homebrew",
+  "version": "1.0.0",
+  "ruleset": "5e-2024",
+  "license": "Private use",
+  "attribution": "Written by the player; contains no book text.",
+  "dependsOn": ["srd-2024"],
+  "entities": [
+    {
+      "id": "example-homebrew:ember-bolt",
+      "type": "spell",
+      "name": "Ember Bolt",
+      "ruleset": "5e-2024",
+      "source": { "pack": "example-homebrew" },
+      "description": "A made-up cantrip for testing imports.",
+      "level": 0,
+      "school": "evocation",
+      "castingTime": { "unit": "action" },
+      "range": { "type": "ranged", "distance": 60 },
+      "components": { "v": true, "s": true },
+      "duration": { "type": "instant" }
+    },
+    {
+      "type": "patch",
+      "target": "srd-2024:spell-list/wizard",
+      "op": "append",
+      "path": "spells",
+      "value": ["example-homebrew:ember-bolt"]
+    }
+  ]
+}

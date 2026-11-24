@@ -18,10 +18,14 @@ class RoomContentRepository(
 
     override suspend fun loadIndex(packIds: List<String>): ContentIndex =
         lock.withLock {
-            val key = packIds.toSet()
-            cache?.takeIf { it.first == key }?.second ?: build(packIds).also { cache = key to it }
+            // A switched-off pack takes no part in choices or calculations, even for characters that list it.
+            val enabled = dao.enabledPackIds().toSet()
+            val ids = packIds.filter { it in enabled }
+            val key = ids.toSet()
+            cache?.takeIf { it.first == key }?.second ?: build(ids).also { cache = key to it }
         }
 
+    /** Drops the cached index after packs were imported, removed or switched. */
     fun invalidate() {
         cache = null
     }

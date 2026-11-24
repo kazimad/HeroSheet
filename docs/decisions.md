@@ -142,3 +142,38 @@ The +20 score cap is not enforced yet (TODO: SRD text says "can't increase an ab
   text.
 - All shared modules now compile their JVM/Android targets with JVM 11 (inline functions such as `ContentIndex.find` are
   used from the Android app).
+
+## ADR-020: Custom packs are imported as one JSON "bundle"
+
+**Context.** Android's Storage Access Framework and iOS `fileImporter` hand over one file at a time; a pack on disk is
+a `pack.json` plus many files.
+
+**Decision.** The user imports a single JSON **bundle**: the manifest fields plus an inline `entities` array (entities and
+patches). Format and rules: `docs/data-model/pack-bundle.md`. Imported packs are always `private`. Rules: id format,
+required manifest fields, every entity id prefixed with `<pack id>:` (a pack cannot overwrite another), `dependsOn`
+installed, entities decode, no duplicate ids, patch targets exist, built-in ids are reserved, max 5 MB. Nothing is stored
+unless the whole bundle passes; errors name the entity or field (at most 20 are shown). Re-importing an id replaces the
+pack and keeps its on/off switch.
+
+**Consequences.** Authors need one file. A directory-style pack with `files` is refused with a hint. A CLI that bundles a
+directory is a possible follow-up. The decision closes the third open question of the brief:
+`docs/data-model/pack-bundle.schema.json` is the formal JSON Schema. It documents the format for authors and external
+validators (draft 2020-12, structure and required fields); the app itself validates with the Kotlin serializers plus
+the semantic rules above, because a JSON Schema validator is not worth shipping for the same result. The schema is
+checked by hand against the example bundle, which `PackManagementTest` imports, so the documented example cannot rot.
+
+## ADR-021: Switching a pack off removes it everywhere
+
+`RoomContentRepository` intersects the requested pack ids with the enabled ones on every call, so a switched-off pack
+vanishes from choices, the compendium and sheet calculations, including for characters that list it in `packs`. Those
+characters then report the missing content as `unresolved` instead of failing. Switching a pack back on restores
+everything; the in-memory index is invalidated on every import, removal or switch. Removing a private pack deletes its
+rows (built-in packs can only be switched off).
+
+## ADR-022: Compendium and About
+
+- The compendium reads the same enabled-pack index as the engine, so private packs show up when on and disappear when
+  off. Filters: spells by level, school, concentration, ritual and class list; items and feats by category; all
+  categories by name search. Detail pages are generated from the content model (`CompendiumDetails`), no stored text.
+- About / Legal shows the app disclaimer, the CC-BY-4.0 note and the `attribution` of every installed pack (required by
+  the licence), plus pack versions. The app name and UI avoid the game's trademark.

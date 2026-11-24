@@ -17,7 +17,9 @@ import com.herosheet.domain.usecase.TakeLongRest
 import com.herosheet.domain.usecase.TakeShortRest
 import com.herosheet.presentation.builder.BuilderViewModel
 import com.herosheet.presentation.characters.CharactersViewModel
+import com.herosheet.presentation.compendium.CompendiumViewModel
 import com.herosheet.presentation.content.ContentBootstrap
+import com.herosheet.presentation.settings.PacksViewModel
 import com.herosheet.presentation.settings.SettingsViewModel
 import com.herosheet.presentation.sheet.SheetViewModel
 import org.koin.core.KoinApplication
@@ -46,6 +48,8 @@ val presentationModule: Module =
         single { ContentBootstrap(get()) }
         viewModel { SettingsViewModel(get(), get()) }
         viewModel { CharactersViewModel(get(), get(), get()) }
+        viewModel { CompendiumViewModel(get(), get()) }
+        viewModel { PacksViewModel(get()) }
         viewModel { BuilderViewModel(get(), get(), get(), get(), get()) }
         viewModel { (id: String) ->
             SheetViewModel(id, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())

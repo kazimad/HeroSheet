@@ -21,7 +21,7 @@ struct ContentView: View {
     private var tabs: some View {
         TabView {
             CharactersView().tabItem { Text("Characters") }
-            PlaceholderView(title: "Compendium").tabItem { Text("Compendium") }
+            CompendiumView().tabItem { Text("Compendium") }
             SettingsView().tabItem { Text("Settings") }
         }
     }

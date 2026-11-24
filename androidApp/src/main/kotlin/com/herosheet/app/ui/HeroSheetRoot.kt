@@ -83,7 +83,7 @@ fun HeroSheetRoot(
             Column(Modifier.fillMaxSize().padding(padding).let { if (Tab.entries[selected] == Tab.Characters) it else it.padding(16.dp) }) {
                 when (Tab.entries[selected]) {
                     Tab.Characters -> CharactersScreen(onOpen = { screen = "sheet:$it" }, onNew = { screen = "builder" })
-                    Tab.Compendium -> Placeholder("Compendium")
+                    Tab.Compendium -> CompendiumScreen()
                     Tab.Settings -> SettingsScreen(settingsViewModel)
                 }
             }
@@ -105,25 +105,5 @@ private fun ContentGate(state: ContentState) {
                 Text("Preparing game content…", Modifier.padding(top = 16.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun Placeholder(title: String) {
-    Text(title, style = MaterialTheme.typography.headlineMedium)
-    Text("Coming soon", style = MaterialTheme.typography.bodyLarge)
-}
-
-@Composable
-private fun SettingsScreen(viewModel: SettingsViewModel) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    Text("Settings", style = MaterialTheme.typography.headlineMedium)
-    Row(
-        Modifier.fillMaxWidth().padding(top = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("Keep screen on", style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = state.keepScreenOn, onCheckedChange = viewModel::onKeepScreenOnChanged)
     }
 }

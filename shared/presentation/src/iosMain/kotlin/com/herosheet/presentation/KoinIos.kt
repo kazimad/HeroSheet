@@ -3,7 +3,9 @@ package com.herosheet.presentation
 import com.herosheet.data.di.PlatformPaths
 import com.herosheet.presentation.builder.BuilderViewModel
 import com.herosheet.presentation.characters.CharactersViewModel
+import com.herosheet.presentation.compendium.CompendiumViewModel
 import com.herosheet.presentation.content.ContentBootstrap
+import com.herosheet.presentation.settings.PacksViewModel
 import com.herosheet.presentation.sheet.SheetViewModel
 import org.koin.core.parameter.parametersOf
 import com.herosheet.presentation.di.loadSharedModules
@@ -34,6 +36,10 @@ object SharedFactory : KoinComponent {
     fun contentBootstrap(): ContentBootstrap = get()
 
     fun charactersViewModel(): CharactersViewModel = get()
+
+    fun compendiumViewModel(): CompendiumViewModel = get()
+
+    fun packsViewModel(): PacksViewModel = get()
 
     fun builderViewModel(): BuilderViewModel = get()
 

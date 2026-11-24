@@ -47,6 +47,9 @@ abstract class ContentDao {
     @Query("SELECT * FROM content_packs WHERE id = :id")
     abstract suspend fun pack(id: String): ContentPackEntity?
 
+    @Query("SELECT id FROM content_packs")
+    abstract suspend fun observePackIds(): List<String>
+
     @Query("SELECT id FROM content_packs WHERE enabled = 1")
     abstract suspend fun enabledPackIds(): List<String>
 
@@ -80,6 +83,24 @@ abstract class ContentDao {
     @Query("UPDATE content_packs SET enabled = :enabled WHERE id = :id")
     abstract suspend fun setEnabled(id: String, enabled: Boolean)
 
+    @Query("SELECT * FROM content_packs ORDER BY private, name")
+    abstract fun observePacks(): Flow<List<ContentPackEntity>>
+
+    @Query("SELECT pack_id, COUNT(*) AS n FROM entities WHERE type != 'patch' GROUP BY pack_id")
+    abstract fun observeEntityCounts(): Flow<List<PackCount>>
+
+    @Query("DELETE FROM content_packs WHERE id = :id")
+    abstract suspend fun deletePackRow(id: String)
+
+    @Transaction
+    open suspend fun deletePack(id: String) {
+        deleteEntities(id)
+        deleteSpells(id)
+        deleteSpellListEntries(id)
+        deleteSubclasses(id)
+        deletePackRow(id)
+    }
+
     /** Replaces everything a pack owns in one transaction, so a failed import leaves the old content intact. */
     @Transaction
     open suspend fun replacePack(
@@ -100,3 +121,8 @@ abstract class ContentDao {
         insertSubclasses(subclasses)
     }
 }
+
+data class PackCount(
+    @androidx.room.ColumnInfo(name = "pack_id") val packId: String,
+    val n: Int,
+)

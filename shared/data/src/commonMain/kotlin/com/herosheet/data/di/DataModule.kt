@@ -25,6 +25,6 @@ val dataModule: Module =
         single { get<HeroSheetDatabase>().contentDao() }
         single { ContentImporter(get(), get()) }
         single<CharacterRepository> { RoomCharacterRepository(get()) }
-        single<PackRepository> { RoomPackRepository(get()) }
+        single<PackRepository> { RoomPackRepository(get(), get(), get<ContentRepository>() as RoomContentRepository) }
         single<ContentRepository> { RoomContentRepository(get()) }
     }
