@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,14 +10,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,11 +33,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.presentation.characters.CharacterListItem
 import com.herosheet.presentation.characters.CharactersViewModel
 
+/**
+ * Character list (docs/design/lantern.md): the character opened last on top under "Last played", the rest under "All".
+ * Each card shows a monogram, the class line and an HP bar.
+ */
 @Composable
 fun CharactersScreen(
     onOpen: (String) -> Unit,
@@ -39,24 +55,42 @@ fun CharactersScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var toDelete by remember { mutableStateOf<CharacterListItem?>(null) }
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            Text("Characters", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(vertical = 16.dp))
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+                Text("Characters", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                if (state.items.isNotEmpty()) {
+                    val n = state.items.size
+                    Text("$n character${if (n == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             when {
-                state.loading -> Text("Loading…")
-                state.items.isEmpty() -> Text("No characters yet. Create your first one.", style = MaterialTheme.typography.bodyLarge)
-                else ->
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.items, key = { it.id }) { item ->
-                            CharacterRow(item, onOpen = { onOpen(item.id) }, onDuplicate = { viewModel.duplicate(item.id) }, onDelete = { toDelete = item })
+                state.loading -> Text("Loading…", Modifier.padding(4.dp))
+                state.items.isEmpty() -> Text("No characters yet. Create your first one.", Modifier.padding(4.dp), style = MaterialTheme.typography.bodyLarge)
+                else -> {
+                    val last = state.items.firstOrNull { it.id == state.lastPlayedId }.takeIf { state.items.size > 1 }
+                    val rest = state.items.filter { it.id != last?.id }
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        last?.let { item ->
+                            item(key = "h-last") { ListHeading("Last played") }
+                            item(key = "last-${item.id}") {
+                                CharacterCard(item, highlighted = true, { onOpen(item.id) }, { viewModel.duplicate(item.id) }, { toDelete = item })
+                            }
+                            item(key = "h-all") { ListHeading("All") }
+                        }
+                        items(rest, key = { it.id }) { item ->
+                            CharacterCard(item, highlighted = false, { onOpen(item.id) }, { viewModel.duplicate(item.id) }, { toDelete = item })
                         }
                         item { Box(Modifier.padding(bottom = 88.dp)) }
                     }
+                }
             }
         }
         ExtendedFloatingActionButton(
             onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-        ) { Text("New character") }
+            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            text = { Text("New character") },
+        )
     }
     toDelete?.let { item ->
         AlertDialog(
@@ -70,21 +104,65 @@ fun CharactersScreen(
 }
 
 @Composable
-private fun CharacterRow(
+private fun ListHeading(text: String) {
+    Text(
+        text.uppercase(),
+        Modifier.padding(start = 6.dp, top = 6.dp).semantics { heading() },
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun CharacterCard(
     item: CharacterListItem,
+    highlighted: Boolean,
     onOpen: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val cs = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(item.name, style = MaterialTheme.typography.titleLarge)
-                Text(item.summary, style = MaterialTheme.typography.bodyMedium)
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = if (highlighted) cs.surfaceContainerHigh else cs.surfaceContainer,
+        border = BorderStroke(1.dp, if (highlighted) cs.primary.copy(alpha = 0.5f) else cs.outlineVariant),
+    ) {
+        Row(
+            Modifier.clickable(onClickLabel = "Open sheet", onClick = onOpen).padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(52.dp)
+                    .background(if (highlighted) cs.primaryContainer else cs.surfaceContainerHighest, MaterialTheme.shapes.medium)
+                    .clearAndSetSemantics {},
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    item.name.trim().take(1).uppercase().ifEmpty { "?" },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = if (highlighted) cs.onPrimaryContainer else cs.onSurface,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(item.name, style = MaterialTheme.typography.titleMedium)
+                Text(item.summary, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                item.hpMax?.let { max ->
+                    Row(
+                        Modifier.padding(top = 4.dp).semantics(mergeDescendants = true) { contentDescription = "Hit points ${item.hpCurrent} of $max" },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        HpBar(item.hpCurrent, max, Modifier.weight(1f))
+                        Text("${item.hpCurrent}/$max", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+                    }
+                }
             }
             Box {
-                TextButton({ menu = true }, Modifier.padding(0.dp)) { Text("•••") }
+                IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More options for ${item.name}") }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; onDuplicate() })
                     DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })

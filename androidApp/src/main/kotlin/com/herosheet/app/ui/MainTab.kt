@@ -1,60 +1,37 @@
 package com.herosheet.app.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.herosheet.domain.engine.SkillBonus
 import com.herosheet.domain.model.Ability
 import com.herosheet.presentation.sheet.SheetUiState
-import com.herosheet.presentation.sheet.classLine
-import com.herosheet.presentation.sheet.conditionDescription
-import com.herosheet.presentation.sheet.originLine
 import com.herosheet.presentation.sheet.SheetViewModel
-
-private val CARD_WIDTH = 88.dp
-
-private val CONDITIONS =
-    listOf(
-        "Blinded", "Charmed", "Deafened", "Frightened", "Grappled", "Incapacitated", "Invisible", "Paralyzed",
-        "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious",
-    )
+import com.herosheet.presentation.sheet.classLine
+import com.herosheet.presentation.sheet.originLine
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,38 +44,11 @@ fun MainTab(
     val c = state.character ?: return
     val s = state.sheet ?: return
     val classLine = classLine(c, state.index)
-    var described by rememberSaveable { mutableStateOf<String?>(null) }
-    described?.let { name ->
-        AlertDialog(
-            onDismissRequest = { described = null },
-            title = { Text(name) },
-            text = {
-                Text(
-                    state.conditionDescription(name) ?: "No description in the loaded content.",
-                    Modifier.verticalScroll(rememberScrollState()),
-                )
-            },
-            confirmButton = { TextButton({ described = null }) { Text("Close") } },
-        )
-    }
     Text(classLine, style = MaterialTheme.typography.titleLarge)
     Text(state.originLine(), style = MaterialTheme.typography.bodyMedium)
 
-    // FlowRow: at large font sizes the cards wrap onto a second line instead of breaking words.
-    // Equal-width cards, centred; when the font is large they wrap onto the next line, still centred.
-    FlowRow(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val card = Modifier.width(CARD_WIDTH)
-        StatCard("AC", "${s.armorClass}", card, spoken = "Armor Class ${s.armorClass}")
-        StatCard("Initiative", signed(s.initiative), card)
-        StatCard("Speed", "${s.speeds["walk"] ?: 0}", card, spoken = "Speed ${s.speeds["walk"] ?: 0} feet")
-        StatCard("Prof.", signed(s.proficiencyBonus), card, spoken = "Proficiency bonus ${signed(s.proficiencyBonus)}")
-    }
-
-    HpCard(state, vm)
+    // HP, AC, initiative, speed, proficiency, conditions and inspiration live in the pinned CombatStrip.
+    DeathSaves(state, vm)
 
     FlowRow(
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -110,74 +60,143 @@ fun MainTab(
         BigButton("Level Up", onLevelUp)
     }
 
-    Section("Ability scores") {
+    AbilityGrid(s.abilityScores, s.abilityMods, s.saves, s.proficiencies["save"].orEmpty())
+    SkillColumns(s.skills.values.toList())
+}
+
+private val ABILITY_NAMES =
+    mapOf(
+        Ability.STR to "Strength",
+        Ability.DEX to "Dexterity",
+        Ability.CON to "Constitution",
+        Ability.INT to "Intelligence",
+        Ability.WIS to "Wisdom",
+        Ability.CHA to "Charisma",
+    )
+
+/** Six tiles, three per row: modifier big, score small, saving throw underneath (amber with a dot when proficient). */
+@Composable
+private fun AbilityGrid(
+    scores: Map<Ability, Int>,
+    mods: Map<Ability, Int>,
+    saves: Map<Ability, Int>,
+    saveProficiencies: Collection<String>,
+) {
+    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("ABILITIES · SAVES", Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Ability.entries.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { ab ->
-                    StatCard(
-                        ab.name,
-                        "${signed(s.abilityMods.getValue(ab))}",
-                        Modifier.width(CARD_WIDTH).semantics { contentDescription = "${ab.name} ${s.abilityScores.getValue(ab)}, modifier ${s.abilityMods.getValue(ab)}" },
-                    )
+                    val prof = "ref:save/${ab.id}" in saveProficiencies
+                    AbilityTile(ab, scores.getValue(ab), mods.getValue(ab), saves.getValue(ab), prof, Modifier.weight(1f))
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                row.forEach { ab -> Text("${s.abilityScores.getValue(ab)}", Modifier.width(CARD_WIDTH), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium) }
-            }
-        }
-    }
-
-    Section("Saving throws") {
-        Ability.entries.forEach { ab ->
-            val prof = "ref:save/${ab.id}" in s.proficiencies["save"].orEmpty()
-            ProfRow(ab.name, s.saves.getValue(ab), prof, false)
-        }
-    }
-
-    Section("Skills") {
-        // Grouped by ability in STR..CHA order, alphabetical inside a group; abilities without skills are skipped.
-        val byAbility = s.skills.values.groupBy { it.ability }
-        Ability.entries.forEach { ab ->
-            val group = byAbility[ab].orEmpty().sortedBy { prettyId(it.id) }
-            if (group.isNotEmpty()) {
-                Text(
-                    ab.name,
-                    Modifier.padding(top = 8.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                group.forEach { sk -> ProfRow(prettyId(sk.id), sk.bonus, sk.proficient, sk.expertise) }
-            }
-        }
-    }
-
-    Section("Conditions") {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CONDITIONS.forEach { cond ->
-                ConditionChip(cond, cond in c.state.conditions, onToggle = { vm.toggleCondition(cond) }, onDescribe = { described = cond })
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-            Text(
-                "Exhaustion ${c.state.exhaustion}",
-                Modifier.weight(1f).combinedClickable(
-                    onClickLabel = null,
-                    onLongClickLabel = "Show description",
-                    onLongClick = { described = "Exhaustion" },
-                    onClick = {},
-                ),
-            )
-            BigButton("−", { vm.setExhaustion(c.state.exhaustion - 1) }, description = "Lower exhaustion")
-            BigButton("+", { vm.setExhaustion(c.state.exhaustion + 1) }, Modifier.padding(start = 8.dp), description = "Raise exhaustion")
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Heroic Inspiration", Modifier.weight(1f))
-            Checkbox(c.state.inspiration, { vm.toggleInspiration() })
         }
     }
 }
 
 @Composable
-private fun ProfRow(
+private fun AbilityTile(
+    ability: Ability,
+    score: Int,
+    mod: Int,
+    save: Int,
+    saveProficient: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .background(cs.surfaceContainer, MaterialTheme.shapes.medium)
+            .border(1.dp, cs.outlineVariant, MaterialTheme.shapes.medium)
+            .padding(vertical = 10.dp, horizontal = 4.dp)
+            .clearAndSetSemantics {
+                contentDescription =
+                    "${ABILITY_NAMES.getValue(ability)} $score, modifier ${signed(mod)}, saving throw ${signed(save)}" +
+                    if (saveProficient) ", proficient" else ""
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(ability.name, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+        Text(signed(mod), style = MaterialTheme.typography.headlineMedium)
+        Text("score $score", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            ProfDot(saveProficient)
+            Text("Save ${signed(save)}", style = MaterialTheme.typography.labelLarge, color = if (saveProficient) cs.primary else cs.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ProfDot(
+    proficient: Boolean,
+    expertise: Boolean = false,
+) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .size(8.dp)
+            .then(if (proficient || expertise) Modifier.background(cs.primary, CircleShape) else Modifier)
+            .border(1.5.dp, if (proficient || expertise) cs.primary else cs.outline, CircleShape),
+    ) {
+        // Expertise: a second ring around the dot.
+        if (expertise) Box(Modifier.size(8.dp).border(1.dp, cs.onPrimary, CircleShape))
+    }
+}
+
+/**
+ * Skills grouped by ability (STR..CHA, alphabetical inside a group, as in B-006), the groups split over two columns with
+ * about the same number of rows each. One column when the screen is narrow or the font is large.
+ */
+@Composable
+private fun SkillColumns(skills: List<SkillBonus>) {
+    val groups =
+        Ability.entries.mapNotNull { ab ->
+            skills.filter { it.ability == ab }.sortedBy { prettyId(it.id) }.takeIf { it.isNotEmpty() }?.let { ab to it }
+        }
+    Column(Modifier.padding(top = 16.dp)) {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("SKILLS", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("● proficient  ◉ expertise", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val twoColumns = maxWidth >= TWO_COLUMN_MIN && LocalDensity.current.fontScale < TWO_COLUMN_MAX_FONT_SCALE
+            if (!twoColumns) {
+                Column { groups.forEach { (ab, list) -> SkillGroup(ab, list) } }
+            } else {
+                // Greedy split: fill the left column until it holds about half of the rows (headings count as rows).
+                val rows = groups.map { it.second.size + 1 }
+                val half = (rows.sum() + 1) / 2
+                var split = 0
+                var acc = 0
+                while (split < groups.size && (split == 0 || acc + rows[split] <= half)) acc += rows[split++]
+                val left = groups.take(split)
+                val right = groups.drop(split)
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(Modifier.weight(1f)) { left.forEach { (ab, list) -> SkillGroup(ab, list) } }
+                    Column(Modifier.weight(1f)) { right.forEach { (ab, list) -> SkillGroup(ab, list) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkillGroup(
+    ability: Ability,
+    skills: List<SkillBonus>,
+) {
+    Text(
+        ability.name,
+        Modifier.padding(start = 4.dp, top = 10.dp, bottom = 2.dp).semantics { heading() },
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    skills.forEach { sk -> SkillRow(prettyId(sk.id), sk.bonus, sk.proficient, sk.expertise) }
+}
+
+@Composable
+private fun SkillRow(
     label: String,
     bonus: Int,
     proficient: Boolean,
@@ -185,108 +204,40 @@ private fun ProfRow(
 ) {
     val status = if (expertise) "expertise" else if (proficient) "proficient" else "not proficient"
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 2.dp).clearAndSetSemantics { contentDescription = "$label ${signed(bonus)}, $status" },
+        Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(horizontal = 4.dp).clearAndSetSemantics { contentDescription = "$label ${signed(bonus)}, $status" },
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(if (expertise) "★" else if (proficient) "●" else "○", Modifier.padding(end = 8.dp))
-        Text(label, Modifier.weight(1f))
+        ProfDot(proficient || expertise, expertise)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text(signed(bonus), style = MaterialTheme.typography.titleSmall)
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private val TWO_COLUMN_MIN = 320.dp
+private const val TWO_COLUMN_MAX_FONT_SCALE = 1.5f
+
+/** Shown only at 0 HP. */
 @Composable
-private fun HpCard(
+private fun DeathSaves(
     state: SheetUiState,
     vm: SheetViewModel,
 ) {
     val c = state.character ?: return
-    val s = state.sheet ?: return
-    val hp = c.state.hp
-    var amount by remember { mutableStateOf("") }
-    Section("Hit Points") {
-        Column(
-            Modifier.fillMaxWidth().semantics { contentDescription = "Hit points ${hp.current} of ${s.hpMax}, temporary ${hp.temp}" },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text("${hp.current} / ${s.hpMax}", style = MaterialTheme.typography.headlineMedium)
-            if (hp.temp > 0) Text("+${hp.temp} temp", style = MaterialTheme.typography.labelLarge)
-        }
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BigButton("−5", { vm.damage(5) }, description = "Take 5 damage")
-            BigButton("−1", { vm.damage(1) }, description = "Take 1 damage")
-            BigButton("+1", { vm.heal(1) }, description = "Heal 1")
-            BigButton("+5", { vm.heal(5) }, description = "Heal 5")
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                amount,
-                { amount = it.filter(Char::isDigit).take(3) },
-                Modifier.width(96.dp),
-                label = { Text("Amount") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
-            BigButton("Damage", { amount.toIntOrNull()?.let(vm::damage); amount = "" })
-            BigButton("Heal", { amount.toIntOrNull()?.let(vm::heal); amount = "" })
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Temp HP ${hp.temp}", Modifier.weight(1f))
-            BigButton("−", { vm.setTempHp(hp.temp - 1) }, description = "Decrease temporary hit points")
-            BigButton("+", { vm.setTempHp(hp.temp + 1) }, Modifier.padding(start = 8.dp), description = "Increase temporary hit points")
-        }
-        if (hp.current == 0) {
-            val ds = c.state.deathSaves
-            Text("Death saves", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Successes", Modifier.weight(1f))
-                (0 until 3).forEach { i ->
-                    Checkbox(i < ds.success, { vm.setDeathSaves(if (it) i + 1 else i, ds.failure) }, Modifier.semantics { contentDescription = "Death save success ${i + 1}" })
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Failures", Modifier.weight(1f))
-                (0 until 3).forEach { i ->
-                    Checkbox(i < ds.failure, { vm.setDeathSaves(ds.success, if (it) i + 1 else i) }, Modifier.semantics { contentDescription = "Death save failure ${i + 1}" })
-                }
+    if (c.state.hp.current != 0) return
+    val ds = c.state.deathSaves
+    Section("Death saves") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Successes", Modifier.weight(1f))
+            (0 until 3).forEach { i ->
+                Checkbox(i < ds.success, { vm.setDeathSaves(if (it) i + 1 else i, ds.failure) }, Modifier.semantics { contentDescription = "Death save success ${i + 1}" })
             }
         }
-    }
-}
-
-/** Tap toggles the condition, long press shows its SRD description (TalkBack: "Show description" custom action). */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun ConditionChip(
-    name: String,
-    active: Boolean,
-    onToggle: () -> Unit,
-    onDescribe: () -> Unit,
-) {
-    Box {
-        FilterChip(selected = active, onClick = {}, label = { Text(name) }, modifier = Modifier.clearAndSetSemantics {})
-        Box(
-            Modifier
-                .matchParentSize()
-                .combinedClickable(
-                    onClickLabel = if (active) "Remove $name" else "Apply $name",
-                    onLongClickLabel = "Show description",
-                    role = Role.Checkbox,
-                    onLongClick = onDescribe,
-                    onClick = onToggle,
-                ).semantics {
-                    contentDescription = name
-                    stateDescription = if (active) "Active" else "Not active"
-                    customActions = listOf(CustomAccessibilityAction("Show description") { onDescribe(); true })
-                },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Failures", Modifier.weight(1f))
+            (0 until 3).forEach { i ->
+                Checkbox(i < ds.failure, { vm.setDeathSaves(ds.success, if (it) i + 1 else i) }, Modifier.semantics { contentDescription = "Death save failure ${i + 1}" })
+            }
+        }
     }
 }

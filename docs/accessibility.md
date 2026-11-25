@@ -3,7 +3,7 @@
 ## Themes
 
 `ThemeMode` (System / Light / Dark) is a setting stored in DataStore and offered in *Settings → Theme*; the default
-follows the system. Android uses two fixed Material 3 palettes (`ui/Theme.kt`) rather than wallpaper colours, so contrast
+follows the system. Android uses two fixed Material 3 palettes, the "Lantern" direction (`ui/Theme.kt`, `docs/design/lantern.md`), rather than wallpaper colours, so contrast
 is the same on every phone; status/navigation bar icons follow the in-app choice. SwiftUI applies
 `preferredColorScheme` from the same setting.
 
@@ -12,14 +12,20 @@ non-text UI):
 
 | Pair | Light | Dark |
 |---|---:|---:|
-| Text on background | 16.3 | 14.3 |
-| Secondary text on background | 8.9 | 10.9 |
-| Primary on background | 7.1 | 10.9 |
-| On-primary on primary | 7.4 | 7.7 |
-| Error on background | 6.1 | 10.9 |
-| On-secondary-container on container | 12.6 | 7.6 |
-| Text on card | 14.0 | 11.2 |
-| Outline on background (non-text) | 4.3 | 5.9 |
+| Text on background | 15.8 | 15.0 |
+| Text on card | 12.5 | 11.9 |
+| Secondary text on background | 7.2 | 7.5 |
+| Secondary text on card | 5.8 | 6.0 |
+| Primary (accent) on background | 6.3 | 8.7 |
+| On-primary on primary | 6.8 | 8.1 |
+| On-primary-container on container | 13.3 | 8.1 |
+| Secondary (magic) on background | 6.0 | 8.7 |
+| On-secondary-container on container | 13.2 | 10.6 |
+| Tertiary (healing) on background | 6.0 | 10.7 |
+| On-tertiary-container on container | 13.3 | 8.8 |
+| Error (damage) on background | 6.0 | 8.6 |
+| On-error-container on container | 13.3 | 10.0 |
+| Outline on background (non-text) | 4.1 | 3.8 |
 
 ## Text size
 
@@ -28,6 +34,11 @@ class list, character sheet (Main, Actions, Features) and wizard buttons stay re
 check: stat cards, HP buttons, rests, resource, gold and inventory rows wrap (`FlowRow`) instead of overflowing or
 breaking words, and the bottom bar caps its own font scale at 1.3 so labels stay on one line. The same wrapping is
 done with adaptive `LazyVGrid`s in SwiftUI (unverified).
+
+Lantern redesign (B-021), checked at font scale 2.0: the combat strip stats share one row (short labels), the HP keypad
+sheet scrolls if it does not fit, ability tiles stay three per row, and skills switch from two columns to one at font
+scale ≥ 1.5. Slot pips and keypad keys keep ≥ 48 dp touch targets; each ability tile reads as one sentence in TalkBack
+("Wisdom 11, modifier +0, saving throw +2, proficient").
 
 ## Screen readers
 

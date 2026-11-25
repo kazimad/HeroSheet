@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,6 +37,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.presentation.sheet.SheetUiState
 import com.herosheet.presentation.sheet.SheetViewModel
+
+private const val STRIP_COLLAPSE_PX = 240
 
 private val TABS = listOf("Main", "Actions", "Spells", "Features", "Inventory", "Notes")
 
@@ -53,6 +56,17 @@ fun SheetScreen(
     var showLevelUp by remember { mutableStateOf(false) }
     var showLongRest by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    // Compact layout: the combat strip is full on Main and collapses to one line on other tabs or once Main is scrolled
+    // (hysteresis so the height change does not make it flicker). Tapping the collapsed strip opens it until the tab changes.
+    val contentScroll = rememberScrollState()
+    var scrolledDown by remember { mutableStateOf(false) }
+    var stripOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(contentScroll) {
+        snapshotFlow { contentScroll.value }.collect { v ->
+            if (v > STRIP_COLLAPSE_PX) scrolledDown = true else if (v == 0) scrolledDown = false
+        }
+    }
+    LaunchedEffect(tab) { stripOpened = false }
     BackHandler(enabled = onBack != null) { onBack?.invoke() }
     // The view model is kept per character for the whole activity; reload so a stale or deleted copy is never shown.
     LaunchedEffect(characterId) { viewModel.reload() }
@@ -99,13 +113,16 @@ fun SheetScreen(
                             val right = if (tab == 0) 1 else tab
                             TwoPane(
                                 first = {
-                                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(0) }
+                                    Column(Modifier.fillMaxSize()) {
+                                        CombatStrip(state, viewModel, expanded = true, onExpand = {})
+                                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(0) }
+                                    }
                                 },
                                 second = {
                                     Column(Modifier.fillMaxSize()) {
                                         ScrollableTabRow(selectedTabIndex = right - 1, edgePadding = 8.dp) {
                                             TABS.drop(1).forEachIndexed { i, t ->
-                                                Tab(selected = right == i + 1, onClick = { tab = i + 1 }, text = { Text(t) })
+                                                Tab(selected = right == i + 1, onClick = { tab = i + 1 }, text = { Text(t) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
                                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(right) }
@@ -115,10 +132,11 @@ fun SheetScreen(
                             )
                         } else {
                             Column(Modifier.fillMaxSize()) {
+                                CombatStrip(state, viewModel, expanded = tab == 0 && !scrolledDown || stripOpened, onExpand = { stripOpened = true })
                                 ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                                    TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
+                                    TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 }
-                                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(tab) }
+                                Column(Modifier.weight(1f).verticalScroll(contentScroll).padding(16.dp)) { tabContent(tab) }
                             }
                         }
                     }

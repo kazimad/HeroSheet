@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
@@ -110,7 +111,17 @@ fun BigButton(
     if (outlined) {
         OutlinedButton(onClick, m, enabled = enabled) { Text(text) }
     } else {
-        FilledTonalButton(onClick, m, enabled = enabled) { Text(text) }
+        // Neutral container: secondaryContainer is the "magic" colour in the Lantern theme, so generic buttons do not use it.
+        FilledTonalButton(
+            onClick,
+            m,
+            enabled = enabled,
+            colors =
+                ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+        ) { Text(text) }
     }
 }
 

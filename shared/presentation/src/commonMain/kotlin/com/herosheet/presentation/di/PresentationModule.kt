@@ -57,7 +57,7 @@ val presentationModule: Module =
         single { ContentBootstrap(get()) }
         viewModel { StartupViewModel(get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(), get()) }
-        viewModel { CharactersViewModel(get(), get(), get()) }
+        viewModel { CharactersViewModel(get(), get(), get(), get()) }
         viewModel { CompendiumViewModel(get(), get()) }
         viewModel { PacksViewModel(get()) }
         viewModel { BuilderViewModel(get(), get(), get(), get(), get()) }
