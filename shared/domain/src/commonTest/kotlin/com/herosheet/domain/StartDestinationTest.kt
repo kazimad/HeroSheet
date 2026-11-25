@@ -76,30 +76,35 @@ class StartDestinationTest {
         }
 
     @Test
-    fun noCharactersOpensTheBuilder() =
+    fun noCharactersShowsTheList() =
         runTest {
-            assertEquals(StartDestination.NewCharacter, ResolveStartDestination(Settings(), Repo(emptyList()))())
+            assertEquals(StartDestination.CharacterList, ResolveStartDestination(Settings(), Repo(emptyList()))())
         }
 
     @Test
-    fun noSavedCharacterOpensTheList() =
+    fun nothingRememberedOpensTheFirstCharacter() =
         runTest {
-            assertEquals(StartDestination.CharacterList, ResolveStartDestination(Settings(), Repo(listOf("a")))())
+            val destination = ResolveStartDestination(Settings(), Repo(listOf("a", "b")))()
+            assertEquals(StartDestination.OpenCharacter("a"), destination)
         }
 
     @Test
-    fun deletedSavedCharacterIsClearedAndTheListShows() =
+    fun deletedSavedCharacterIsClearedAndTheFirstOneOpens() =
         runTest {
             val settings = Settings().also { it.lastCharacterId.value = "gone" }
-            assertEquals(StartDestination.CharacterList, ResolveStartDestination(settings, Repo(listOf("a")))())
+            assertEquals(
+                StartDestination.OpenCharacter("a"),
+                ResolveStartDestination(settings, Repo(listOf("a", "b")))(),
+            )
             assertNull(settings.lastCharacterId.first())
         }
 
     @Test
-    fun deletedSavedCharacterWithNoOthersOpensTheBuilder() =
+    fun deletedSavedCharacterWithNoOthersShowsTheList() =
         runTest {
             val settings = Settings().also { it.lastCharacterId.value = "gone" }
-            assertEquals(StartDestination.NewCharacter, ResolveStartDestination(settings, Repo(emptyList()))())
+            assertEquals(StartDestination.CharacterList, ResolveStartDestination(settings, Repo(emptyList()))())
+            assertNull(settings.lastCharacterId.first())
         }
 
     @Test

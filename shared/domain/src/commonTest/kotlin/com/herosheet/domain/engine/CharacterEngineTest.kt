@@ -8,11 +8,13 @@ import com.herosheet.domain.model.Ability.DEX
 import com.herosheet.domain.model.Ability.INT
 import com.herosheet.domain.model.Ability.STR
 import com.herosheet.domain.model.Ability.WIS
+import com.herosheet.domain.model.AbilityScoreGrant
 import com.herosheet.domain.model.CharacterState
 import com.herosheet.domain.model.ClassLevel
 import com.herosheet.domain.model.FeatSelection
 import com.herosheet.domain.model.InventoryEntry
 import com.herosheet.domain.model.ManualOverride
+import com.herosheet.domain.model.ModifierGrant
 import com.herosheet.domain.model.Recharge
 import com.herosheet.domain.model.Ruleset
 import kotlin.test.Test
@@ -689,5 +691,43 @@ class CharacterEngineTest {
         assertEquals(base.saves.getValue(STR), s.saves.getValue(STR))
         assertTrue("ref:damage/fire" in s.resistances)
         assertFalse("ref:damage/fire" in base.resistances)
+    }
+
+    @Test
+    fun customItemEffectsApplyOnlyWhileEquipped() {
+        val effects =
+            listOf(
+                ModifierGrant("ac", "2"),
+                ModifierGrant("speed", "10"),
+                ModifierGrant("initiative", "-1"),
+                ModifierGrant("save:wis", "1"),
+                ModifierGrant("skill:stealth", "3"),
+                AbilityScoreGrant(bonus = mapOf(STR to 4)),
+            )
+
+        fun withItem(equipped: Boolean) =
+            fighter(1).copy(
+                state =
+                    CharacterState(
+                        inventory = listOf(InventoryEntry(name = "Amulet", equipped = equipped, grants = effects)),
+                    ),
+            )
+        val base = engine.compute(withItem(equipped = false))
+        val worn = engine.compute(withItem(equipped = true))
+        assertEquals(base.armorClass + 2, worn.armorClass)
+        assertEquals(base.speeds.getValue("walk") + 10, worn.speeds.getValue("walk"))
+        assertEquals(base.initiative - 1, worn.initiative)
+        assertEquals(base.saves.getValue(WIS) + 1, worn.saves.getValue(WIS))
+        assertEquals(
+            base.skills.getValue("ref:skill/stealth").bonus + 3,
+            worn.skills.getValue("ref:skill/stealth").bonus,
+        )
+        assertEquals(
+            base.skills.getValue("ref:skill/perception").bonus,
+            worn.skills.getValue("ref:skill/perception").bonus,
+        )
+        assertEquals(base.abilityScores.getValue(STR) + 4, worn.abilityScores.getValue(STR))
+        assertEquals(base.abilityMods.getValue(STR) + 2, worn.abilityMods.getValue(STR))
+        assertEquals(emptyList(), worn.unresolved)
     }
 }

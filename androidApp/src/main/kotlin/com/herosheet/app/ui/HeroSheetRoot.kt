@@ -62,7 +62,7 @@ fun HeroSheetRoot(
                 startupViewModel.remember(id)
                 if (layout.isWide) openCharacter = id else screen = "sheet:$id"
             }
-            // Start on the last opened character (or the builder when there are none). Once per process: the flag is
+            // Start on the sheet of the last opened character (the list only when there are no characters). Once per process: the flag is
             // saved, and the ViewModel resolves only once, so rotating or folding does not reopen anything.
             val start by startupViewModel.state.collectAsStateWithLifecycle()
             var startHandled by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +72,6 @@ fun HeroSheetRoot(
                 startHandled = true
                 when (destination) {
                     is StartDestination.OpenCharacter -> open(destination.id)
-                    StartDestination.NewCharacter -> screen = "builder"
                     StartDestination.CharacterList -> Unit
                 }
             }

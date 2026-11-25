@@ -83,6 +83,8 @@ data class InventoryEntry(
     val equipped: Boolean = false,
     val attuned: Boolean = false,
     val notes: String? = null,
+    /** Effects of a custom item (bonuses to AC, saves, ability scores...); applied while the item is equipped. */
+    val grants: List<Grant> = emptyList(),
 )
 
 @Serializable

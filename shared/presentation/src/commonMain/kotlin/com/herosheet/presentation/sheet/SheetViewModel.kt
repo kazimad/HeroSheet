@@ -251,6 +251,13 @@ class SheetViewModel(
             )
         }
 
+    /** Adds a custom item whose [effects] (see [CustomEffect.key]) apply while it is equipped; zero effects are dropped. */
+    fun addCustomItem(name: String, effects: Map<String, Int>, equipped: Boolean = true) =
+        mutate { c, _ ->
+            val entry = InventoryEntry(name = name.trim(), equipped = equipped, grants = customItemGrants(effects))
+            c.copy(state = c.state.copy(inventory = c.state.inventory + entry))
+        }
+
     fun removeItem(position: Int) =
         mutate {
             c,

@@ -224,12 +224,12 @@ rows (built-in packs can only be switched off).
 
 ## ADR-026: Start on the last opened character
 
-`AppSettings.lastCharacterId` (DataStore) is written whenever a sheet is opened. `ResolveStartDestination` decides once
-per process: remembered character exists -> its sheet; it was deleted -> the id is cleared and the list shows (or the
-builder when no characters remain); no characters at all -> the builder; otherwise the list. `StartupViewModel` keeps the
-result, and the root applies it once (a saved flag), so rotating or folding never reopens anything. Back from the sheet
-goes to the list; in the wide layout the character opens in the second pane. The remembered id is kept after Back, so the
-next launch returns to the same character.
+`AppSettings.lastCharacterId` (DataStore) is written whenever a sheet is opened. `ResolveStartDestination` decides once per process: the remembered character's sheet; if nothing is remembered (the first
+launch after an update) or it was deleted (the stale id is cleared), the sheet of the first character; the character list
+**only when there are no characters at all** (an earlier draft opened the builder there; the list with "New character"
+is what the owner wanted). `StartupViewModel` keeps the result, and the root applies it once (a saved flag), so rotating
+or folding never reopens anything. Back from the sheet goes to the list; in the wide layout the character opens in the
+second pane. The remembered id is kept after Back, so the next launch returns to the same character.
 
 ## ADR-027: Larger private pack (backgrounds, feats, equipment, magic items)
 
@@ -245,3 +245,13 @@ next launch returns to the same character.
   items carry grants (Ring and Cloak of Protection). Writing real summaries and grants for the other ~540 items is open work.
 - **2014 "legacy" subclasses were not added**: the 2014 pages use another markup and each subclass needs per-level
   paraphrasing. The 2024 list on next.dnd.su matches our 69 subclasses one to one.
+
+## ADR-028: Custom items with effects
+
+A custom inventory entry carries `grants` (the same `ModifierGrant` and `AbilityScoreGrant` that content uses), so the
+engine needs no new mechanism: while the entry is **equipped**, its grants are applied exactly like those of a magic item
+from content (same "equipped = worn and attuned" rule, ADR-025). The UI offers a fixed set of effects with steppers: AC,
+initiative, speed, hit point maximum, attack and damage rolls, spell save DC, spell attack, all saving throws (six
+modifiers) and each ability score (an `AbilityScoreGrant`), each clamped to -20..+30. Zero values are dropped, and the
+inventory row prints the summary ("Armor Class +2, STR +4"). Not covered: bonuses to single skills, resistances,
+conditional bonuses, and editing the effects of an item after it was added (remove and add again).

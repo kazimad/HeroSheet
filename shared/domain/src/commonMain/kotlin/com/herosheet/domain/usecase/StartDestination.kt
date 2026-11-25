@@ -6,19 +6,20 @@ import kotlinx.coroutines.flow.first
 
 /** Where the app opens on launch. */
 sealed interface StartDestination {
-    /** The saved character still exists: open its sheet. */
+    /** Open this character's sheet: the remembered one, or the first one when none (valid) is remembered. */
     data class OpenCharacter(
         val id: String,
     ) : StartDestination
 
-    /** No characters at all: go straight to the character builder. */
-    data object NewCharacter : StartDestination
-
-    /** Characters exist but none is remembered (or the remembered one was deleted). */
+    /** There are no characters yet: show the character list (with "New character"). */
     data object CharacterList : StartDestination
 }
 
-/** Decides the start screen from the remembered character and what is stored; clears a stale id. */
+/**
+ * Decides the start screen: the sheet of the remembered character; if none is remembered (first launch after an
+ * update) or it was deleted (the stale id is cleared), the sheet of the first character; the list only when there are
+ * no characters at all.
+ */
 class ResolveStartDestination(
     private val settings: AppSettings,
     private val characters: CharacterRepository,
@@ -29,8 +30,8 @@ class ResolveStartDestination(
             if (characters.get(saved) != null) return StartDestination.OpenCharacter(saved)
             settings.setLastCharacterId(null)
         }
-        val none = characters.observeAll().first().isEmpty()
-        return if (none) StartDestination.NewCharacter else StartDestination.CharacterList
+        val first = characters.observeAll().first().firstOrNull()
+        return if (first == null) StartDestination.CharacterList else StartDestination.OpenCharacter(first.id)
     }
 }
 

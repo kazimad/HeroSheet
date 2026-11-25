@@ -172,6 +172,7 @@ fun SheetUiState.inventoryRows(): List<InventoryRow> =
                 def?.armor?.let {
                     "AC ${it.baseAc}"
                 },
+                customItemSummary(e.grants).takeIf { it.isNotEmpty() },
             ).joinToString(" · "),
             e.qty,
             e.equipped,

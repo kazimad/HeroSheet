@@ -388,6 +388,7 @@ private struct InventoryTab: View {
     let s: SheetUiState
     @State private var custom = ""
     @State private var showAllCoins = false
+    @State private var showCustom = false
 
     var body: some View {
         if let sheet = s.sheet {
@@ -429,6 +430,53 @@ private struct InventoryTab: View {
         HStack {
             TextField("Custom item name", text: $custom).textFieldStyle(.roundedBorder)
             Button("Add") { vm.addItem(id: nil, name: custom); custom = "" }.disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        Button("Custom item with bonuses…") { showCustom = true }.buttonStyle(.bordered)
+            .sheet(isPresented: $showCustom) {
+                CustomItemSheet(initialName: custom) { name, effects in
+                    vm.addCustomItem(name: name, effects: effects, equipped: true)
+                    custom = ""
+                    showCustom = false
+                } onCancel: { showCustom = false }
+            }
+    }
+}
+
+/// A custom item: a name and bonuses to stats that apply while it is equipped. UNVERIFIED: written without Xcode.
+private struct CustomItemSheet: View {
+    let initialName: String
+    let onAdd: (String, [String: KotlinInt]) -> Void
+    let onCancel: () -> Void
+    @State private var name = ""
+    @State private var values: [String: Int] = [:]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                ForEach([CustomEffectGroup.stat, .abilityScore, .skill], id: \.self) { group in
+                  Section(group.title) {
+                    ForEach(CustomEffect.entries.filter { $0.group == group }, id: \.key) { effect in
+                        Stepper(
+                            "\(effect.label): \((values[effect.key] ?? 0) > 0 ? "+" : "")\(values[effect.key] ?? 0)",
+                            value: Binding(get: { values[effect.key] ?? 0 }, set: { values[effect.key] = $0 }),
+                            in: Int(CustomEffect.companion.MIN)...Int(CustomEffect.companion.MAX)
+                        )
+                    }
+                  }
+                }
+            }
+            .navigationTitle("Custom item")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        onAdd(name.trimmingCharacters(in: .whitespaces), values.mapValues { KotlinInt(int: Int32($0)) })
+                    }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .onAppear { name = initialName }
         }
     }
 }

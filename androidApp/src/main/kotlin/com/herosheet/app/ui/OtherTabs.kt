@@ -30,11 +30,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.domain.model.CoinUnit
+import com.herosheet.presentation.sheet.CustomEffect
+import com.herosheet.presentation.sheet.CustomEffectGroup
+import com.herosheet.presentation.sheet.customItemSummary
 import com.herosheet.presentation.sheet.availableSpellRows
 import com.herosheet.presentation.sheet.canPickSpell
 import com.herosheet.presentation.sheet.label
@@ -303,7 +308,12 @@ fun InventoryTab(
                     Column(Modifier.fillMaxWidth()) {
                         Text(def?.name ?: e.name ?: "Item", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            listOfNotNull(def?.category, def?.armor?.let { "AC ${it.baseAc}" }, def?.weapon?.damage?.let { "${it.dice}" }).joinToString(" · "),
+                            listOfNotNull(
+                                def?.category,
+                                def?.armor?.let { "AC ${it.baseAc}" },
+                                def?.weapon?.damage?.let { "${it.dice}" },
+                                customItemSummary(e.grants).takeIf { it.isNotEmpty() },
+                            ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -327,7 +337,12 @@ private fun AddItemDialog(
     onClose: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    var custom by remember { mutableStateOf(false) }
     val items = remember(state.index) { state.index.all<ItemDef>().sortedBy { it.name } }
+    if (custom) {
+        CustomItemDialog(query.trim(), onAdd = { name, effects -> vm.addCustomItem(name, effects); onClose() }, onClose = onClose)
+        return
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Add item") },
@@ -341,10 +356,57 @@ private fun AddItemDialog(
                 }
             }
         },
-        confirmButton = { TextButton({ vm.addItem(null, query.trim()); onClose() }, enabled = query.isNotBlank()) { Text("Add custom") } },
+        confirmButton = { TextButton({ custom = true }) { Text("Custom item…") } },
         dismissButton = { TextButton(onClose) { Text("Cancel") } },
     )
 }
+
+/** A custom item: a name and bonuses to stats, applied while the item is equipped. */
+@Composable
+private fun CustomItemDialog(
+    initialName: String,
+    onAdd: (String, Map<String, Int>) -> Unit,
+    onClose: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var effects by rememberSaveable(stateSaver = EffectsSaver) { mutableStateOf(emptyMap<String, Int>()) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Custom item") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+                var group: CustomEffectGroup? = null
+                CustomEffect.entries.forEach { effect ->
+                    if (effect.group != group) {
+                        group = effect.group
+                        Text(effect.group.title, Modifier.padding(top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                    }
+                    val value = effects[effect.key] ?: 0
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(effect.label, Modifier.weight(1f))
+                        BigButton("−", { effects = effects + (effect.key to (value - 1).coerceAtLeast(CustomEffect.MIN)) }, description = "Decrease ${effect.label}")
+                        Text(
+                            if (value > 0) "+$value" else "$value",
+                            Modifier.widthIn(min = 44.dp).padding(horizontal = 4.dp),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        BigButton("+", { effects = effects + (effect.key to (value + 1).coerceAtMost(CustomEffect.MAX)) }, description = "Increase ${effect.label}")
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton({ onAdd(name, effects) }, enabled = name.isNotBlank()) { Text("Add") } },
+        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+    )
+}
+
+private val EffectsSaver =
+    androidx.compose.runtime.saveable.Saver<Map<String, Int>, ArrayList<String>>(
+        save = { map -> ArrayList(map.map { "${it.key}=${it.value}" }) },
+        restore = { list -> list.associate { it.substringBefore('=') to it.substringAfter('=').toInt() } },
+    )
 
 // ---------------------------------------------------------------- Notes
 

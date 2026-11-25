@@ -145,12 +145,15 @@ class CharacterEngine(
             val feat = lookupAs(ft.id) { it as? FeatDef } ?: continue
             addOwner(feat.id, feat.name, feat.grants, totalLevel, null)
         }
-        // Magic items give their grants while equipped. "Equipped" stands for worn and, where the item needs it, attuned
-        // (attunement slots are not tracked).
-        for (entry in character.state.inventory.filter { it.equipped && it.id != null }) {
-            val item = index.find<ItemDef>(entry.id!!) ?: continue
-            val grants = item.magic?.grants.orEmpty()
-            if (grants.isNotEmpty()) addOwner("${item.id}@item", item.name, grants, totalLevel, null, listed = false)
+        // Equipped items give their grants: magic items from content, and the effects of custom items. "Equipped" stands
+        // for worn and, where the item needs it, attuned (attunement slots are not tracked).
+        character.state.inventory.forEachIndexed { position, entry ->
+            if (!entry.equipped) return@forEachIndexed
+            val item = entry.id?.let { index.find<ItemDef>(it) }
+            val grants = item?.magic?.grants.orEmpty() + entry.grants
+            if (grants.isEmpty()) return@forEachIndexed
+            val key = item?.id ?: "custom/$position"
+            addOwner("$key@item", item?.name ?: entry.name ?: "Custom item", grants, totalLevel, null, listed = false)
         }
 
         // Picks of feat / subclass / variant choices activate what was picked. Newly activated features may carry

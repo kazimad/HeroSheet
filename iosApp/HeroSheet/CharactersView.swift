@@ -10,7 +10,7 @@ struct CharactersView: View {
     @State private var building = false
     @State private var path: [String] = []
     @State private var toDelete: CharacterListItem?
-    /// Resolved start screen (last character / builder / list), applied once; the sheet back button returns to the list.
+    /// Resolved start screen (a character's sheet, or the list when there are none), applied once; the sheet back button returns to the list.
     let start: StartupState
     let onOpened: (String) -> Void
     @State private var startHandled = false
@@ -66,8 +66,6 @@ struct CharactersView: View {
         startHandled = true
         if let open = destination as? StartDestinationOpenCharacter {
             path = [open.id]
-        } else if destination is StartDestinationNewCharacter {
-            building = true
         }
     }
 }

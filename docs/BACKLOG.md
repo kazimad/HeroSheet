@@ -18,6 +18,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-009](#b-009-spell-limits-per-class) | Spell and cantrip limits per class | P1 | done |
 | [B-010](#b-010-condition-descriptions) | Condition descriptions on long press | P2 | done |
 | [B-011](#b-011-start-on-the-last-character) | Start on the last opened character | P2 | done |
+| [B-020](#b-020-custom-items-with-effects) | Custom items that change stats | P2 | done on Android (iOS written, not built); editing open |
 | [B-017](#b-017-2014-legacy-subclasses) | 2014 legacy subclasses (private pack) | P3 | todo |
 | [B-018](#b-018-magic-item-summaries-and-grants) | Magic item summaries and grants | P3 | todo |
 | [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | todo |
@@ -178,7 +179,7 @@ Not yet shown in the compendium.
 
 ## B-011: Start on the last character
 
-**Status:** done on Android (checked on the emulator: restart opens the sheet, Back shows the list); iOS written, not built.
+**Status:** done on Android (the sheet opens at start; the list only when there are no characters) (checked on the emulator: restart opens the sheet, Back shows the list); iOS written, not built.
 
 ## B-017: 2014 legacy subclasses
 
@@ -196,3 +197,9 @@ paraphrasing in `subclass_data.py` format, with `variants` for choices and `EXTR
 
 **Priority:** P1 · **Status:** todo. Swift code for B-006, B-009 to B-011 and the start screen was written without Xcode:
 `SheetView.swift`, `CharactersView.swift`, `ContentView.swift`. Build, run SwiftLint and check on a device.
+
+## B-020: Custom items with effects
+
+**Status:** done on Android (checked on the emulator: a Ring of Might with AC +2 and STR +4 raised STR 16 to 20 and the
+dependent modifier, save and skill). iOS sheet written, not built (B-019). ADR-028. Open: edit an existing custom item,
+skill bonuses, resistances, conditional bonuses.
