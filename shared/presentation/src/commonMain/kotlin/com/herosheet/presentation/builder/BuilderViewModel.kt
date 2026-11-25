@@ -54,7 +54,9 @@ data class ScoreRow(
 
 data class BuilderUiState(
     val step: BuilderStep = BuilderStep.CLASS,
-    val draft: CharacterDraft = CharacterDraft(),
+    // The draft starts on Standard Array, so it must also start with the array's scores: otherwise the method looks
+    // selected while the step has nothing to show and Next stays blocked.
+    val draft: CharacterDraft = CharacterDraft(scores = AbilityScoreRules.defaultScores(AbilityMethod.STANDARD_ARRAY)),
     val classes: List<ChoiceOption> = emptyList(),
     val species: List<ChoiceOption> = emptyList(),
     val backgrounds: List<ChoiceOption> = emptyList(),
@@ -124,15 +126,7 @@ class BuilderViewModel(
         }
 
     fun setMethod(method: AbilityMethod) =
-        edit {
-            val defaults =
-                when (method) {
-                    AbilityMethod.STANDARD_ARRAY -> Ability.entries.zip(AbilityScoreRules.STANDARD_ARRAY).toMap()
-                    AbilityMethod.POINT_BUY -> Ability.entries.associateWith { AbilityScoreRules.POINT_BUY_MIN }
-                    else -> Ability.entries.associateWith { 10 }
-                }
-            it.copy(method = method, scores = defaults)
-        }
+        edit { it.copy(method = method, scores = AbilityScoreRules.defaultScores(method)) }
 
     /** Standard Array: taking a value another ability holds swaps the two. Other methods just set it. */
     fun setScore(ability: Ability, value: Int) =

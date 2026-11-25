@@ -12,6 +12,14 @@ object AbilityScoreRules {
 
     private val POINT_COST = mapOf(8 to 0, 9 to 1, 10 to 2, 11 to 3, 12 to 4, 13 to 5, 14 to 7, 15 to 9)
 
+    /** Starting scores for [method]: the standard array in order, all 8 for point buy, all 10 otherwise. */
+    fun defaultScores(method: AbilityMethod): Map<Ability, Int> =
+        when (method) {
+            AbilityMethod.STANDARD_ARRAY -> Ability.entries.zip(STANDARD_ARRAY).toMap()
+            AbilityMethod.POINT_BUY -> Ability.entries.associateWith { POINT_BUY_MIN }
+            else -> Ability.entries.associateWith { 10 }
+        }
+
     fun pointBuyCost(score: Int): Int? = POINT_COST[score]
 
     fun pointBuyTotal(scores: Map<Ability, Int>): Int? =
