@@ -2,6 +2,7 @@ package com.herosheet.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,7 +43,8 @@ private val TABS = listOf("Main", "Actions", "Spells", "Features", "Inventory", 
 @Composable
 fun SheetScreen(
     characterId: String,
-    onBack: () -> Unit,
+    /** Null when the sheet is a pane next to the character list (wide layout): no Back button. */
+    onBack: (() -> Unit)?,
     viewModel: SheetViewModel = koinViewModelOf(key = "sheet:$characterId", characterId),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -51,7 +53,7 @@ fun SheetScreen(
     var showLevelUp by remember { mutableStateOf(false) }
     var showLongRest by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
-    BackHandler(onBack = onBack)
+    BackHandler(enabled = onBack != null) { onBack?.invoke() }
     // The view model is kept per character for the whole activity; reload so a stale or deleted copy is never shown.
     LaunchedEffect(characterId) { viewModel.reload() }
     LaunchedEffect(state.message) {
@@ -66,7 +68,7 @@ fun SheetScreen(
         topBar = {
             TopAppBar(
                 title = { Text(character?.name ?: "Character") },
-                navigationIcon = { TextButton(onBack) { Text("‹ Back") } },
+                navigationIcon = { onBack?.let { TextButton(it) { Text("‹ Back") } } },
                 actions = {
                     val pending = sheet?.pendingChoices?.size ?: 0
                     if (pending > 0) TextButton({ showChoices = true }) { Text("Needs decision ($pending)", color = MaterialTheme.colorScheme.error) }
@@ -80,17 +82,44 @@ fun SheetScreen(
                 state.notFound -> Text("This character no longer exists.", Modifier.padding(16.dp))
                 sheet == null || character == null -> Text("Loading…", Modifier.padding(16.dp))
                 else -> {
-                    ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                        TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
-                    }
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        when (tab) {
+                    val tabContent: @Composable (Int) -> Unit = { t ->
+                        when (t) {
                             0 -> MainTab(state, viewModel, onLevelUp = { showLevelUp = true }, onLongRest = { showLongRest = true })
                             1 -> ActionsTab(state, viewModel)
                             2 -> SpellsTab(state, viewModel)
                             3 -> FeaturesTab(state)
                             4 -> InventoryTab(state, viewModel)
                             else -> NotesTab(state, viewModel)
+                        }
+                    }
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        if (maxWidth >= WIDE_LAYOUT_MIN) {
+                            // Wide: Main (abilities, HP, AC) always visible on the left, the other tabs on the right,
+                            // so HP and resources stay on screen while you look at spells or actions.
+                            val right = if (tab == 0) 1 else tab
+                            TwoPane(
+                                first = {
+                                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(0) }
+                                },
+                                second = {
+                                    Column(Modifier.fillMaxSize()) {
+                                        ScrollableTabRow(selectedTabIndex = right - 1, edgePadding = 8.dp) {
+                                            TABS.drop(1).forEachIndexed { i, t ->
+                                                Tab(selected = right == i + 1, onClick = { tab = i + 1 }, text = { Text(t) })
+                                            }
+                                        }
+                                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(right) }
+                                    }
+                                },
+                                firstFraction = 0.45f,
+                            )
+                        } else {
+                            Column(Modifier.fillMaxSize()) {
+                                ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
+                                    TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
+                                }
+                                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(tab) }
+                            }
                         }
                     }
                 }

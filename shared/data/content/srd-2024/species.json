@@ -629,6 +629,10 @@
         "source": {
             "pack": "srd-2024"
         },
+        "size": [
+            "small",
+            "medium"
+        ],
         "features": [
             {
                 "id": "srd-2024:human/resourceful",

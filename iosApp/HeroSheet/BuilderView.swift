@@ -79,43 +79,61 @@ struct BuilderView: View {
         }
     }
 
+    /// Values offered for one ability: the standard array, or the six rolled results (distinct, highest first).
+    private var assignableValues: [Int] {
+        if s.draft.method == .rolled {
+            var seen = Set<Int>()
+            return s.draft.rolledValues.map { $0.intValue }.filter { seen.insert($0).inserted }
+        }
+        return [15, 14, 13, 12, 10, 8]
+    }
+
     @ViewBuilder private var abilities: some View {
         HStack {
             Button("Standard Array") { vm.setMethod(method: .standardArray) }
             Button("Point Buy") { vm.setMethod(method: .pointBuy) }
-            Button("Manual") { vm.setMethod(method: .manual) }
+            Button("Rolled") { vm.setMethod(method: .rolled) }
         }
         .buttonStyle(.bordered)
+        if s.draft.method == .rolled {
+            let rolled = s.draft.rolledValues.map { $0.intValue }
+            Text(rolled.isEmpty
+                 ? "Roll 4d6 and drop the lowest die, six times. Then assign the results to your abilities."
+                 : "You rolled \(rolled.map(String.init).joined(separator: ", ")). Assign each result to an ability. One roll per character.")
+                .font(.callout)
+            if rolled.isEmpty {
+                Button("Roll 4d6") { vm.rollScores() }
+                    .buttonStyle(.bordered)
+            }
+        }
         if s.draft.scores.isEmpty {
-            Text("Pick a method to set the scores.")
+            if s.draft.method != .rolled { Text("Pick a method to set the scores.") }
         } else {
             if let left = s.pointBuyRemaining { Text("Points left: \(left)").font(.headline) }
             ForEach(s.scoreRows, id: \.ability) { row in
                 HStack {
                     Text(row.ability.name).font(.headline)
                     Spacer()
-                    if s.draft.method == .standardArray {
+                    switch s.draft.method {
+                    case .standardArray, .rolled:
+                        // Taking a value another ability holds swaps the two.
                         Menu("\(row.score) ▾") {
-                            ForEach([15, 14, 13, 12, 10, 8], id: \.self) { v in
-                                Button("\(v)") { vm.setScore(ability: row.ability, value: Int32(v)) }
+                            ForEach(assignableValues, id: \.self) { v in
+                                Button(v == Int(row.score) ? "\(v) ✓" : "\(v)") {
+                                    vm.setScore(ability: row.ability, value: Int32(v))
+                                }
                             }
                         }
-                    } else {
-                        Button("−") { adjust(row, -1) }
+                    case .pointBuy:
+                        Button("−") { vm.adjustPointBuy(ability: row.ability, delta: -1) }
                         Text("\(row.score)").frame(minWidth: 40)
-                        Button("+") { adjust(row, 1) }
+                        Button("+") { vm.adjustPointBuy(ability: row.ability, delta: 1) }
+                    default:
+                        Text("\(row.score)").frame(minWidth: 40)
                     }
                 }
                 .buttonStyle(.bordered)
             }
-        }
-    }
-
-    private func adjust(_ row: ScoreRow, _ delta: Int32) {
-        if s.draft.method == .pointBuy {
-            vm.adjustPointBuy(ability: row.ability, delta: delta)
-        } else {
-            vm.setScore(ability: row.ability, value: min(30, max(1, row.score + delta)))
         }
     }
 

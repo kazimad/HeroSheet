@@ -84,6 +84,22 @@ object TestContent {
            {"type":"action","name":"Crit","actionType":"reaction"}]}]}
         """.trimIndent()
 
+    /** A third-caster subclass (like Eldritch Knight) with maneuver-like variants picked by a feature choice. */
+    val knight =
+        """
+        {"id":"t:knight","type":"subclass","name":"Knight",$HEADER,"classId":"t:fighter","tags":["fighter"],
+         "spellcasting":{"ability":"int","progression":"third","spellList":"t:list/wizard",
+           "cantripsKnown":[0,0,2,2,2,2,2,2,2,3],"spellsPrepared":[0,0,3,4,4,4,5]},
+         "features":[{"id":"t:knight/maneuvers","name":"Maneuvers","level":3,"grants":[
+           {"type":"choice","id":"pick","prompt":"Pick 2 maneuvers","choose":2,
+            "from":{"options":["t:knight/m-trip","t:knight/m-parry","t:knight/m-rally"]},"grant":{"type":"feature"}}]}],
+         "variants":[
+           {"id":"t:knight/m-trip","name":"Trip Attack","grants":[
+             {"type":"resource","id":"trip","name":"Trip","max":"class_level","recharge":"short_rest"}]},
+           {"id":"t:knight/m-parry","name":"Parry","grants":[{"type":"action","name":"Parry","actionType":"reaction"}]},
+           {"id":"t:knight/m-rally","name":"Rally","grants":[]}]}
+        """.trimIndent()
+
     val dwarf =
         """
         {"id":"t:dwarf","type":"species","name":"Dwarf",$HEADER,"speed":25,"features":[
@@ -95,6 +111,12 @@ object TestContent {
             {"type":"proficiency","kind":"skill","ids":["ref:skill/history"],"expertise":true}]},
           {"id":"t:dwarf/asi","name":"Stout","grants":[
             {"type":"ability_score","bonus":{"con":2,"str":1},"max":14}]}]}
+        """.trimIndent()
+
+    /** Small or Medium, chosen when the species is picked (like the 2024 Human and Tiefling). */
+    val folk =
+        """
+        {"id":"t:folk","type":"species","name":"Folk",$HEADER,"size":["small","medium"],"speed":30,"features":[]}
         """.trimIndent()
 
     val noble =
@@ -151,7 +173,9 @@ object TestContent {
         )
 
     val all: List<String> =
-        listOf(fighter, wizard, paladin, warlock, brokenWarlock, subclass, dwarf, noble, lucky, style) + spells + items
+        listOf(fighter, wizard, paladin, warlock, brokenWarlock, subclass, knight, dwarf, folk, noble, lucky, style) +
+            spells +
+            items
 
     fun index(extra: List<String> = emptyList(), patches: List<String> = emptyList()): ContentIndex {
         val files =

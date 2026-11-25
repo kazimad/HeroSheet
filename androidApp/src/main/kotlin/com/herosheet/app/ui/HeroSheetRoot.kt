@@ -1,6 +1,9 @@
 package com.herosheet.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,45 +42,121 @@ fun HeroSheetRoot(
     contentState: ContentState,
 ) {
     val settings by settingsViewModel.state.collectAsStateWithLifecycle()
+    val layout = rememberWindowLayout()
     HeroSheetTheme(settings.themeMode) {
-        var selected by rememberSaveable { mutableIntStateOf(0) }
-        // Full-screen flows: "builder" or "sheet:<id>"; null = the tab bar.
-        var screen by rememberSaveable { mutableStateOf<String?>(null) }
-        if (contentState != ContentState.Ready) {
-            ContentGate(contentState)
-            return@HeroSheetTheme
+        CompositionLocalProvider(LocalWindowLayout provides layout) {
+            var selected by rememberSaveable { mutableIntStateOf(0) }
+            // Full-screen flows: "builder" or "sheet:<id>"; null = the tabs.
+            var screen by rememberSaveable { mutableStateOf<String?>(null) }
+            // Wide layout: the character shown next to the list. Survives folding/unfolding (activity recreation).
+            var openCharacter by rememberSaveable { mutableStateOf<String?>(null) }
+            if (contentState != ContentState.Ready) {
+                ContentGate(contentState)
+                return@CompositionLocalProvider
+            }
+            val open: (String) -> Unit = { id -> if (layout.isWide) openCharacter = id else screen = "sheet:$id" }
+            when {
+                screen == "builder" ->
+                    BuilderScreen(onClose = { screen = null }, onCreated = { id -> screen = null; selected = 0; open(id) })
+                screen?.startsWith("sheet:") == true ->
+                    SheetScreen(screen!!.removePrefix("sheet:"), onBack = { screen = null })
+                layout.isWide -> WideTabs(selected, { selected = it }) {
+                    TabContent(Tab.entries[selected], settingsViewModel, onNew = { screen = "builder" }, wide = true, openCharacter, open)
+                }
+                else -> CompactTabs(selected, { selected = it }) {
+                    TabContent(Tab.entries[selected], settingsViewModel, onNew = { screen = "builder" }, wide = false, null, open)
+                }
+            }
         }
-        when {
-            screen == "builder" ->
-                BuilderScreen(onClose = { screen = null }, onCreated = { screen = "sheet:$it" })
-            screen?.startsWith("sheet:") == true ->
-                SheetScreen(screen!!.removePrefix("sheet:"), onBack = { screen = null })
-            else -> Scaffold(
-            bottomBar = {
-                // Labels stay on one line: cap font scaling for the bar only (body text still scales fully).
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, NAV_MAX_FONT_SCALE))) {
+    }
+}
+
+@Composable
+private fun TabContent(
+    tab: Tab,
+    settingsViewModel: SettingsViewModel,
+    onNew: () -> Unit,
+    wide: Boolean,
+    openCharacter: String?,
+    onOpen: (String) -> Unit,
+) {
+    when (tab) {
+        Tab.Characters ->
+            if (wide) {
+                // List and the selected character side by side (split at the hinge on a foldable).
+                TwoPane(
+                    first = { CharactersScreen(onOpen = onOpen, onNew = onNew) },
+                    second = {
+                        if (openCharacter == null) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("Select a character", style = MaterialTheme.typography.titleMedium)
+                            }
+                        } else {
+                            SheetScreen(openCharacter, onBack = null)
+                        }
+                    },
+                    firstFraction = 0.35f,
+                )
+            } else {
+                CharactersScreen(onOpen = onOpen, onNew = onNew)
+            }
+        Tab.Compendium -> Column(Modifier.fillMaxSize().padding(16.dp)) { CompendiumScreen() }
+        Tab.Settings -> Column(Modifier.fillMaxSize().padding(16.dp)) { SettingsScreen(settingsViewModel) }
+    }
+}
+
+/** Folded / narrow: bottom navigation bar. */
+@Composable
+private fun CompactTabs(
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        bottomBar = {
+            // Labels stay on one line: cap font scaling for the bar only (body text still scales fully).
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, NAV_MAX_FONT_SCALE))) {
                 NavigationBar {
                     Tab.entries.forEachIndexed { index, tab ->
                         NavigationBarItem(
                             selected = selected == index,
-                            onClick = { selected = index },
+                            onClick = { onSelect(index) },
                             icon = {},
                             label = { Text(tab.label, maxLines = 1) },
                         )
                     }
                 }
-                }
-            },
-        ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).let { if (Tab.entries[selected] == Tab.Characters) it else it.padding(16.dp) }) {
-                when (Tab.entries[selected]) {
-                    Tab.Characters -> CharactersScreen(onOpen = { screen = "sheet:$it" }, onNew = { screen = "builder" })
-                    Tab.Compendium -> CompendiumScreen()
-                    Tab.Settings -> SettingsScreen(settingsViewModel)
+            }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) { content() }
+    }
+}
+
+/** Unfolded / wide: navigation rail on the side, content uses the full width. */
+@Composable
+private fun WideTabs(
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold { padding ->
+        Row(Modifier.fillMaxSize().padding(padding)) {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, NAV_MAX_FONT_SCALE))) {
+                NavigationRail {
+                    Tab.entries.forEachIndexed { index, tab ->
+                        NavigationRailItem(
+                            selected = selected == index,
+                            onClick = { onSelect(index) },
+                            icon = {},
+                            label = { Text(tab.label, maxLines = 1) },
+                        )
+                    }
                 }
             }
-        }
+            Box(Modifier.weight(1f).fillMaxSize()) { content() }
         }
     }
 }

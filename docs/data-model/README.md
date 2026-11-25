@@ -145,7 +145,7 @@ type ChoiceSource =
 // Что получаешь за каждый выбранный вариант
 type GrantTemplate =
   | { type: "proficiency"; kind: string; expertise?: boolean }
-  | { type: "ability_score"; amount: number }
+  | { type: "ability_score"; amount: number; max?: number }   // max: default 20 (2024 rule); epic boons use 30
   | { type: "spell"; alwaysPrepared?: boolean }
   | { type: "feat" }
   | { type: "feature" }       // выбрать одну из под-способностей (Fighting Style)
@@ -229,6 +229,8 @@ interface Subclass extends Entity {
   // Oath spells / Domain spells — удобнее через Feature с grant "spell" alwaysPrepared,
   // но для UI полезен и плоский список:
   bonusSpells?: { level: number; spells: Id[] }[];
+  spellcasting?: Spellcasting;   // when the class itself has none (Eldritch Knight, Arcane Trickster)
+  variants?: Feature[];          // options for `choice` + {type:"feature"} (maneuvers, armor models)
 }
 ```
 

@@ -126,6 +126,8 @@ data class ProficiencyTemplate(
 @SerialName("ability_score")
 data class AbilityScoreTemplate(
     val amount: Int,
+    /** A picked score is not raised above this (2024: 20 for backgrounds and ASI; epic boons use 30). */
+    val max: Int = 20,
 ) : GrantTemplate
 
 @Serializable

@@ -53,6 +53,8 @@ data class ClassDef(
     /** Per-level tables; index 0 is level 1. Cells are numbers, strings or null. */
     val columns: Map<String, List<JsonPrimitive>> = emptyMap(),
     val features: List<Feature> = emptyList(),
+    /** Options a `choice` with `{"type":"feature"}` can pick (fighting styles, invocations...). */
+    val variants: List<Feature> = emptyList(),
 ) : Entity
 
 @Serializable
@@ -123,6 +125,10 @@ data class SubclassDef(
     val classId: String,
     val features: List<Feature> = emptyList(),
     val bonusSpells: List<BonusSpells> = emptyList(),
+    /** Spellcasting the subclass grants when its class has none (Eldritch Knight, Arcane Trickster). */
+    val spellcasting: Spellcasting? = null,
+    /** Options a `choice` with `{"type":"feature"}` can pick (maneuvers, armor models...). */
+    val variants: List<Feature> = emptyList(),
 ) : Entity
 
 @Serializable

@@ -34,6 +34,8 @@ data class CharacterDraft(
     val backgroundId: String? = null,
     val method: AbilityMethod = AbilityMethod.STANDARD_ARRAY,
     val scores: Map<Ability, Int> = emptyMap(),
+    /** Rolled method: the six results of 4d6-drop-lowest; [scores] must use exactly these values. */
+    val rolledValues: List<Int> = emptyList(),
     /** Keys as in [com.herosheet.domain.model.CharacterBuild.choices]. */
     val choices: Map<String, List<String>> = emptyMap(),
     /** Chosen option index per starting-equipment choice, key `class:<i>` / `background:<i>`. */
@@ -54,7 +56,7 @@ class CreateCharacter(
         val classId = draft.classId ?: return fail("Choose a class.")
         val speciesId = draft.speciesId ?: return fail("Choose a species.")
         val backgroundId = draft.backgroundId ?: return fail("Choose a background.")
-        AbilityScoreRules.validate(draft.method, draft.scores)?.let { return fail(it) }
+        AbilityScoreRules.validate(draft.method, draft.scores, draft.rolledValues)?.let { return fail(it) }
 
         val index = content.loadIndex(packs)
         val cls = index.find<ClassDef>(classId) ?: return fail("Unknown class $classId.")
@@ -240,7 +242,7 @@ class PrepareSpells(
         }
         val lists =
             sheet.spellcasting
-                .mapNotNull { sc -> (index[sc.classId] as? ClassDef)?.spellcasting?.spellList }
+                .mapNotNull { sc -> sc.spellList }
                 .mapNotNull { index.find<com.herosheet.domain.model.SpellListDef>(it) }
                 .flatMap { it.spells }
                 .toSet()

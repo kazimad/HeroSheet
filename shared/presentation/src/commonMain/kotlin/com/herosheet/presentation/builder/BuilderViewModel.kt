@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 enum class BuilderStep(
     val title: String,
@@ -126,13 +127,22 @@ class BuilderViewModel(
         }
 
     fun setMethod(method: AbilityMethod) =
-        edit { it.copy(method = method, scores = AbilityScoreRules.defaultScores(method)) }
+        edit { d ->
+            // A roll belongs to the draft: switching methods and back to Rolled restores it instead of allowing a new one.
+            val scores =
+                if (method == AbilityMethod.ROLLED && d.rolledValues.isNotEmpty()) {
+                    Ability.entries.zip(d.rolledValues).toMap()
+                } else {
+                    AbilityScoreRules.defaultScores(method)
+                }
+            d.copy(method = method, scores = scores)
+        }
 
-    /** Standard Array: taking a value another ability holds swaps the two. Other methods just set it. */
+    /** Standard Array and Rolled: taking a value another ability holds swaps the two. Other methods just set it. */
     fun setScore(ability: Ability, value: Int) =
         edit { d ->
             val scores = d.scores.toMutableMap()
-            if (d.method == AbilityMethod.STANDARD_ARRAY) {
+            if (d.method == AbilityMethod.STANDARD_ARRAY || d.method == AbilityMethod.ROLLED) {
                 scores.entries.firstOrNull { it.key != ability && it.value == value }?.let { other ->
                     scores[other.key] =
                         scores[ability] ?: 10
@@ -141,6 +151,24 @@ class BuilderViewModel(
             scores[ability] = value
             d.copy(scores = scores)
         }
+
+    /**
+     * Rolls 4d6-drop-lowest six times. The results are placed highest first (STR, DEX, ...) and can then only be
+     * rearranged between abilities, never edited. One roll per character: once rolled, this does nothing.
+     */
+    fun rollScores() = rollScoresWith(Random.Default)
+
+    internal fun rollScoresWith(random: Random) {
+        if (mutable.value.draft.rolledValues
+                .isNotEmpty()
+        ) {
+            return
+        }
+        edit { d ->
+            val rolled = List(Ability.entries.size) { AbilityScoreRules.roll4d6DropLowest(random) }.sortedDescending()
+            d.copy(method = AbilityMethod.ROLLED, rolledValues = rolled, scores = Ability.entries.zip(rolled).toMap())
+        }
+    }
 
     /** Point Buy +/-: ignored when it would leave 8..15 or overspend the budget. */
     fun adjustPointBuy(ability: Ability, delta: Int) {
@@ -249,7 +277,7 @@ class BuilderViewModel(
                         bgPending.isNotEmpty() -> "Needs decision: ${bgPending.joinToString { it.prompt }}"
                         else -> null
                     },
-                BuilderStep.ABILITIES to AbilityScoreRules.validate(draft.method, draft.scores),
+                BuilderStep.ABILITIES to AbilityScoreRules.validate(draft.method, draft.scores, draft.rolledValues),
                 BuilderStep.CHOICES to
                     if (otherPending.isNotEmpty()) {
                         "Needs decision: ${otherPending.joinToString {

@@ -117,6 +117,12 @@ class BackgroundConverter(
         }
 }
 
+/**
+ * Sizes the 5e-database data gets wrong. SRD 5.2.1 says the Human is "Medium ... or Small ..., chosen when you select
+ * this species", but the data only lists Medium.
+ */
+private val SIZE_OVERRIDES = mapOf("human" to listOf("small", "medium"))
+
 class SpeciesConverter(
     private val text: TextCleaner,
     private val report: Report,
@@ -127,7 +133,13 @@ class SpeciesConverter(
         return species.map { s ->
             val index = s.str("index")!!
             val sizes =
-                s.str("size")?.let { listOf(it.lowercase()) }
+                SIZE_OVERRIDES[index]?.also {
+                    report.note(
+                        "Species: size corrected from the SRD text",
+                        "${s.str("name")}: $it",
+                    )
+                }
+                    ?: s.str("size")?.let { listOf(it.lowercase()) }
                     ?: s
                         .obj("size_options")
                         ?.obj("from")

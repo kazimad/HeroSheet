@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.presentation.sheet.SheetUiState
+import com.herosheet.presentation.sheet.originLine
 import com.herosheet.presentation.sheet.SheetViewModel
 
 private val CONDITIONS =
@@ -51,7 +52,7 @@ fun MainTab(
     val classLine =
         c.build.classes.joinToString(" / ") { "${state.index.find<ClassDef>(it.classId)?.name ?: prettyId(it.classId)} ${it.level}" }
     Text(classLine, style = MaterialTheme.typography.titleLarge)
-    Text("${state.nameOf(c.build.speciesId)} · ${state.nameOf(c.build.backgroundId)}", style = MaterialTheme.typography.bodyMedium)
+    Text(state.originLine(), style = MaterialTheme.typography.bodyMedium)
 
     // FlowRow: at large font sizes the cards wrap onto a second line instead of breaking words.
     FlowRow(

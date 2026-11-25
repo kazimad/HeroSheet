@@ -51,6 +51,13 @@ import kotlin.math.min
 class CharacterEngine(
     private val index: ContentIndex,
 ) {
+    private class Variant(
+        val feature: Feature,
+        val classLevel: Int,
+        val cls: ClassDef?,
+        val sourceId: String,
+    )
+
     private class Active(
         val key: String,
         val feature: Feature,
@@ -112,10 +119,12 @@ class CharacterEngine(
 
         val species = lookupAs(b.speciesId) { it as? SpeciesDef }
         species?.features?.forEach { active += Active(it.id, it, totalLevel, null, species.id) }
+        val size = species?.let { sizeOf(it, b.choices, choiceInfos, pending) }
         val background = lookupAs(b.backgroundId) { it as? BackgroundDef }
         background?.let { addOwner(it.id, it.name, it.grants, totalLevel, null) }
 
         val classDefs = classes.map { cl -> lookupAs(cl.classId) { it as? ClassDef } }
+        val subclassDefs = MutableList<SubclassDef?>(classes.size) { null }
         classes.forEachIndexed { i, cl ->
             val cls = classDefs[i] ?: return@forEachIndexed
             val classGrants = if (i == 0) cls.startingGrants else cls.multiclass?.grants.orEmpty()
@@ -126,6 +135,7 @@ class CharacterEngine(
                 .filter { (it.level ?: 1) <= cl.level }
                 .forEach { active += Active(it.id, it, cl.level, cls, cls.id) }
             val sub = cl.subclassId?.let { id -> lookupAs(id) { it as? SubclassDef } }
+            subclassDefs[i] = sub
             sub
                 ?.features
                 ?.filter { (it.level ?: 1) <= cl.level }
@@ -138,7 +148,16 @@ class CharacterEngine(
 
         // Picks of feat / subclass / variant choices activate what was picked. Newly activated features may carry
         // choices of their own, so keep scanning until nothing new appears.
-        val variantPool = species?.variants.orEmpty().associateBy { it.id }
+        // Variants a `feature` choice can activate, with the context they run in (class level for formulas).
+        val variantPool = mutableMapOf<String, Variant>()
+        species?.variants?.forEach { variantPool[it.id] = Variant(it, totalLevel, null, species.id) }
+        classes.forEachIndexed { i, cl ->
+            val cls = classDefs[i] ?: return@forEachIndexed
+            cls.variants.forEach { variantPool[it.id] = Variant(it, cl.level, cls, cls.id) }
+            subclassDefs[i]?.let { sub ->
+                sub.variants.forEach { variantPool[it.id] = Variant(it, cl.level, cls, sub.id) }
+            }
+        }
         val activated = active.map { it.key }.toMutableSet()
         var scan = 0
         while (scan < active.size) {
@@ -148,8 +167,8 @@ class CharacterEngine(
                 when (g.grant) {
                     FeatureTemplate ->
                         picks.forEach { id ->
-                            variantPool[id]?.takeIf { activated.add(it.id) }?.let {
-                                active += Active(it.id, it, totalLevel, null, species!!.id)
+                            variantPool[id]?.takeIf { activated.add(it.feature.id) }?.let { v ->
+                                active += Active(v.feature.id, v.feature, v.classLevel, v.cls, v.sourceId)
                             }
                         }
                     FeatTemplate ->
@@ -178,6 +197,10 @@ class CharacterEngine(
                                 classes[ci].subclassId == null &&
                                 activated.add("${sub.id}@sub")
                             ) {
+                                subclassDefs[ci] = sub
+                                sub.variants.forEach {
+                                    variantPool[it.id] = Variant(it, classes[ci].level, a.cls, sub.id)
+                                }
                                 sub.features
                                     .filter { (it.level ?: 1) <= classes[ci].level }
                                     .forEach { active += Active(it.id, it, classes[ci].level, a.cls, sub.id) }
@@ -221,7 +244,10 @@ class CharacterEngine(
                                 prompt = g.prompt,
                                 choose = g.choose,
                                 picked = picked,
-                                options = ChoiceOptions.forChoice(g, index),
+                                options =
+                                    ChoiceOptions.forChoice(g, index).map { o ->
+                                        variantPool[o.id]?.let { o.copy(name = it.feature.name) } ?: o
+                                    },
                                 repeatable = g.grant is AbilityScoreTemplate,
                                 kind = templateKind(g.grant),
                                 sourceName = a.feature.name,
@@ -277,7 +303,9 @@ class CharacterEngine(
                                 }
                                 for (p in picked) {
                                     Ability.fromId(p.substringAfterLast('/'))?.let { ab ->
-                                        scores[ab] = scores.getValue(ab) + t.amount
+                                        val current = scores.getValue(ab)
+                                        // Never above the cap, but never lower a score that already exceeds it.
+                                        scores[ab] = min(current + t.amount, maxOf(t.max, current))
                                     }
                                 }
                             }
@@ -405,7 +433,9 @@ class CharacterEngine(
         // Spellcasting.
         val casterEntries =
             classes.mapIndexedNotNull { i, cl ->
-                classDefs[i]?.let { cls -> cls.spellcasting?.let { sc -> Triple(cl, cls, sc) } }
+                classDefs[i]?.let { cls ->
+                    (cls.spellcasting ?: subclassDefs[i]?.spellcasting)?.let { sc -> Triple(cl, cls, sc) }
+                }
             }
         val slotCasters =
             casterEntries.filter {
@@ -448,6 +478,7 @@ class CharacterEngine(
                             is JsonPrimitive -> eval(sp.content, cl.level, cls, cls.id)
                             else -> null
                         },
+                    spellList = sc.spellList,
                 )
             }
 
@@ -546,7 +577,45 @@ class CharacterEngine(
             unresolved = unresolved.sorted(),
             unresolvedInventory = unresolvedInventory.distinct(),
             warnings = warnings,
+            size = size,
         )
+    }
+
+    /**
+     * The character's size. A species with several sizes (Human, Tiefling: Small or Medium) asks for one with a
+     * regular choice keyed `<speciesId>#size`, so the builder and "Needs decision" offer it like any other choice.
+     */
+    private fun sizeOf(
+        species: SpeciesDef,
+        choices: Map<String, List<String>>,
+        choiceInfos: MutableList<ChoiceInfo>,
+        pending: MutableList<PendingChoice>,
+    ): String? {
+        val sizes = species.size
+        if (sizes.size <= 1) return sizes.firstOrNull() ?: "medium"
+        val key = "${species.id}#$SIZE_CHOICE"
+        val prompt = "Choose your size"
+        val picked = choices[key].orEmpty()
+        choiceInfos +=
+            ChoiceInfo(
+                key = key,
+                prompt = prompt,
+                choose = 1,
+                picked = picked,
+                options = sizes.map { ChoiceOption("$SIZE_REF$it", it.replaceFirstChar(Char::uppercase)) },
+                repeatable = false,
+                kind = SIZE_CHOICE,
+                sourceName = species.name,
+            )
+        val chosen = picked.singleOrNull()?.removePrefix(SIZE_REF)
+        if (chosen in sizes) return chosen
+        pending +=
+            if (picked.isEmpty()) {
+                PendingChoice(key, prompt, 1, 0, PendingReason.MISSING)
+            } else {
+                PendingChoice(key, prompt, 1, picked.size, PendingReason.INVALID, "pick one of ${sizes.joinToString()}")
+            }
+        return null
     }
 
     private fun JsonPrimitive.asDouble(): Double? =
@@ -569,6 +638,9 @@ class CharacterEngine(
         }
 
     companion object {
+        const val SIZE_CHOICE = "size"
+        const val SIZE_REF = "ref:size/"
+
         /** Ability modifier: floor((score - 10) / 2). */
         fun mod(score: Int): Int = (score - 10).floorDiv(2)
 

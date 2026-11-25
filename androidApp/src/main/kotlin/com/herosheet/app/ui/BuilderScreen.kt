@@ -2,6 +2,8 @@ package com.herosheet.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.domain.engine.ChoiceOption
@@ -143,12 +146,28 @@ private fun AbilityStep(
     vm: BuilderViewModel,
 ) {
     val method = state.draft.method
+    val rolled = method == AbilityMethod.ROLLED
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(AbilityMethod.STANDARD_ARRAY to "Standard Array", AbilityMethod.POINT_BUY to "Point Buy", AbilityMethod.MANUAL to "Manual").forEach { (m, label) ->
+        listOf(AbilityMethod.STANDARD_ARRAY to "Standard Array", AbilityMethod.POINT_BUY to "Point Buy", AbilityMethod.ROLLED to "Rolled").forEach { (m, label) ->
             BigButton(label, { vm.setMethod(m) }, Modifier.weight(1f), outlined = m != method)
         }
     }
-    if (state.draft.scores.isEmpty()) {
+    if (rolled) {
+        val values = state.draft.rolledValues
+        Text(
+            if (values.isEmpty()) {
+                "Roll 4d6 and drop the lowest die, six times. Then assign the results to your abilities."
+            } else {
+                "You rolled ${values.joinToString(", ")}. Assign each result to an ability. One roll per character."
+            },
+            Modifier.padding(top = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (values.isEmpty()) {
+            BigButton("Roll 4d6", { vm.rollScores() }, Modifier.padding(top = 8.dp))
+            return
+        }
+    } else if (state.draft.scores.isEmpty()) {
         Text("Pick a method to set the scores.", Modifier.padding(top = 12.dp))
         return
     }
@@ -158,9 +177,11 @@ private fun AbilityStep(
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(ab.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             when (method) {
-                AbilityMethod.STANDARD_ARRAY -> ArrayDropdown(ab.name, score) { vm.setScore(ab, it) }
+                AbilityMethod.STANDARD_ARRAY -> ValueDropdown(ab, score, AbilityScoreRules.STANDARD_ARRAY, state.draft.scores) { vm.setScore(ab, it) }
+                AbilityMethod.ROLLED -> ValueDropdown(ab, score, state.draft.rolledValues.distinct(), state.draft.scores) { vm.setScore(ab, it) }
                 AbilityMethod.POINT_BUY -> Stepper(ab.name, score, { vm.adjustPointBuy(ab, -1) }, { vm.adjustPointBuy(ab, 1) })
-                else -> Stepper(ab.name, score, { vm.setScore(ab, (score - 1).coerceAtLeast(1)) }, { vm.setScore(ab, (score + 1).coerceAtMost(30)) })
+                // Older hand-entered characters only; the builder no longer offers this method.
+                AbilityMethod.MANUAL -> Text("$score", style = MaterialTheme.typography.titleLarge)
             }
         }
     }
@@ -180,17 +201,55 @@ private fun Stepper(
     }
 }
 
+/** Picks one of [values] for an ability; taking a value another ability holds swaps the two. */
 @Composable
-private fun ArrayDropdown(
-    label: String,
+private fun ValueDropdown(
+    ability: Ability,
     value: Int,
+    values: List<Int>,
+    scores: Map<Ability, Int>,
     onPick: (Int) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    BigButton("$value ▾", { open = true }, description = "$label score $value, choose a value")
-    DropdownMenu(open, { open = false }) {
-        AbilityScoreRules.STANDARD_ARRAY.forEach { v ->
-            DropdownMenuItem(text = { Text("$v") }, onClick = { open = false; onPick(v) })
+    // The menu is anchored to its button (inside the Box), so it opens under the value instead of over the labels.
+    Box {
+        BigButton(
+            "$value ▾",
+            { open = true },
+            Modifier.width(ARRAY_BUTTON_WIDTH),
+            description = "${ability.name} score $value, choose a value",
+        )
+        DropdownMenu(open, { open = false }) {
+            values.forEach { v ->
+                val holder = scores.entries.firstOrNull { it.value == v && it.key != ability }?.key
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            "$v",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = if (v == value) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    },
+                    leadingIcon = { Text(if (v == value) "✓" else " ", style = MaterialTheme.typography.titleMedium) },
+                    // Picking a value another ability holds swaps the two: say which one.
+                    trailingIcon =
+                        holder?.let {
+                            {
+                                Text(
+                                    "swap with ${it.name}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                    onClick = {
+                        open = false
+                        onPick(v)
+                    },
+                )
+            }
         }
     }
 }
+
+private val ARRAY_BUTTON_WIDTH = 96.dp

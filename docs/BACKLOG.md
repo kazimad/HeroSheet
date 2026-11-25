@@ -7,10 +7,10 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 
 | ID | Title | Priority | Status |
 |---|---|---|---|
-| [B-001](#b-001-foldable-devices-adaptive-layout) | Foldable devices: adaptive layout | P1 | todo |
-| [B-002](#b-002-remove-duplicate-spec-files-in-repo-root) | Remove duplicate spec files in repo root | P3 | todo |
-| [B-003](#b-003-choose-size-for-species-with-several-sizes) | Choose size for species with several sizes | P2 | todo |
-| [B-004](#b-004-spellcasting-granted-by-a-subclass) | Spellcasting granted by a subclass | P2 | todo |
+| [B-001](#b-001-foldable-devices-adaptive-layout) | Foldable devices: adaptive layout | P1 | in progress (Android done; iOS and tabletop posture left) |
+| [B-002](#b-002-remove-duplicate-spec-files-in-repo-root) | Remove duplicate spec files in repo root | P3 | done |
+| [B-003](#b-003-choose-size-for-species-with-several-sizes) | Choose size for species with several sizes | P2 | done |
+| [B-004](#b-004-spellcasting-granted-by-a-subclass) | Spellcasting granted by a subclass | P2 | done |
 
 ---
 

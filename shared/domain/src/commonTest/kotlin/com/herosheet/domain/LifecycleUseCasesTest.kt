@@ -97,6 +97,23 @@ class LifecycleUseCasesTest {
         assertTrue(AbilityScoreRules.validate(AbilityMethod.POINT_BUY, buy + (Ability.INT to 16)) != null)
         assertTrue(AbilityScoreRules.validate(AbilityMethod.MANUAL, standard + (Ability.INT to 31)) != null)
         assertTrue(AbilityScoreRules.validate(AbilityMethod.MANUAL, mapOf(Ability.STR to 10)) != null)
+        // Rolled (2024): roll six times, then assign exactly those results. Nothing can be typed in.
+        val dice = listOf(16, 14, 13, 11, 10, 7)
+        val assigned = Ability.entries.zip(dice.reversed()).toMap()
+        assertEquals(null, AbilityScoreRules.validate(AbilityMethod.ROLLED, assigned, dice))
+        assertTrue(AbilityScoreRules.validate(AbilityMethod.ROLLED, assigned, emptyList()) != null) // not rolled yet
+        assertTrue(AbilityScoreRules.validate(AbilityMethod.ROLLED, Ability.entries.associateWith { 18 }, dice) != null)
+        assertTrue(AbilityScoreRules.validate(AbilityMethod.ROLLED, assigned + (Ability.STR to 17), dice) != null)
+        assertTrue(
+            AbilityScoreRules.validate(AbilityMethod.ROLLED, Ability.entries.associateWith { 19 }, List(6) { 19 }) !=
+                null,
+        )
+        // Manual (older hand-entered characters): only the 3..18 range.
+        val manual = Ability.entries.associateWith { 10 }
+        assertTrue(AbilityScoreRules.validate(AbilityMethod.MANUAL, manual + (Ability.STR to 30)) != null)
+        assertEquals(null, AbilityScoreRules.validate(AbilityMethod.MANUAL, manual + (Ability.STR to 18)))
+        val random = kotlin.random.Random(42)
+        repeat(1000) { assertTrue(AbilityScoreRules.roll4d6DropLowest(random) in 3..18) }
     }
 
     @Test

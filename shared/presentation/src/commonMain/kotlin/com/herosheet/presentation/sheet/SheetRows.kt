@@ -94,7 +94,7 @@ fun SheetUiState.header(): SheetHeader? {
     return SheetHeader(
         name = c.name,
         classLine = classLine,
-        subtitle = "${nameOf(c.build.speciesId)} · ${nameOf(c.build.backgroundId)}",
+        subtitle = originLine(),
         armorClass = s.armorClass,
         initiative = s.initiative,
         speed = s.speeds["walk"] ?: 0,
@@ -183,7 +183,7 @@ fun SheetUiState.availableSpellRows(): List<SpellRow> {
     val s = sheet ?: return emptyList()
     val maxLevel = maxOf(s.spellSlots.size, s.pactSlots?.slotLevel ?: 0)
     return s.spellcasting
-        .mapNotNull { sc -> (index[sc.classId] as? ClassDef)?.spellcasting?.spellList }
+        .mapNotNull { sc -> sc.spellList }
         .flatMap { index.find<SpellListDef>(it)?.spells.orEmpty() }
         .distinct()
         .mapNotNull { index.find<SpellDef>(it) }
@@ -239,3 +239,10 @@ val ALL_CONDITIONS: List<String> =
         "Stunned",
         "Unconscious",
     )
+
+/** "Human (Small) · Soldier": species with the chosen size, then the background. */
+fun SheetUiState.originLine(): String {
+    val c = character ?: return ""
+    val size = sheet?.size?.let { " (${it.replaceFirstChar(Char::uppercase)})" }.orEmpty()
+    return "${nameOf(c.build.speciesId)}$size · ${nameOf(c.build.backgroundId)}"
+}

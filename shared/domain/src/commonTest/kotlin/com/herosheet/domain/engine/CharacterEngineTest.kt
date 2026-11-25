@@ -146,6 +146,107 @@ class CharacterEngineTest {
     }
 
     @Test
+    fun backgroundIncreaseNeverRaisesAScoreAbove20() {
+        // STR 19 + 2 from the background (+1 picked twice) stays at 20; DEX 10 + 1 = 11 is unaffected.
+        val c =
+            fighter(
+                1,
+                mapOf(CON to 14, STR to 19),
+                "t:noble#asi" to listOf("ref:ability/str", "ref:ability/str", "ref:ability/dex"),
+            )
+        val s = engine.compute(c)
+        assertEquals(20, s.abilityScores.getValue(STR))
+        assertEquals(11, s.abilityScores.getValue(DEX))
+    }
+
+    @Test
+    fun speciesWithSeveralSizesAsksForOne() {
+        val key = "t:folk#size"
+        val c =
+            TestContent.character(
+                classes = listOf(ClassLevel("t:fighter", level = 1)),
+                species = "t:folk",
+                choices = baseChoices,
+            )
+        val missing = engine.compute(c)
+        assertNull(missing.size)
+        assertTrue(missing.pendingChoices.any { it.key == key })
+        val info = missing.choices.single { it.key == key }
+        assertEquals(listOf("ref:size/small", "ref:size/medium"), info.options.map { it.id })
+
+        val small =
+            engine.compute(
+                c.copy(
+                    build =
+                        c.build.copy(
+                            choices =
+                                c.build.choices + (key to listOf("ref:size/small")),
+                        ),
+                ),
+            )
+        assertEquals("small", small.size)
+        assertTrue(small.pendingChoices.none { it.key == key })
+
+        // One size: no question, the sheet just shows it.
+        val dwarf = engine.compute(fighter(1))
+        assertEquals("medium", dwarf.size)
+        assertTrue(dwarf.choices.none { it.key.endsWith("#size") })
+    }
+
+    @Test
+    fun subclassGrantsSpellcastingWhenTheClassHasNone() {
+        val knight3 =
+            fighter(3).let {
+                it.copy(build = it.build.copy(classes = listOf(ClassLevel("t:fighter", "t:knight", 3))))
+            }
+        val s3 = engine.compute(knight3)
+        assertEquals(listOf(2), s3.spellSlots) // third caster: class level 3 -> caster level 1
+        val casting = s3.spellcasting.single()
+        assertEquals("t:fighter", casting.classId)
+        assertEquals("t:list/wizard", casting.spellList)
+        assertEquals(2, casting.cantripsKnown)
+        assertEquals(3, casting.spellsPrepared)
+
+        val knight7 = knight3.copy(build = knight3.build.copy(classes = listOf(ClassLevel("t:fighter", "t:knight", 7))))
+        assertEquals(listOf(4, 2), engine.compute(knight7).spellSlots) // caster level 3
+
+        // Multiclass: Fighter 3 (Knight) + Wizard 3 -> caster level 1 + 3 = 4.
+        val multi =
+            knight3.copy(
+                build =
+                    knight3.build.copy(
+                        classes = listOf(ClassLevel("t:fighter", "t:knight", 3), ClassLevel("t:wizard", level = 3)),
+                    ),
+            )
+        assertEquals(listOf(4, 3), engine.compute(multi).spellSlots)
+    }
+
+    @Test
+    fun subclassVariantsArePickedByAFeatureChoice() {
+        val base =
+            fighter(
+                5,
+            ).let { it.copy(build = it.build.copy(classes = listOf(ClassLevel("t:fighter", "t:knight", 5)))) }
+        val key = "t:knight/maneuvers#pick"
+        val info = engine.compute(base).choices.single { it.key == key }
+        assertEquals(listOf("Trip Attack", "Parry", "Rally"), info.options.map { it.name })
+
+        val picked =
+            base.copy(
+                build =
+                    base.build.copy(
+                        choices =
+                            base.build.choices + (key to listOf("t:knight/m-trip", "t:knight/m-parry")),
+                    ),
+            )
+        val s = engine.compute(picked)
+        assertEquals(5, s.resources.single { it.id == "trip" }.max) // class_level of the fighter
+        assertTrue(s.actions.any { it.name == "Parry" })
+        assertTrue(s.pendingChoices.none { it.key == key })
+        assertTrue(s.unresolved.none { it.startsWith("t:knight/") })
+    }
+
+    @Test
     fun skillAndSaveBonuses() {
         val s = engine.compute(fighter(5, mapOf(STR to 16)))
         // STR 16 (Stout capped at 16) + 1 (background) = 17 -> +3; proficient STR save / Athletics at +3.

@@ -46,6 +46,8 @@ data class ClassSpellcasting(
     val spellAttack: Int,
     val cantripsKnown: Int?,
     val spellsPrepared: Int?,
+    /** The spell list to prepare from: the class's, or its subclass's when the subclass grants spellcasting. */
+    val spellList: String? = null,
 )
 
 data class PactSlots(
@@ -122,6 +124,8 @@ data class CharacterSheet(
     /** Equipped inventory IDs that are not in the content (AC may be inaccurate). */
     val unresolvedInventory: List<String>,
     val warnings: List<String>,
+    /** "small", "medium", ...; null while a species with several sizes has no size chosen yet. */
+    val size: String? = null,
 ) {
     val resourcesMax: Map<String, Int> get() = resources.associate { it.id to it.max }
 
