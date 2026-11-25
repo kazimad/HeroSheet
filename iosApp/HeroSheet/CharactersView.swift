@@ -10,6 +10,10 @@ struct CharactersView: View {
     @State private var building = false
     @State private var path: [String] = []
     @State private var toDelete: CharacterListItem?
+    /// Resolved start screen (last character / builder / list), applied once; the sheet back button returns to the list.
+    let start: StartupState
+    let onOpened: (String) -> Void
+    @State private var startHandled = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -34,6 +38,9 @@ struct CharactersView: View {
                 }
             }
             .navigationTitle("Characters")
+            .onChange(of: start) { state in applyStart(state.destination) }
+            .onAppear { applyStart(start.destination) }
+            .onChange(of: path) { newPath in if let id = newPath.last { onOpened(id) } }
             .toolbar { Button("New") { building = true } }
             .navigationDestination(for: String.self) { id in SheetView(characterId: id) }
             .fullScreenCover(isPresented: $building) {
@@ -51,6 +58,16 @@ struct CharactersView: View {
             } message: {
                 Text("\(toDelete?.name ?? "") will be removed. This cannot be undone.")
             }
+        }
+    }
+
+    private func applyStart(_ destination: StartDestination?) {
+        guard !startHandled, let destination = destination else { return }
+        startHandled = true
+        if let open = destination as? StartDestinationOpenCharacter {
+            path = [open.id]
+        } else if destination is StartDestinationNewCharacter {
+            building = true
         }
     }
 }

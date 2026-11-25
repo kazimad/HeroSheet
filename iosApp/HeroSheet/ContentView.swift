@@ -8,6 +8,11 @@ struct ContentView: View {
         return ViewModelBox(bootstrap, flow: bootstrap.state)
     }()
 
+    @StateObject private var startup: ViewModelBox<StartupViewModel, StartupState> = {
+        let vm = SharedFactory.shared.startupViewModel()
+        return ViewModelBox(vm, flow: vm.state)
+    }()
+
     var body: some View {
         if box.state is ContentStateReady {
             tabs
@@ -20,7 +25,7 @@ struct ContentView: View {
 
     private var tabs: some View {
         TabView {
-            CharactersView().tabItem { Text("Characters") }
+            CharactersView(start: startup.state, onOpened: { startup.vm.remember(id: $0) }).tabItem { Text("Characters") }
             CompendiumView().tabItem { Text("Compendium") }
             SettingsView().tabItem { Text("Settings") }
         }

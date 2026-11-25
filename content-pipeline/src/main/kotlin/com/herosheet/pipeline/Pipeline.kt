@@ -5,6 +5,9 @@ import com.herosheet.domain.engine.HeroSheetJson
 import com.herosheet.domain.engine.PackFiles
 import com.herosheet.domain.model.ContentPack
 import com.herosheet.domain.model.Entity
+import com.herosheet.domain.model.ReferenceDef
+import com.herosheet.domain.model.Ruleset
+import com.herosheet.domain.model.Source
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -73,7 +76,18 @@ class Pipeline(
         files["spells.json"] = encode(spells)
         files["spell-lists.json"] = encode(spellLists)
         files["items.json"] = encode(items)
-        files["references.json"] = encode(categories)
+        val conditions =
+            src.array("Conditions").map {
+                ReferenceDef(
+                    id = "$PACK_ID:condition/${it.str("index")!!}",
+                    name = it.str("name")!!,
+                    ruleset = Ruleset.RULES_2024,
+                    source = Source(PACK_ID),
+                    description = text.clean(it.str("description").orEmpty()),
+                    kind = "condition",
+                )
+            }
+        files["references.json"] = encode(categories + conditions)
 
         val digest = MessageDigest.getInstance("SHA-256")
         files.toSortedMap().forEach { (path, body) ->

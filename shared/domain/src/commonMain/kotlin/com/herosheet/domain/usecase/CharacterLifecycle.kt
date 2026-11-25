@@ -249,17 +249,25 @@ class PrepareSpells(
         spells.firstOrNull { it.id !in lists }?.let {
             return AppResult.Failure(AppError("${it.name} is not on your class spell list.", it.id))
         }
-        val cantrips = spells.count { it.level == 0 }
-        val prepared = spells.size - cantrips
-        val cantripLimit = sheet.spellcasting.sumOf { it.cantripsKnown ?: 0 }
-        val preparedLimit =
-            sheet.spellcasting
-                .mapNotNull { it.spellsPrepared }
-                .takeIf { it.isNotEmpty() }
-                ?.sum()
-        if (cantrips > cantripLimit) return AppResult.Failure(AppError("You know at most $cantripLimit cantrips."))
-        if (preparedLimit != null && prepared > preparedLimit) {
-            return AppResult.Failure(AppError("You can prepare at most $preparedLimit spells."))
+        val casters =
+            sheet.spellcasting.map { sc ->
+                CasterLimit(
+                    classId = sc.classId,
+                    spellList =
+                        sc.spellList
+                            ?.let {
+                                index.find<com.herosheet.domain.model.SpellListDef>(
+                                    it,
+                                )
+                            }?.spells
+                            ?.toSet()
+                            .orEmpty(),
+                    cantrips = sc.cantripsKnown ?: 0,
+                    prepared = sc.spellsPrepared,
+                )
+            }
+        SpellSelectionRules.violation(spells.map { PickedSpell(it.id, it.level) }, casters)?.let {
+            return AppResult.Failure(AppError(it))
         }
         return AppResult.Success(character.copy(state = character.state.copy(preparedSpells = ids)))
     }

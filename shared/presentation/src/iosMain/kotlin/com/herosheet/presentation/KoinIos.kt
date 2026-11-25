@@ -7,6 +7,7 @@ import com.herosheet.presentation.compendium.CompendiumViewModel
 import com.herosheet.presentation.content.ContentBootstrap
 import com.herosheet.presentation.settings.PacksViewModel
 import com.herosheet.presentation.sheet.SheetViewModel
+import com.herosheet.presentation.startup.StartupViewModel
 import org.koin.core.parameter.parametersOf
 import com.herosheet.presentation.di.loadSharedModules
 import com.herosheet.presentation.settings.SettingsViewModel
@@ -46,4 +47,6 @@ object SharedFactory : KoinComponent {
     fun sheetViewModel(id: String): SheetViewModel = get { parametersOf(id) }
 
     fun settingsViewModel(): SettingsViewModel = get()
+
+    fun startupViewModel(): StartupViewModel = get()
 }

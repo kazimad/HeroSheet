@@ -142,7 +142,7 @@ private fun AboutScreen(
     val context = LocalContext.current
     val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TextButton(onBack) { Text("‹ Settings") }
+        BackIconButton(onBack)
         Text("About & legal", style = MaterialTheme.typography.headlineMedium)
         Text("${AboutText.APP_NAME} $version", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
         Text(AboutText.DISCLAIMER, Modifier.padding(top = 8.dp))

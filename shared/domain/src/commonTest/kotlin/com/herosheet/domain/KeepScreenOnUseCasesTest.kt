@@ -22,6 +22,12 @@ class KeepScreenOnUseCasesTest {
         val theme = MutableStateFlow(ThemeMode.SYSTEM)
         override val themeMode = theme
 
+        override val lastCharacterId = MutableStateFlow<String?>(null)
+
+        override suspend fun setLastCharacterId(id: String?) {
+            lastCharacterId.value = id
+        }
+
         override suspend fun setKeepScreenOn(enabled: Boolean) {
             state.value = enabled
         }

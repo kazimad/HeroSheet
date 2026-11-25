@@ -18,6 +18,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +31,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.presentation.content.ContentState
+import com.herosheet.domain.usecase.StartDestination
 import com.herosheet.presentation.settings.SettingsViewModel
+import com.herosheet.presentation.startup.StartupViewModel
 
 private const val NAV_MAX_FONT_SCALE = 1.3f
 
@@ -39,6 +42,7 @@ private enum class Tab(val label: String) { Characters("Characters"), Compendium
 @Composable
 fun HeroSheetRoot(
     settingsViewModel: SettingsViewModel,
+    startupViewModel: StartupViewModel,
     contentState: ContentState,
 ) {
     val settings by settingsViewModel.state.collectAsStateWithLifecycle()
@@ -54,7 +58,24 @@ fun HeroSheetRoot(
                 ContentGate(contentState)
                 return@CompositionLocalProvider
             }
-            val open: (String) -> Unit = { id -> if (layout.isWide) openCharacter = id else screen = "sheet:$id" }
+            val open: (String) -> Unit = { id ->
+                startupViewModel.remember(id)
+                if (layout.isWide) openCharacter = id else screen = "sheet:$id"
+            }
+            // Start on the last opened character (or the builder when there are none). Once per process: the flag is
+            // saved, and the ViewModel resolves only once, so rotating or folding does not reopen anything.
+            val start by startupViewModel.state.collectAsStateWithLifecycle()
+            var startHandled by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(start) {
+                val destination = start.destination ?: return@LaunchedEffect
+                if (startHandled) return@LaunchedEffect
+                startHandled = true
+                when (destination) {
+                    is StartDestination.OpenCharacter -> open(destination.id)
+                    StartDestination.NewCharacter -> screen = "builder"
+                    StartDestination.CharacterList -> Unit
+                }
+            }
             when {
                 screen == "builder" ->
                     BuilderScreen(onClose = { screen = null }, onCreated = { id -> screen = null; selected = 0; open(id) })

@@ -92,7 +92,38 @@ data class Currency(
     val ep: Int = 0,
     val gp: Int = 0,
     val pp: Int = 0,
-)
+) {
+    fun amount(unit: CoinUnit): Int =
+        when (unit) {
+            CoinUnit.CP -> cp
+            CoinUnit.SP -> sp
+            CoinUnit.EP -> ep
+            CoinUnit.GP -> gp
+            CoinUnit.PP -> pp
+        }
+
+    /** Adds [delta] of one coin type; the amount never goes below zero. */
+    fun adjusted(unit: CoinUnit, delta: Int): Currency {
+        val value = (amount(unit) + delta).coerceAtLeast(0)
+        return when (unit) {
+            CoinUnit.CP -> copy(cp = value)
+            CoinUnit.SP -> copy(sp = value)
+            CoinUnit.EP -> copy(ep = value)
+            CoinUnit.GP -> copy(gp = value)
+            CoinUnit.PP -> copy(pp = value)
+        }
+    }
+}
+
+enum class CoinUnit(
+    val label: String,
+) {
+    CP("Copper"),
+    SP("Silver"),
+    EP("Electrum"),
+    GP("Gold"),
+    PP("Platinum"),
+}
 
 @Serializable
 data class CharacterState(

@@ -16,6 +16,7 @@ import com.herosheet.app.ui.HeroSheetRoot
 import com.herosheet.presentation.content.ContentBootstrap
 import com.herosheet.presentation.content.ContentState
 import com.herosheet.presentation.settings.SettingsViewModel
+import com.herosheet.presentation.startup.StartupViewModel
 import org.koin.core.context.GlobalContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -23,6 +24,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModel()
+    private val startupViewModel: StartupViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,7 +49,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(content) {
                 if (content == ContentState.Ready) Log.i("HeroSheet", "content ready after ${bootstrap.loadMillis} ms")
             }
-            HeroSheetRoot(settingsViewModel, content)
+            HeroSheetRoot(settingsViewModel, startupViewModel, content)
         }
     }
 }

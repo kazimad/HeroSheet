@@ -1,10 +1,14 @@
 package com.herosheet.presentation.sheet
 
 import com.herosheet.domain.model.Ability
-import com.herosheet.domain.model.ClassDef
 import com.herosheet.domain.model.ItemDef
+import com.herosheet.domain.model.ReferenceDef
 import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SpellListDef
+import com.herosheet.domain.usecase.CasterLimit
+import com.herosheet.domain.usecase.PickedSpell
+import com.herosheet.domain.usecase.SpellCounts
+import com.herosheet.domain.usecase.SpellSelectionRules
 
 /*
  * Flat, collection-light projections of the sheet. Android reads the domain model directly; SwiftUI uses these,
@@ -87,10 +91,7 @@ data class SpellRow(
 fun SheetUiState.header(): SheetHeader? {
     val c = character ?: return null
     val s = sheet ?: return null
-    val classLine =
-        c.build.classes.joinToString(
-            " / ",
-        ) { "${index.find<ClassDef>(it.classId)?.name ?: nameOf(it.classId)} ${it.level}" }
+    val classLine = classLine(c, index)
     return SheetHeader(
         name = c.name,
         classLine = classLine,
@@ -122,10 +123,31 @@ fun SheetUiState.abilityRows(): List<AbilityRow> {
     }
 }
 
-fun SheetUiState.skillRows(): List<SkillRow> =
-    sheet?.skills?.values.orEmpty().sortedBy { it.id }.map {
-        SkillRow(prettyName(it.id), it.ability.name, it.bonus, it.proficient, it.expertise)
+fun SheetUiState.skillRows(): List<SkillRow> = skillGroups().flatMap { it.skills }
+
+data class SkillGroup(
+    val ability: String,
+    val skills: List<SkillRow>,
+)
+
+/** Skills grouped by ability in STR..CHA order, alphabetical inside a group; abilities without skills are omitted. */
+fun SheetUiState.skillGroups(): List<SkillGroup> {
+    val byAbility =
+        sheet
+            ?.skills
+            ?.values
+            .orEmpty()
+            .groupBy { it.ability }
+    return Ability.entries.mapNotNull { ab ->
+        val rows =
+            byAbility[ab]
+                .orEmpty()
+                .map {
+                    SkillRow(prettyName(it.id), ab.name, it.bonus, it.proficient, it.expertise)
+                }.sortedBy { it.name }
+        rows.takeIf { it.isNotEmpty() }?.let { SkillGroup(ab.name, it) }
     }
+}
 
 fun SheetUiState.resourceRows(): List<ResourceRow> {
     val c = character ?: return emptyList()
@@ -191,6 +213,42 @@ fun SheetUiState.availableSpellRows(): List<SpellRow> {
         .sortedWith(compareBy({ it.level }, { it.name }))
         .map { it.toRow(always = false, selected = it.id in c.state.preparedSpells) }
 }
+
+/** Per-class spell limits of the sheet's casters, as the [SpellSelectionRules] expect them. */
+fun SheetUiState.casterLimits(): List<CasterLimit> =
+    sheet?.spellcasting.orEmpty().map { sc ->
+        CasterLimit(
+            classId = sc.classId,
+            spellList =
+                sc.spellList
+                    ?.let { index.find<SpellListDef>(it) }
+                    ?.spells
+                    ?.toSet()
+                    .orEmpty(),
+            cantrips = sc.cantripsKnown ?: 0,
+            prepared = sc.spellsPrepared,
+        )
+    }
+
+private fun SheetUiState.picks(selected: Set<String>) =
+    selected.mapNotNull { id -> index.find<SpellDef>(id)?.let { PickedSpell(id, it.level) } }
+
+/** Counts for "Cantrips 2/3 · Prepared 4/5" while the player edits [selected] (always-prepared spells are not in it). */
+fun SheetUiState.spellCounts(selected: Set<String>): SpellCounts =
+    SpellSelectionRules.counts(picks(selected), casterLimits())
+
+/** False when [spellId] is not selected yet and selecting it would exceed a class limit: the UI disables the row. */
+fun SheetUiState.canPickSpell(selected: Set<String>, spellId: String): Boolean {
+    if (spellId in selected) return true
+    val spell = index.find<SpellDef>(spellId) ?: return false
+    return SpellSelectionRules.canAdd(picks(selected), PickedSpell(spellId, spell.level), casterLimits())
+}
+
+fun SpellCounts.label(): String = "Cantrips $cantrips/$cantripsMax · Prepared $prepared/${preparedMax ?: "∞"}"
+
+/** SRD text of a condition by display name ("Blinded"), without Markdown emphasis; null when the pack lacks it. */
+fun SheetUiState.conditionDescription(name: String): String? =
+    index.find<ReferenceDef>("srd-2024:condition/${name.lowercase()}")?.description?.replace("**", "")
 
 private fun SpellDef.toRow(always: Boolean, selected: Boolean) =
     SpellRow(

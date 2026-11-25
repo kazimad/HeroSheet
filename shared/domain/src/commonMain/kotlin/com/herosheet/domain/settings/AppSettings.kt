@@ -12,7 +12,12 @@ interface AppSettings {
     /** Colour theme. Default: follow the system. */
     val themeMode: Flow<ThemeMode>
 
+    /** The character whose sheet was opened last; the app starts there. Null = none. */
+    val lastCharacterId: Flow<String?>
+
     suspend fun setKeepScreenOn(enabled: Boolean)
+
+    suspend fun setLastCharacterId(id: String?)
 
     suspend fun setThemeMode(mode: ThemeMode)
 }

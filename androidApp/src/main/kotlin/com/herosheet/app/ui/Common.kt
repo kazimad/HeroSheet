@@ -1,6 +1,8 @@
 package com.herosheet.app.ui
 
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -22,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +40,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.herosheet.domain.engine.ChoiceInfo
 import org.koin.core.context.GlobalContext
 import org.koin.core.parameter.parametersOf
+
+/** Icon-only "back" button for toolbars. */
+@Composable
+fun BackIconButton(onClick: () -> Unit) {
+    IconButton(onClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+}
 
 /** Minimum touch target for table-side use (AGENT_PROMPT: large targets for counters). */
 val TouchTarget = 48.dp
@@ -118,16 +129,18 @@ fun SelectRow(
     onClick: () -> Unit,
     radio: Boolean = true,
     supporting: String? = null,
+    enabled: Boolean = true,
 ) {
     val base = Modifier.fillMaxWidth().heightIn(min = TouchTarget)
     // selectable/toggleable expose the checked state to TalkBack, not just a role.
     val interactive =
-        if (radio) base.selectable(selected, role = Role.RadioButton, onClick = onClick) else base.toggleable(selected, role = Role.Checkbox, onValueChange = { onClick() })
+        if (radio) base.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick) else base.toggleable(selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
     Row(interactive, verticalAlignment = Alignment.CenterVertically) {
-        if (radio) RadioButton(selected = selected, onClick = null) else Checkbox(checked = selected, onCheckedChange = null)
+        if (radio) RadioButton(selected = selected, onClick = null, enabled = enabled) else Checkbox(checked = selected, onCheckedChange = null, enabled = enabled)
         Column(Modifier.padding(start = 12.dp)) {
-            Text(text, style = MaterialTheme.typography.bodyLarge)
-            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall)
+            val dim = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = dim)
+            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = dim)
         }
     }
 }

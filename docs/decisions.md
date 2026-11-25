@@ -191,3 +191,57 @@ rows (built-in packs can only be switched off).
 - **Performance.** Index parsing and engine runs moved to `Dispatchers.Default`; measurements and the regression test
   are in `docs/performance.md`. No Baseline Profile.
 - **SwiftLint** has a config (`iosApp/.swiftlint.yml`) and a CI step; detekt was not added (ktlint covers Kotlin).
+
+## ADR-024: Sheet polish: skills, subclass in the class line, centred cards
+
+- **Skills are grouped by ability** (STR, DEX, CON, INT, WIS, CHA; alphabetical inside a group; abilities without skills,
+  today CON, have no group). The group heading is the ability, so rows no longer repeat `(DEX)`. One shared function
+  (`SheetUiState.skillGroups()`) feeds Android and iOS.
+- **The class line carries the subclass**: `Paladin 3 · Oath of Devotion`, per class for multiclass. One function,
+  `classLine(character, index)`, reads `ClassLevel.subclassId` or the `<classId>/subclass#subclass` pick (the same two
+  sources as the engine) and is used by the Main tab, `SheetHeader` (iOS) and the character list.
+- **Card rows are centred with equal widths** (`FlowRow` with centred arrangement and fixed card width; on iOS an
+  adaptive `LazyVGrid` capped to full rows) so rows stay even on wide windows and when they wrap at large font sizes.
+- Toolbars use an icon-only Back (`Icons.AutoMirrored.Filled.ArrowBack`, spoken label "Back");
+  `material-icons-core` was added through the version catalog.
+
+## ADR-025: Spell limits per class; coins; condition descriptions; magic item grants
+
+- **Spell selection limits** live in `SpellSelectionRules` (domain). A spell on several classes' lists can be assigned to
+  any of them, so the check is Hall's condition over sets of classes (exact, and cheap for at most a handful of casting
+  classes). Cantrips and level 1+ spells are checked separately; always-prepared spells are never counted. `PrepareSpells`
+  rejects a violation, and the UI uses the same rule to disable rows ("limit reached") and to print
+  `Cantrips 2/3 · Prepared 4/5`, so nothing is silently dropped.
+- **Currency**: `adjustCurrency(unit, delta)` replaces `adjustGold`; amounts never go below zero. GP, SP and CP are shown,
+  EP and PP are folded behind a toggle. No conversion between coins.
+- **Condition descriptions** are content, not UI strings: the pipeline writes the SRD 5.2.1 glossary entries as
+  `reference` entities `srd-2024:condition/<slug>` (kind `condition`, text in `description`). The `ref:` ids used in
+  grants are virtual (they have no entity), which is why these use the pack namespace like `srd-2024:category/*`.
+  Long press shows the text (a custom accessibility action does the same for screen readers); a short tap still toggles.
+- **Magic item grants** now apply while the item is **equipped** (the engine adds an unlisted owner per equipped item).
+  Attunement slots are not tracked: "equipped" stands for worn and attuned. Only simple grants are authored
+  (modifiers such as AC and saves, resistances); everything else stays in the description.
+
+## ADR-026: Start on the last opened character
+
+`AppSettings.lastCharacterId` (DataStore) is written whenever a sheet is opened. `ResolveStartDestination` decides once
+per process: remembered character exists -> its sheet; it was deleted -> the id is cleared and the list shows (or the
+builder when no characters remain); no characters at all -> the builder; otherwise the list. `StartupViewModel` keeps the
+result, and the root applies it once (a saved flag), so rotating or folding never reopens anything. Back from the sheet
+goes to the list; in the wide layout the character opens in the second pane. The remembered id is kept after Back, so the
+next launch returns to the same character.
+
+## ADR-027: Larger private pack (backgrounds, feats, equipment, magic items)
+
+- Everything from dnd.su goes only to `content/private/my-books.json` (git-ignored); the SRD pack stays SRD-only. Only
+  mechanics are taken (names, numbers, lists); descriptions are short English summaries written by us.
+- `gen_content.py` (after `gen_artificer.py` and `gen_subclasses.py`) adds backgrounds, non-SRD feats, new gear and the
+  magic item list. Its entities are tagged `gen-content` and replaced on every run. Backgrounds use the SRD shape (+2/+1 or
+  +1/+1/+1 choice, origin feat, two skills, a tool or a tool choice, equipment A/B); equipment lines are matched against
+  SRD item ids through a RU->EN name dictionary taken from the site's own list.
+- Feats the SRD lacks (Crafter, Healer, Lucky, Musician, Tough, Tavern Brawler, the Eberron Dragonmark feats and the
+  other book feats) are `feat` entities (`origin` or `general`) with a summary only; their spell grants are not modelled.
+- Magic items: name, kind, rarity and attunement come from the list; the description says to see the book. Only a few
+  items carry grants (Ring and Cloak of Protection). Writing real summaries and grants for the other ~540 items is open work.
+- **2014 "legacy" subclasses were not added**: the 2014 pages use another markup and each subclass needs per-level
+  paraphrasing. The 2024 list on next.dnd.su matches our 69 subclasses one to one.

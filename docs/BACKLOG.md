@@ -11,6 +11,16 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-002](#b-002-remove-duplicate-spec-files-in-repo-root) | Remove duplicate spec files in repo root | P3 | done |
 | [B-003](#b-003-choose-size-for-species-with-several-sizes) | Choose size for species with several sizes | P2 | done |
 | [B-004](#b-004-spellcasting-granted-by-a-subclass) | Spellcasting granted by a subclass | P2 | done |
+| [B-005](#b-005-more-subclasses) | Subclasses: check and extend | P2 | in progress (2024 complete; 2014 legacy open, see B-017) |
+| [B-006](#b-006-ui-polish-from-the-2026-11-25-prompt) | Sheet UI polish (skills by ability, subclass in class line, centred cards, HP field, icon Back, coins) | P2 | done |
+| [B-007](#b-007-more-backgrounds-and-origin-feats) | More backgrounds and origin feats (private pack) | P2 | done |
+| [B-008](#b-008-more-equipment-and-magic-items) | More equipment and magic items (private pack) | P2 | in progress (list and gear done; descriptions and grants open, see B-018) |
+| [B-009](#b-009-spell-limits-per-class) | Spell and cantrip limits per class | P1 | done |
+| [B-010](#b-010-condition-descriptions) | Condition descriptions on long press | P2 | done |
+| [B-011](#b-011-start-on-the-last-character) | Start on the last opened character | P2 | done |
+| [B-017](#b-017-2014-legacy-subclasses) | 2014 legacy subclasses (private pack) | P3 | todo |
+| [B-018](#b-018-magic-item-summaries-and-grants) | Magic item summaries and grants | P3 | todo |
+| [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | todo |
 
 ---
 
@@ -129,3 +139,60 @@ Related: subclass features that offer a choice between variants (Armorer models,
 - [ ] Eldritch Knight 3: 2 cantrips, 3 prepared spells, 2 level 1 slots; level 7: 2 level 2 slots... (third-caster table).
 - [ ] Fighter 3 (Eldritch Knight) / Wizard 3 multiclass computes caster level 4.
 - [ ] Battle Master can pick 3 maneuvers from a list in the builder.
+
+---
+
+## B-005: More subclasses
+
+**Status:** in progress. Checked 2026-11-25: `my-books` 1.3.0 gives every class its subclasses (Cleric 7 with the SRD
+one, Wizard 9, Artificer 6) and the pickers show them all; the engine and the UI were checked with the real bundle, so
+"only one Cleric subclass" meant an old pack version on the device (re-import `my-books.json`). The list on
+next.dnd.su (2024) matches our 69 subclasses one to one, so nothing 2024 is missing. 2014 subclasses: B-017.
+
+## B-006: UI polish from the 2026-11-25 prompt
+
+**Status:** done on Android (iOS written, not built). Skills grouped by ability; subclass in the class line (sheet header
+and character list); centred, equal-width card rows; compact HP "Amount" field (3 digits); icon-only Back; GP/SP/CP
+(+ folded EP/PP) with ± buttons. ADR-024, ADR-025.
+
+## B-007: More backgrounds and origin feats
+
+**Status:** done. 66 backgrounds (PHB 2024, Eberron, Heroes of Faerun, Ravenloft, Arcana Unleashed, others) and 44 feats
+in `my-books` 1.4.0. Checked with a temporary JVM test: every new background creates and computes a character with no
+`unresolved` references and no open choices. The generic "(chosen above)" tool is not added to the equipment list.
+
+## B-008: More equipment and magic items
+
+**Status:** in progress. 12 new gear items and 544 magic items (name, kind, rarity, attunement). Descriptions of magic
+items only point to the book; B-018.
+
+## B-009: Spell limits per class
+
+**Status:** done. `SpellSelectionRules`, `PrepareSpells`, disabled rows in the Manage spells dialog. Tests:
+`SpellSelectionRulesTest` (exact maximum, one over, no limit, multiclass, shared spells).
+
+## B-010: Condition descriptions
+
+**Status:** done. `srd-2024:condition/*` references with SRD text; long press (and an accessibility action) shows it.
+Not yet shown in the compendium.
+
+## B-011: Start on the last character
+
+**Status:** done on Android (checked on the emulator: restart opens the sheet, Back shows the list); iOS written, not built.
+
+## B-017: 2014 legacy subclasses
+
+**Priority:** P3 · **Status:** todo. Add the 2014 subclasses that have no 2024 version (Xanathar's, Tasha's and others)
+to `my-books` with `source.book` set and "(2014 rules, legacy)" in the description; keep the 2014 feature levels.
+The 2014 pages on dnd.su use a different markup (no `data-code="subclass.*"`); about 80 subclasses need per-level
+paraphrasing in `subclass_data.py` format, with `variants` for choices and `EXTRAS` for spellcasting.
+
+## B-018: Magic item summaries and grants
+
+**Priority:** P3 · **Status:** todo. Replace "See the book" with a short own-words summary for the ~540 magic items in
+`gen_content.py`, and add simple grants (AC and save bonuses, resistances) where the engine supports them.
+
+## B-019: Build and verify the iOS changes
+
+**Priority:** P1 · **Status:** todo. Swift code for B-006, B-009 to B-011 and the start screen was written without Xcode:
+`SheetView.swift`, `CharactersView.swift`, `ContentView.swift`. Build, run SwiftLint and check on a device.

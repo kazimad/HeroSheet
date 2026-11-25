@@ -11,6 +11,8 @@ import com.herosheet.domain.usecase.LevelUp
 import com.herosheet.domain.usecase.ObserveKeepScreenOn
 import com.herosheet.domain.usecase.ObserveThemeMode
 import com.herosheet.domain.usecase.PrepareSpells
+import com.herosheet.domain.usecase.RememberLastCharacter
+import com.herosheet.domain.usecase.ResolveStartDestination
 import com.herosheet.domain.usecase.SetKeepScreenOn
 import com.herosheet.domain.usecase.SetTempHp
 import com.herosheet.domain.usecase.SetThemeMode
@@ -24,6 +26,7 @@ import com.herosheet.presentation.content.ContentBootstrap
 import com.herosheet.presentation.settings.PacksViewModel
 import com.herosheet.presentation.settings.SettingsViewModel
 import com.herosheet.presentation.sheet.SheetViewModel
+import com.herosheet.presentation.startup.StartupViewModel
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -40,6 +43,8 @@ val domainModule: Module =
         factory { LevelUp(get()) }
         factory { PrepareSpells(get()) }
         factory { ApplyChoice() }
+        factory { ResolveStartDestination(get(), get()) }
+        factory { RememberLastCharacter(get()) }
         factory { ChangeHp() }
         factory { SetTempHp() }
         factory { SpendResource() }
@@ -50,6 +55,7 @@ val domainModule: Module =
 val presentationModule: Module =
     module {
         single { ContentBootstrap(get()) }
+        viewModel { StartupViewModel(get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(), get()) }
         viewModel { CharactersViewModel(get(), get(), get()) }
         viewModel { CompendiumViewModel(get(), get()) }

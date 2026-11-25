@@ -68,7 +68,7 @@ fun SheetScreen(
         topBar = {
             TopAppBar(
                 title = { Text(character?.name ?: "Character") },
-                navigationIcon = { onBack?.let { TextButton(it) { Text("‹ Back") } } },
+                navigationIcon = { onBack?.let { BackIconButton(it) } },
                 actions = {
                     val pending = sheet?.pendingChoices?.size ?: 0
                     if (pending > 0) TextButton({ showChoices = true }) { Text("Needs decision ($pending)", color = MaterialTheme.colorScheme.error) }

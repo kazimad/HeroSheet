@@ -665,4 +665,29 @@ class CharacterEngineTest {
         assertTrue(picked.pendingChoices.none { it.key.startsWith("t:elf") })
         assertEquals(emptyList(), picked.unresolved)
     }
+
+    @Test
+    fun equippedMagicItemGrantsApplyOnlyWhileEquipped() {
+        val ring =
+            """
+            {"id":"t:ring-of-protection","type":"item","name":"Ring of Protection","ruleset":"5e-2024",
+            "source":{"pack":"t"},"category":"magic","magic":{"rarity":"rare","attunement":true,"grants":[
+              {"type":"modifier","target":"ac","value":"1"},
+              {"type":"modifier","target":"save:wis","value":"1"},
+              {"type":"resistance","damageTypes":["ref:damage/fire"]}]}}
+            """.trimIndent()
+        val withRing = CharacterEngine(TestContent.index(extra = listOf(ring)))
+        val worn =
+            fighter(
+                1,
+            ).copy(state = CharacterState(inventory = listOf(InventoryEntry("t:ring-of-protection", equipped = true))))
+        val packed = fighter(1).copy(state = CharacterState(inventory = listOf(InventoryEntry("t:ring-of-protection"))))
+        val base = withRing.compute(packed)
+        val s = withRing.compute(worn)
+        assertEquals(base.armorClass + 1, s.armorClass)
+        assertEquals(base.saves.getValue(WIS) + 1, s.saves.getValue(WIS))
+        assertEquals(base.saves.getValue(STR), s.saves.getValue(STR))
+        assertTrue("ref:damage/fire" in s.resistances)
+        assertFalse("ref:damage/fire" in base.resistances)
+    }
 }

@@ -10,6 +10,7 @@ import com.herosheet.domain.formula.FormulaException
 import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.Character
 import com.herosheet.domain.model.ClassDef
+import com.herosheet.domain.model.CoinUnit
 import com.herosheet.domain.model.InventoryEntry
 import com.herosheet.domain.model.ItemDef
 import com.herosheet.domain.repository.CharacterRepository
@@ -277,11 +278,8 @@ class SheetViewModel(
             c.copy(state = c.state.copy(inventory = inv))
         }
 
-    fun adjustGold(delta: Int) =
-        mutate { c, _ ->
-            val cur = c.state.currency
-            c.copy(state = c.state.copy(currency = cur.copy(gp = (cur.gp + delta).coerceAtLeast(0))))
-        }
+    fun adjustCurrency(unit: CoinUnit, delta: Int) =
+        mutate { c, _ -> c.copy(state = c.state.copy(currency = c.state.currency.adjusted(unit, delta))) }
 
     fun setNotes(text: String) = mutate { c, _ -> c.copy(profile = c.profile.copy(notes = text)) }
 

@@ -26,10 +26,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.herosheet.domain.model.ClassDef
+import com.herosheet.domain.model.CoinUnit
+import com.herosheet.presentation.sheet.availableSpellRows
+import com.herosheet.presentation.sheet.canPickSpell
+import com.herosheet.presentation.sheet.label
+import com.herosheet.presentation.sheet.spellCounts
 import com.herosheet.domain.model.ItemDef
 import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SpellListDef
@@ -130,6 +139,7 @@ fun SpellsTab(
             style = MaterialTheme.typography.titleSmall,
         )
     }
+    Text(state.spellCounts(c.state.preparedSpells.toSet()).label(), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
     Section("Spell slots") {
         s.spellSlots.forEachIndexed { i, total ->
             val used = c.state.spellSlotsUsed.getOrElse(i) { 0 }
@@ -198,33 +208,30 @@ private fun ManageSpellsDialog(
 ) {
     val c = state.character ?: return
     val s = state.sheet ?: return
-    val maxLevel = maxOf(s.spellSlots.size, s.pactSlots?.slotLevel ?: 0)
-    val available =
-        s.spellcasting.mapNotNull { sc -> (state.index[sc.classId] as? ClassDef)?.spellcasting?.spellList }
-            .flatMap { state.index.find<SpellListDef>(it)?.spells.orEmpty() }
-            .distinct()
-            .mapNotNull { state.index.find<SpellDef>(it) }
-            .filter { it.level <= maxLevel && it.id !in s.alwaysPrepared }
-            .sortedWith(compareBy({ it.level }, { it.name }))
+    val available = state.availableSpellRows()
     var picked by remember { mutableStateOf(c.state.preparedSpells.toSet()) }
     var query by remember { mutableStateOf("") }
-    val cantripLimit = s.spellcasting.sumOf { it.cantripsKnown ?: 0 }
-    val preparedLimit = s.spellcasting.mapNotNull { it.spellsPrepared }.takeIf { it.isNotEmpty() }?.sum()
-    val cantrips = available.count { it.id in picked && it.level == 0 }
-    val prepared = available.count { it.id in picked && it.level > 0 }
+    val counts = state.spellCounts(picked)
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Spells · cantrips $cantrips/$cantripLimit · prepared $prepared/${preparedLimit ?: "∞"}") },
+        title = {
+            Column {
+                Text("Manage spells")
+                Text(counts.label(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+        },
         text = {
             Column {
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search") }, singleLine = true)
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     available.filter { it.name.contains(query, ignoreCase = true) }.forEach { sp ->
+                        val canPick = state.canPickSpell(picked, sp.id)
                         SelectRow(
                             text = sp.name,
                             selected = sp.id in picked,
                             radio = false,
-                            supporting = if (sp.level == 0) "Cantrip" else "Level ${sp.level}",
+                            enabled = canPick,
+                            supporting = (if (sp.level == 0) "Cantrip" else "Level ${sp.level}") + if (canPick) "" else " · limit reached",
                             onClick = { picked = if (sp.id in picked) picked - sp.id else picked + sp.id },
                         )
                     }
@@ -278,16 +285,11 @@ fun InventoryTab(
     if (s.unresolvedInventory.isNotEmpty()) {
         Text("Some equipped items are not in the loaded content, so AC may be inaccurate.", color = MaterialTheme.colorScheme.error)
     }
-    FlowRow(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text("Gold ${c.state.currency.gp} gp", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium)
-        BigButton("−10", { vm.adjustGold(-10) }, description = "Remove 10 gold")
-        BigButton("−1", { vm.adjustGold(-1) }, Modifier.padding(start = 4.dp), description = "Remove 1 gold")
-        BigButton("+1", { vm.adjustGold(1) }, Modifier.padding(start = 4.dp), description = "Add 1 gold")
-        BigButton("+10", { vm.adjustGold(10) }, Modifier.padding(start = 4.dp), description = "Add 10 gold")
+    var moreCoins by rememberSaveable { mutableStateOf(false) }
+    Section("Coins") {
+        val shown = if (moreCoins) CoinUnit.entries.reversed() else listOf(CoinUnit.GP, CoinUnit.SP, CoinUnit.CP)
+        shown.forEach { unit -> CoinRow(unit, c.state.currency.amount(unit)) { vm.adjustCurrency(unit, it) } }
+        TextButton({ moreCoins = !moreCoins }) { Text(if (moreCoins) "Hide electrum and platinum" else "Show electrum and platinum") }
     }
     Section("Items") {
         if (c.state.inventory.isEmpty()) Text("Nothing carried.")
@@ -374,3 +376,27 @@ private fun DebouncedField(
 }
 
 private const val SAVE_DELAY_MS = 600L
+
+@Composable
+private fun CoinRow(
+    unit: CoinUnit,
+    amount: Int,
+    onAdjust: (Int) -> Unit,
+) {
+    val name = unit.label.lowercase()
+    FlowRow(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            "$amount ${unit.name.lowercase()}",
+            Modifier.widthIn(min = 96.dp).semantics { contentDescription = "$amount $name pieces" },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        BigButton("−10", { onAdjust(-10) }, enabled = amount > 0, description = "Remove 10 $name")
+        BigButton("−1", { onAdjust(-1) }, enabled = amount > 0, description = "Remove 1 $name")
+        BigButton("+1", { onAdjust(1) }, description = "Add 1 $name")
+        BigButton("+10", { onAdjust(10) }, description = "Add 10 $name")
+    }
+}

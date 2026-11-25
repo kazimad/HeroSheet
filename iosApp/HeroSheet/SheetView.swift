@@ -103,17 +103,21 @@ private struct MainTab: View {
     let levelUp: () -> Void
     let longRest: () -> Void
     @State private var amount = ""
+    @State private var described: String?
 
     var body: some View {
         Text(header.classLine).font(.title2)
         Text(header.subtitle).foregroundColor(.secondary)
         // Adaptive grid: cards wrap at large Dynamic Type sizes instead of truncating.
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 140), spacing: 8)], spacing: 8) {
             stat("AC", "\(header.armorClass)", spoken: "Armor Class \(header.armorClass)")
             stat("Initiative", signed(header.initiative), spoken: "Initiative \(signed(header.initiative))")
             stat("Speed", "\(header.speed)", spoken: "Speed \(header.speed) feet")
             stat("Prof.", signed(header.proficiencyBonus), spoken: "Proficiency bonus \(signed(header.proficiencyBonus))")
         }
+        // At most 4 columns, so the 4 cards form full rows (4x1 or 2x2) and the grid sits in the middle on wide screens.
+        .frame(maxWidth: 4 * 140 + 3 * 8)
+        .frame(maxWidth: .infinity)
 
         GroupBox("Hit Points") {
             VStack {
@@ -130,9 +134,18 @@ private struct MainTab: View {
                     Button("+5") { vm.heal(amount: 5) }.accessibilityLabel("Heal 5")
                 }
                 HStack {
-                    TextField("Amount", text: $amount).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
+                    Spacer()
+                    TextField("Amount", text: $amount)
+                        .keyboardType(.numberPad)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 96)
+                        .onChange(of: amount) { value in
+                            let digits = String(value.filter { $0.isNumber }.prefix(3))
+                            if digits != value { amount = digits }
+                        }
                     Button("Damage") { if let n = Int32(amount) { vm.damage(amount: n) }; amount = "" }
                     Button("Heal") { if let n = Int32(amount) { vm.heal(amount: n) }; amount = "" }
+                    Spacer()
                 }
                 HStack {
                     Text("Temp HP \(header.tempHp)")
@@ -163,12 +176,14 @@ private struct MainTab: View {
             .buttonStyle(.bordered)
         }
 
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 8)], spacing: 8) {
             Button("Short Rest") { vm.startShortRest() }
             Button("Long Rest", action: longRest)
             Button("Level Up", action: levelUp)
         }
         .buttonStyle(.bordered)
+        .frame(maxWidth: 3 * 160 + 2 * 8)
+        .frame(maxWidth: .infinity)
 
         GroupBox("Ability scores") {
             ForEach(SheetRowsKt.abilityRows(s), id: \.name) { a in
@@ -188,8 +203,12 @@ private struct MainTab: View {
             }
         }
         GroupBox("Skills") {
-            ForEach(SheetRowsKt.skillRows(s), id: \.name) { k in
-                ValueRow(label: "\(k.expertise ? "★" : (k.proficient ? "●" : "○")) \(k.name) (\(k.ability))", value: signed(k.bonus))
+            ForEach(SheetRowsKt.skillGroups(s), id: \.ability) { group in
+                Text(group.ability).font(.subheadline).bold().frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 6).accessibilityAddTraits(.isHeader)
+                ForEach(group.skills, id: \.name) { k in
+                    ValueRow(label: "\(k.expertise ? "★" : (k.proficient ? "●" : "○")) \(k.name)", value: signed(k.bonus))
+                }
             }
         }
         GroupBox("Conditions") {
@@ -200,11 +219,22 @@ private struct MainTab: View {
                         Button(c) { vm.toggleCondition(name: c) }
                             .buttonStyle(.borderedProminent)
                             .tint(active.contains(c) ? .accentColor : .gray)
+                            // Long press shows the SRD description; VoiceOver gets the same as a custom action.
+                            .onLongPressGesture { described = c }
+                            .accessibilityAction(named: "Show description") { described = c }
                     }
                 }
             }
             Button(header.inspiration ? "Heroic Inspiration ✓" : "Heroic Inspiration") { vm.toggleInspiration() }
                 .buttonStyle(.bordered)
+        }
+        .alert(
+            described ?? "",
+            isPresented: Binding(get: { described != nil }, set: { if !$0 { described = nil } })
+        ) {
+            Button("Close", role: .cancel) {}
+        } message: {
+            Text(described.flatMap { SheetRowsKt.conditionDescription(s, name: $0) } ?? "No description in the loaded content.")
         }
     }
 
@@ -283,6 +313,7 @@ private struct SpellsTab: View {
             ForEach(s.sheet?.spellcasting ?? [], id: \.classId) { sc in
                 Text("\(s.nameOf(id: sc.classId)): \(sc.ability.name) · Spell save DC \(sc.spellDc) · Spell attack \(signed(sc.spellAttack))").bold()
             }
+            Text(SheetRowsKt.label(SheetRowsKt.spellCounts(s, selected: Set(s.character?.state.preparedSpells ?? []))))
             GroupBox("Spell slots") {
                 ForEach(SheetRowsKt.slotRows(s), id: \.level) { row in
                     HStack {
@@ -313,11 +344,15 @@ private struct SpellsTab: View {
     private var manage: some View {
         NavigationStack {
             List(SheetRowsKt.availableSpellRows(s), id: \.id) { sp in
-                SelectRow(title: sp.name, subtitle: sp.level == 0 ? "Cantrip" : "Level \(sp.level)", selected: picked.contains(sp.id)) {
+                // Unselected spells are disabled once a class limit is reached.
+                let canPick = SheetRowsKt.canPickSpell(s, selected: picked, spellId: sp.id)
+                SelectRow(title: sp.name, subtitle: (sp.level == 0 ? "Cantrip" : "Level \(sp.level)") + (canPick ? "" : " · limit reached"), selected: picked.contains(sp.id)) {
                     if picked.contains(sp.id) { picked.remove(sp.id) } else { picked.insert(sp.id) }
                 }
+                .disabled(!canPick)
             }
-            .navigationTitle("Spells")
+            .navigationTitle(SheetRowsKt.label(SheetRowsKt.spellCounts(s, selected: picked)))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 Button("Save") { vm.setPrepared(spellIds: Array(picked)); managing = false }
             }
@@ -352,6 +387,7 @@ private struct InventoryTab: View {
     let vm: SheetViewModel
     let s: SheetUiState
     @State private var custom = ""
+    @State private var showAllCoins = false
 
     var body: some View {
         if let sheet = s.sheet {
@@ -360,15 +396,24 @@ private struct InventoryTab: View {
                 Text("Some equipped items are not in the loaded content, so AC may be inaccurate.").foregroundColor(.red)
             }
         }
-        HStack {
-            Text("Gold \(s.character?.state.currency.gp ?? 0) gp").font(.headline)
-            Spacer()
-            Button("−10") { vm.adjustGold(delta: -10) }
-            Button("−1") { vm.adjustGold(delta: -1) }
-            Button("+1") { vm.adjustGold(delta: 1) }
-            Button("+10") { vm.adjustGold(delta: 10) }
+        GroupBox("Coins") {
+            let currency = s.character?.state.currency
+            ForEach(showAllCoins ? [CoinUnit.pp, .gp, .ep, .sp, .cp] : [CoinUnit.gp, .sp, .cp], id: \.self) { unit in
+                let amount = Int(currency?.amount(unit: unit) ?? 0)
+                let name = unit.label.lowercased()
+                HStack {
+                    Text("\(amount) \(unit.name.lowercased())").font(.headline)
+                        .accessibilityLabel("\(amount) \(name) pieces")
+                    Spacer()
+                    Button("−10") { vm.adjustCurrency(unit: unit, delta: -10) }.disabled(amount == 0).accessibilityLabel("Remove 10 \(name)")
+                    Button("−1") { vm.adjustCurrency(unit: unit, delta: -1) }.disabled(amount == 0).accessibilityLabel("Remove 1 \(name)")
+                    Button("+1") { vm.adjustCurrency(unit: unit, delta: 1) }.accessibilityLabel("Add 1 \(name)")
+                    Button("+10") { vm.adjustCurrency(unit: unit, delta: 10) }.accessibilityLabel("Add 10 \(name)")
+                }
+                .buttonStyle(.bordered)
+            }
+            Button(showAllCoins ? "Hide electrum and platinum" : "Show electrum and platinum") { showAllCoins.toggle() }
         }
-        .buttonStyle(.bordered)
         ForEach(SheetRowsKt.inventoryRows(s), id: \.position) { row in
             HStack {
                 VStack(alignment: .leading) { Text(row.name).bold(); Text(row.detail).font(.caption) }

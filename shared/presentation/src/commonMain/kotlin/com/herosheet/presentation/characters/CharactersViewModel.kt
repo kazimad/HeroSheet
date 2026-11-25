@@ -2,11 +2,11 @@ package com.herosheet.presentation.characters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.herosheet.domain.model.ClassDef
 import com.herosheet.domain.model.SpeciesDef
 import com.herosheet.domain.repository.CharacterRepository
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.usecase.DuplicateCharacter
+import com.herosheet.presentation.sheet.classLine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 data class CharacterListItem(
     val id: String,
     val name: String,
-    /** e.g. "Paladin 3 / Wizard 1 · Dwarf". */
+    /** e.g. "Paladin 3 · Oath of Devotion / Wizard 1 · Dwarf". */
     val summary: String,
 )
 
@@ -39,13 +39,7 @@ class CharactersViewModel(
                     items =
                         list.map { c ->
                             val index = content.loadIndex(c.packs)
-                            val classes =
-                                c.build.classes.joinToString(" / ") {
-                                    "${index
-                                        .find<ClassDef>(
-                                            it.classId,
-                                        )?.name ?: it.classId.substringAfter(':')} ${it.level}"
-                                }
+                            val classes = classLine(c, index)
                             val species = index.find<SpeciesDef>(c.build.speciesId)?.name
                             CharacterListItem(c.id, c.name, listOfNotNull(classes, species).joinToString(" · "))
                         },

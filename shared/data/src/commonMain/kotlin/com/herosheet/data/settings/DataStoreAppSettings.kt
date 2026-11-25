@@ -20,6 +20,12 @@ class DataStoreAppSettings(
     override val themeMode: Flow<ThemeMode> =
         store.data.map { prefs -> ThemeMode.entries.firstOrNull { it.name == prefs[THEME_MODE] } ?: ThemeMode.SYSTEM }
 
+    override val lastCharacterId: Flow<String?> = store.data.map { it[LAST_CHARACTER] }
+
+    override suspend fun setLastCharacterId(id: String?) {
+        store.edit { if (id == null) it.remove(LAST_CHARACTER) else it[LAST_CHARACTER] = id }
+    }
+
     override suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[THEME_MODE] = mode.name }
     }
@@ -31,6 +37,7 @@ class DataStoreAppSettings(
     private companion object {
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val LAST_CHARACTER = stringPreferencesKey("last_character_id")
     }
 }
 
