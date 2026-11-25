@@ -25,6 +25,7 @@ never been built (no Xcode was available), see `docs/decisions.md` ADR-017 and `
 - [docs/data-model/README.md](docs/data-model/README.md) — data schema spec.
 - [docs/data-model/examples/](docs/data-model/examples) — reference content and character JSON.
 - [docs/research.md](docs/research.md) — open content sources and licensing notes.
+- [docs/BACKLOG.md](docs/BACKLOG.md) — improvements after the MVP.
 
 Check the reference engine prototype:
 

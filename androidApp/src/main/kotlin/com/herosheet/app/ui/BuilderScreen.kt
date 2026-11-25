@@ -49,7 +49,12 @@ fun BuilderScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.createdId) { state.createdId?.let(onCreated) }
+    LaunchedEffect(state.createdId) {
+        state.createdId?.let { id ->
+            viewModel.consumeCreated()
+            onCreated(id)
+        }
+    }
     LaunchedEffect(state.message) {
         state.message?.let {
             snackbar.showSnackbar(it)

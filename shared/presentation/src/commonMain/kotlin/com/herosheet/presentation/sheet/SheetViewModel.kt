@@ -144,11 +144,24 @@ class SheetViewModel(
     private val lock = Mutex()
 
     init {
+        reload()
+    }
+
+    /**
+     * Re-reads the character from storage. The screen calls this every time it is shown: on Android the view model
+     * outlives the screen, so the copy in memory may be stale or the character may have been deleted meanwhile.
+     */
+    fun reload() {
         viewModelScope.launch {
-            val c = characters.get(characterId)
-            if (c == null) mutable.update { it.copy(loading = false, notFound = true) } else publish(c, save = false)
+            lock.withLock {
+                val c = characters.get(characterId)
+                if (c == null) markDeleted() else publish(c, save = false)
+            }
         }
     }
+
+    private fun markDeleted() =
+        mutable.update { it.copy(loading = false, notFound = true, character = null, sheet = null) }
 
     // --- Main tab ---
 
@@ -359,7 +372,11 @@ class SheetViewModel(
     }
 
     private suspend fun publish(character: Character, save: Boolean) {
-        if (save) characters.save(character)
+        if (save) {
+            // Never write back a character that was deleted while this sheet was not on screen.
+            if (characters.get(character.id) == null) return markDeleted()
+            characters.save(character)
+        }
         val index = content.loadIndex(character.packs)
         try {
             val sheet = withContext(Dispatchers.Default) { CharacterEngine(index).compute(character) }

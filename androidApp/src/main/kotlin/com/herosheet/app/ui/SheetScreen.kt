@@ -52,6 +52,8 @@ fun SheetScreen(
     var showLongRest by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     BackHandler(onBack = onBack)
+    // The view model is kept per character for the whole activity; reload so a stale or deleted copy is never shown.
+    LaunchedEffect(characterId) { viewModel.reload() }
     LaunchedEffect(state.message) {
         state.message?.let {
             snackbar.showSnackbar(it)

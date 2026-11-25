@@ -197,6 +197,15 @@ class BuilderViewModel(
 
     fun clearMessage() = mutable.update { it.copy(message = null) }
 
+    /**
+     * Called once the screen has navigated to the created character. Starts a fresh draft, so the next
+     * "New character" does not jump straight back to that character (the view model outlives the screen on Android).
+     */
+    fun consumeCreated() {
+        mutable.update { BuilderUiState(classes = it.classes, species = it.species, backgrounds = it.backgrounds) }
+        viewModelScope.launch { refresh() }
+    }
+
     fun finish() {
         val s = mutable.value
         s.stepErrors.entries.firstOrNull { it.value != null }?.let { (step, error) ->
