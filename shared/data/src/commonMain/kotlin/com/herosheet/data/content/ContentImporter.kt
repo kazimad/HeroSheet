@@ -41,7 +41,11 @@ class ContentImporter(
     suspend fun importPack(packId: String): ImportResult {
         val pack = HeroSheetJson.decodeFromString(ContentPack.serializer(), source.read(packId, "pack.json"))
         val existing = dao.pack(pack.id)
-        if (existing != null && existing.version == pack.version) return ImportResult.UNCHANGED
+        val translations = readTranslations(packId)
+        if (existing != null && existing.version == pack.version) {
+            // Translations are not part of the pack version (the pipeline regenerates the pack without them).
+            return if (syncTranslations(pack, translations)) ImportResult.IMPORTED else ImportResult.UNCHANGED
+        }
 
         val files = pack.files.associateWith { source.read(packId, it) }
         // Validate with the same loader the app uses; a broken pack must never reach the database.
@@ -52,9 +56,42 @@ class ContentImporter(
             )
         }
 
-        install(pack, files, index.entities.values, existing?.enabled ?: true)
+        install(pack, files, index.entities.values, existing?.enabled ?: true, translations)
         return ImportResult.IMPORTED
     }
+
+    /** Valid translation files of a bundled pack by language (ADR-030); a broken one is skipped, not fatal. */
+    private suspend fun readTranslations(packId: String): Map<String, String> =
+        ContentTranslation.languages
+            .mapNotNull { lang ->
+                val text = source.readOrNull(packId, ContentTranslation.path(lang)) ?: return@mapNotNull null
+                runCatching { ContentTranslation.parse(text) }.getOrNull() ?: return@mapNotNull null
+                lang to text
+            }.toMap()
+
+    /** Brings the stored translations of an unchanged pack up to date; true when something changed. */
+    private suspend fun syncTranslations(pack: ContentPack, translations: Map<String, String>): Boolean {
+        var changed = false
+        for (lang in ContentTranslation.languages) {
+            val id = ContentTranslation.rowId(pack.id, lang)
+            val stored = dao.entity(id)?.json
+            val text = translations[lang]
+            if (stored == text) continue
+            changed = true
+            if (text == null) dao.deleteEntity(id) else dao.insertEntities(listOf(translationRow(pack, lang, text)))
+        }
+        return changed
+    }
+
+    private fun translationRow(pack: ContentPack, language: String, json: String) =
+        ContentEntity(
+            ContentTranslation.rowId(pack.id, language),
+            pack.id,
+            ContentTranslation.TYPE,
+            language,
+            pack.ruleset,
+            json,
+        )
 
     /** Writes an already validated pack. Patches are stored as rows (ADR-013). */
     internal suspend fun install(
@@ -62,6 +99,7 @@ class ContentImporter(
         files: Map<String, String>,
         entities: Collection<Entity>,
         enabled: Boolean,
+        translations: Map<String, String> = emptyMap(),
     ) {
         val own = entities.filter { it.id.startsWith("${pack.id}:") }
         val rows = mutableListOf<ContentEntity>()
@@ -96,6 +134,7 @@ class ContentImporter(
             }
             check(path.isNotEmpty())
         }
+        translations.forEach { (lang, json) -> rows += translationRow(pack, lang, json) }
 
         val spells =
             own.filterIsInstance<SpellDef>().map {

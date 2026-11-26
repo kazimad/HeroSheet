@@ -264,7 +264,7 @@ Supersedes the "English only" rule of `AGENT_PROMPT.md` for the UI (decided by t
   names, conditions, damage types, spell schools, sizes, creature types, item and feat categories, weapon properties and
   masteries, armor/weapon training, coins, recharge, units (ft -> фт.), casting time and duration. Content from packs
   (spell, class, species, background, feature and item names and descriptions, choice prompts, condition rules text)
-  stays English. Stored data does not change: conditions are still stored by their English names, choices by ids.
+  stays English. *Superseded for pack content by ADR-030: content now follows the UI language too.* Stored data does not change: conditions are still stored by their English names, choices by ids.
 - **Language:** the system language (on Android 13+ also the per-app language; `generateLocaleConfig`), unless the
   in-app override in Settings picks English or Russian (`AppSettings.language`, null = system). Unsupported system
   languages get English. Android applies the override by giving the composition a context with localized resources
@@ -284,3 +284,29 @@ Supersedes the "English only" rule of `AGENT_PROMPT.md` for the UI (decided by t
 - Russian terminology follows the established Russian 5e translation (Сила, Ловкость, Внимательность, Сбитый с ног, КД,
   Сл, к20). Not translated: the app name, dice notation inside content (`8d6`), spell components (V, S, M).
 
+## ADR-030: Pack content in the UI language
+
+Extends ADR-029 (decided by the owner, 2026-11-26: "all content changes with the app language").
+
+- **What is translated:** the text fields of pack content — `name`, `description`, `text`, `prompt`, `higherLevels` and
+  `condition` (reaction trigger) — at any depth of an entity or patch. Ids, slugs, dice, formulas and numbers never.
+  Stored characters keep ids, so a language switch changes what is shown, not what is saved.
+- **Format:** a translation is a flat JSON object from the English text to the translation, one per pack and language:
+  `<pack>/i18n/<lang>.json` for bundled packs, `"translations": {"ru": {...}}` inside an imported bundle. Text without an
+  entry, or whose English text changed, stays English (no stale translations). Keyed by text rather than by entity path,
+  so identical texts (class boilerplate, condition names) are translated once and the pipeline output needs no changes.
+  Rejected: the per-entity `i18n` field of the data-model spec (would have to be generated into every content file and
+  kept in sync by the pipeline).
+- **Storage and loading:** the importer stores each translation as an `entities` row of type `i18n` (no schema change)
+  and refreshes it even when the pack version is unchanged (the pipeline's version hash does not cover `i18n/`, and it
+  keeps that folder when it regenerates a pack). `RoomContentRepository` applies the dictionary of the current
+  `ContentLanguage` while building the index, so the engine, builder, sheet, list and compendium all see translated
+  entities; the index cache is keyed by packs and language.
+- **Language plumbing:** `ContentLanguage` (domain, a `StateFlow<AppLanguage>`) is set by the platform to the language
+  it resolved (Android `ProvideAppLanguage`, iOS `SharedFactory.setContentLanguage`). View models that hold content
+  reload when it changes (sheet, builder keeping its draft, character list, compendium keeping the open page).
+- **SRD Russian:** `shared/data/content/srd-2024/i18n/ru.json` translates every text of the SRD 5.2.1 pack (CC-BY-4.0
+  allows translation; attribution is unchanged). Terms match `RuStrings` (conditions, damage types, «долгий отдых»);
+  dice in prose use the Russian «к» (`2к6`), structured dice fields stay `2d6`. A test fails when a pack text has no
+  translation, so regenerating the SRD flags new or changed text.
+- Private packs can carry their own translations in the bundle; none are written for them.

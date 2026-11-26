@@ -61,12 +61,12 @@ val presentationModule: Module =
         single { ContentBootstrap(get()) }
         viewModel { StartupViewModel(get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
-        viewModel { CharactersViewModel(get(), get(), get(), get()) }
-        viewModel { CompendiumViewModel(get(), get()) }
+        viewModel { CharactersViewModel(get(), get(), get(), get(), get()) }
+        viewModel { CompendiumViewModel(get(), get(), get()) }
         viewModel { PacksViewModel(get()) }
-        viewModel { BuilderViewModel(get(), get(), get(), get(), get()) }
+        viewModel { BuilderViewModel(get(), get(), get(), get(), get(), language = get()) }
         viewModel { (id: String) ->
-            SheetViewModel(id, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+            SheetViewModel(id, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), language = get())
         }
     }
 

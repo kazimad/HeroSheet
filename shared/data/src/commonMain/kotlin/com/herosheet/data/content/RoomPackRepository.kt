@@ -158,7 +158,20 @@ class RoomPackRepository(
         index.problems.forEach { errors += it }
         if (errors.isNotEmpty()) return reject()
 
-        importer.install(pack, mapOf(BUNDLE_FILE to body), index.entities.values, existing?.enabled ?: true)
+        // Optional translations of the pack's text by language (ADR-030): {"ru": {"English text": "Перевод"}}.
+        val translations =
+            (obj["translations"] as? JsonObject)
+                .orEmpty()
+                .filterKeys { it in ContentTranslation.languages }
+                .mapNotNull { (lang, dict) -> (dict as? JsonObject)?.let { lang to it.toString() } }
+                .toMap()
+        importer.install(
+            pack,
+            mapOf(BUNDLE_FILE to body),
+            index.entities.values,
+            existing?.enabled ?: true,
+            translations,
+        )
         content.invalidate()
         return PackImportResult.Imported(
             id,

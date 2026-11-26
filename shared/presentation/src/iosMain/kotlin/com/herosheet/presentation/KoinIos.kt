@@ -8,6 +8,8 @@ import com.herosheet.presentation.content.ContentBootstrap
 import com.herosheet.presentation.settings.PacksViewModel
 import com.herosheet.presentation.sheet.SheetViewModel
 import com.herosheet.presentation.startup.StartupViewModel
+import com.herosheet.domain.settings.AppLanguage
+import com.herosheet.domain.settings.ContentLanguage
 import org.koin.core.parameter.parametersOf
 import com.herosheet.presentation.di.loadSharedModules
 import com.herosheet.presentation.settings.SettingsViewModel
@@ -49,4 +51,7 @@ object SharedFactory : KoinComponent {
     fun settingsViewModel(): SettingsViewModel = get()
 
     fun startupViewModel(): StartupViewModel = get()
+
+    /** Pack content follows the UI language (ADR-030); the app calls this with the language it resolved. */
+    fun setContentLanguage(tag: String) = get<ContentLanguage>().set(AppLanguage.fromTag(tag))
 }

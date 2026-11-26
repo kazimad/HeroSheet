@@ -13,11 +13,13 @@ import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SubclassDef
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.repository.PackRepository
+import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.presentation.i18n.EnStrings
 import com.herosheet.presentation.i18n.Strings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -74,6 +76,7 @@ data class CompendiumUiState(
 class CompendiumViewModel(
     private val content: ContentRepository,
     private val packs: PackRepository,
+    private val language: ContentLanguage = ContentLanguage(),
 ) : ViewModel() {
     private val mutable = MutableStateFlow(CompendiumUiState())
     val state: StateFlow<CompendiumUiState> = mutable
@@ -92,6 +95,14 @@ class CompendiumViewModel(
     }
 
     init {
+        // Content text follows the UI language (ADR-030): reload it, keeping the open page.
+        viewModelScope.launch {
+            language.current.drop(1).collect {
+                index = content.loadIndex(packs.enabledPackIds())
+                refresh()
+                detailId?.let(::open)
+            }
+        }
         // Reload when packs are switched, imported or removed.
         viewModelScope.launch {
             packs

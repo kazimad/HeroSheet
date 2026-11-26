@@ -30,6 +30,12 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    // The in-app language switch needs every language's resources on the device, not only the system one's.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 dependencies {

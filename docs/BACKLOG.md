@@ -24,7 +24,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | todo |
 | [B-021](#b-021-lantern-visual-redesign) | Lantern visual redesign (theme, combat strip, HP keypad, spells, list) | P2 | in progress (Android screens done; font, iOS and smaller items open) |
 | [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
-| [B-023](#b-023-russian-ui-language) | Russian UI language (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
+| [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
 
 ---
 
@@ -272,7 +272,9 @@ features and items), the total, other speeds, and conditional modifiers that are
   method buttons (Standard Array / Point Buy / Rolled) broke "Стандартный" mid-word (now sized to their labels and
   wrapping); the ability-increase stepper overlapped "Телосложение" (now moves under the name when it does not fit);
   the engine's own texts "Choose your size" and "Class proficiencies" are translated (`Strings.engineText`).
-- [ ] Open: at font scale 2.0 the "Врем. хиты" segment of the HP keypad is cut to "Врем.". Choice prompts and option
-  names from packs ("Choose 1 skill", class and background names) stay English by design — a Russian content pack
-  would need the `i18n` fields of the spec.
+- [ ] Open: at font scale 2.0 the "Врем. хиты" segment of the HP keypad is cut to "Врем.".
+- [x] Pack content in Russian too (ADR-030): per-pack translation `srd-2024/i18n/ru.json` covering every SRD text
+  (classes, subclasses, species, backgrounds, feats, items, spells, conditions), applied when the content index is
+  built; screens reload on a language switch. `ContentTranslationTest` fails on untranslated SRD text.
+- [ ] Private packs (`content/private`) have no Russian translation; a bundle can carry one under `"translations"`.
 

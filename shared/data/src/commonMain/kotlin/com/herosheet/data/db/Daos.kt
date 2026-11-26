@@ -36,8 +36,18 @@ interface CharacterDao {
 
 @Dao
 abstract class ContentDao {
-    @Query("SELECT * FROM entities WHERE pack_id IN (:packIds)")
+    /** Entities and patches of the packs; translations (type `i18n`, ADR-030) are read with [translationsOf]. */
+    @Query("SELECT * FROM entities WHERE pack_id IN (:packIds) AND type != 'i18n'")
     abstract suspend fun entitiesOf(packIds: List<String>): List<ContentEntity>
+
+    @Query("SELECT * FROM entities WHERE pack_id IN (:packIds) AND type = 'i18n' AND name = :language")
+    abstract suspend fun translationsOf(packIds: List<String>, language: String): List<ContentEntity>
+
+    @Query("SELECT * FROM entities WHERE id = :id")
+    abstract suspend fun entity(id: String): ContentEntity?
+
+    @Query("DELETE FROM entities WHERE id = :id")
+    abstract suspend fun deleteEntity(id: String)
 
     @Query(
         "SELECT COUNT(*) FROM entities WHERE type = :type AND pack_id IN (SELECT id FROM content_packs WHERE enabled = 1)",
@@ -86,7 +96,7 @@ abstract class ContentDao {
     @Query("SELECT * FROM content_packs ORDER BY private, name")
     abstract fun observePacks(): Flow<List<ContentPackEntity>>
 
-    @Query("SELECT pack_id, COUNT(*) AS n FROM entities WHERE type != 'patch' GROUP BY pack_id")
+    @Query("SELECT pack_id, COUNT(*) AS n FROM entities WHERE type NOT IN ('patch', 'i18n') GROUP BY pack_id")
     abstract fun observeEntityCounts(): Flow<List<PackCount>>
 
     @Query("DELETE FROM content_packs WHERE id = :id")

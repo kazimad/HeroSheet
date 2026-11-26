@@ -18,6 +18,7 @@ import com.herosheet.domain.model.SpeciesDef
 import com.herosheet.domain.repository.CharacterRepository
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.repository.PackRepository
+import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.domain.usecase.AbilityScoreRules
 import com.herosheet.domain.usecase.ApplyChoice
 import com.herosheet.domain.usecase.CharacterDraft
@@ -99,6 +100,7 @@ class BuilderViewModel(
     private val characters: CharacterRepository,
     private val createCharacter: CreateCharacter,
     private val applyChoice: ApplyChoice,
+    private val language: ContentLanguage = ContentLanguage(),
 ) : ViewModel() {
     private val mutable = MutableStateFlow(BuilderUiState())
     val state: StateFlow<BuilderUiState> = mutable
@@ -107,21 +109,24 @@ class BuilderViewModel(
     private var packIds: List<String> = emptyList()
 
     init {
-        viewModelScope.launch {
-            packIds = packs.enabledPackIds()
-            index = content.loadIndex(packIds)
-            val sorted = { list: List<com.herosheet.domain.model.Entity> ->
-                list.sortedBy { it.name }.map { ChoiceOption(it.id, it.name) }
-            }
-            mutable.update {
-                it.copy(
-                    classes = sorted(index.all<ClassDef>()),
-                    species = sorted(index.all<SpeciesDef>()),
-                    backgrounds = sorted(index.all<BackgroundDef>()),
-                )
-            }
-            refresh()
+        // Loads the content, and again in the new language when the UI language changes (ADR-030); the draft keeps ids.
+        viewModelScope.launch { language.current.collect { loadContent() } }
+    }
+
+    private suspend fun loadContent() {
+        packIds = packs.enabledPackIds()
+        index = content.loadIndex(packIds)
+        val sorted = { list: List<com.herosheet.domain.model.Entity> ->
+            list.sortedBy { it.name }.map { ChoiceOption(it.id, it.name) }
         }
+        mutable.update {
+            it.copy(
+                classes = sorted(index.all<ClassDef>()),
+                species = sorted(index.all<SpeciesDef>()),
+                backgrounds = sorted(index.all<BackgroundDef>()),
+            )
+        }
+        refresh()
     }
 
     fun selectClass(id: String) = edit { it.copy(classId = id, choices = emptyMap(), equipment = emptyMap()) }

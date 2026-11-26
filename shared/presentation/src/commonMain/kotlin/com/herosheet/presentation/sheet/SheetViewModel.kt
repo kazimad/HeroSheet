@@ -15,6 +15,7 @@ import com.herosheet.domain.model.InventoryEntry
 import com.herosheet.domain.model.ItemDef
 import com.herosheet.domain.repository.CharacterRepository
 import com.herosheet.domain.repository.ContentRepository
+import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.domain.usecase.ApplyChoice
 import com.herosheet.domain.usecase.ChangeHp
 import com.herosheet.domain.usecase.HitDieRoll
@@ -30,6 +31,7 @@ import com.herosheet.presentation.i18n.toUiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -144,6 +146,7 @@ class SheetViewModel(
     private val levelUp: LevelUp,
     private val prepareSpells: PrepareSpells,
     private val random: Random = Random.Default,
+    language: ContentLanguage = ContentLanguage(),
 ) : ViewModel() {
     private val mutable = MutableStateFlow(SheetUiState())
     val state: StateFlow<SheetUiState> = mutable
@@ -151,6 +154,8 @@ class SheetViewModel(
 
     init {
         reload()
+        // Content text follows the UI language (ADR-030): rebuild the sheet in the new language.
+        viewModelScope.launch { language.current.drop(1).collect { reload() } }
     }
 
     /**

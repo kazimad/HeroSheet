@@ -20,7 +20,11 @@ struct HeroSheetApp: App {
     var body: some Scene {
         WindowGroup {
             // The in-app language override (ADR-029): set before the views read it, and rebuild them when it changes.
-            let _ = { L10n.overrideTag = settings.state.language?.tag }()
+            let _ = {
+                L10n.overrideTag = settings.state.language?.tag
+                // Pack content (names, descriptions) follows the same language (ADR-030).
+                SharedFactory.shared.setContentLanguage(tag: L10n.languageCode)
+            }()
             ContentView()
                 .id(settings.state.language?.tag ?? "system")
                 .preferredColorScheme(colorScheme(for: settings.state.themeMode))

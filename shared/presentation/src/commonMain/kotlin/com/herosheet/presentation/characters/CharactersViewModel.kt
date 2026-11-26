@@ -7,6 +7,7 @@ import com.herosheet.domain.model.SpeciesDef
 import com.herosheet.domain.repository.CharacterRepository
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.settings.AppSettings
+import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.domain.usecase.DuplicateCharacter
 import com.herosheet.presentation.sheet.classLine
 import kotlinx.coroutines.Dispatchers
@@ -39,9 +40,11 @@ class CharactersViewModel(
     private val content: ContentRepository,
     private val duplicateCharacter: DuplicateCharacter,
     private val settings: AppSettings,
+    language: ContentLanguage = ContentLanguage(),
 ) : ViewModel() {
     val state: StateFlow<CharactersUiState> =
-        combine(characters.observeAll(), settings.lastCharacterId) { list, lastId ->
+        // The language only changes the content names in the summaries (ADR-030).
+        combine(characters.observeAll(), settings.lastCharacterId, language.current) { list, lastId, _ ->
             val items =
                 list.map { c ->
                     val index = content.loadIndex(c.packs)

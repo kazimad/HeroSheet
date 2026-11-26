@@ -107,7 +107,12 @@ class Pipeline(
                 files = files.keys.toList(),
             )
 
-        outDir.deleteRecursively()
+        // Translations (i18n/, ADR-030) are written by hand, not generated: keep them.
+        outDir
+            .listFiles()
+            .orEmpty()
+            .filter { it.name != "i18n" }
+            .forEach { it.deleteRecursively() }
         files.forEach { (path, body) ->
             File(outDir, path).apply { parentFile.mkdirs() }.writeText(body + "\n")
         }

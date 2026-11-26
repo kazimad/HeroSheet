@@ -11,6 +11,7 @@ import com.herosheet.domain.repository.CharacterRepository
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.repository.PackRepository
 import com.herosheet.domain.settings.AppSettings
+import com.herosheet.domain.settings.ContentLanguage
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -26,5 +27,6 @@ val dataModule: Module =
         single { ContentImporter(get(), get()) }
         single<CharacterRepository> { RoomCharacterRepository(get()) }
         single<PackRepository> { RoomPackRepository(get(), get(), get<ContentRepository>() as RoomContentRepository) }
-        single<ContentRepository> { RoomContentRepository(get()) }
+        single { ContentLanguage() }
+        single<ContentRepository> { RoomContentRepository(get(), get()) }
     }

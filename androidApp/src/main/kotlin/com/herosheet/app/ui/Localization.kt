@@ -14,11 +14,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import com.herosheet.domain.settings.AppLanguage
+import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.presentation.i18n.EnStrings
 import com.herosheet.presentation.i18n.Strings
 import com.herosheet.presentation.i18n.UiText
 import com.herosheet.presentation.i18n.refName
 import com.herosheet.presentation.i18n.stringsFor
+import org.koin.core.context.GlobalContext
 import java.util.Locale
 
 /** Shared-layer strings and game terms in the UI language (ADR-029). Android resources follow the same language. */
@@ -57,6 +59,11 @@ fun ProvideAppLanguage(
         }
     val config = localized?.second ?: baseConfig
     val language = override ?: AppLanguage.fromTag(config.locales[0]?.toLanguageTag())
+    // Pack content follows the same language (ADR-030). Set while composing, so the screens below load it right away.
+    remember(language) {
+        GlobalContext.getOrNull()?.getOrNull<ContentLanguage>()?.set(language)
+        language
+    }
     // One provider call in both cases: switching the override must not change the shape of the tree, or every
     // remembered (and saveable) state below would be reset.
     CompositionLocalProvider(
