@@ -23,28 +23,37 @@ import com.herosheet.domain.usecase.ApplyChoice
 import com.herosheet.domain.usecase.CharacterDraft
 import com.herosheet.domain.usecase.CreateCharacter
 import com.herosheet.domain.usecase.toProvisional
+import com.herosheet.presentation.i18n.Strings
+import com.herosheet.presentation.i18n.UiText
+import com.herosheet.presentation.i18n.engineText
+import com.herosheet.presentation.i18n.toUiText
+import com.herosheet.presentation.i18n.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-enum class BuilderStep(
-    val title: String,
-) {
-    CLASS("Class"),
-    SPECIES("Species"),
-    BACKGROUND("Background"),
-    ABILITIES("Ability Scores"),
-    CHOICES("Choices"),
-    EQUIPMENT("Equipment"),
-    DETAILS("Name & details"),
+/** Placeholder species / background id while the Class step computes the class on its own. */
+private const val NOT_CHOSEN = "builder:not-chosen"
+
+enum class BuilderStep {
+    CLASS,
+    SPECIES,
+    BACKGROUND,
+    ABILITIES,
+    CHOICES,
+    EQUIPMENT,
+    DETAILS,
+    ;
+
+    fun title(strings: Strings): String = strings.builderStep(this)
 }
 
 data class EquipmentChoiceUi(
     val key: String,
     val owner: String,
-    val options: List<String>,
+    val options: List<UiText>,
     val selected: Int,
 )
 
@@ -63,20 +72,22 @@ data class BuilderUiState(
     val backgrounds: List<ChoiceOption> = emptyList(),
     /** The background's own choices (its ability score increase). */
     val backgroundChoices: List<ChoiceInfo> = emptyList(),
+    /** Subclass choices of the chosen class (classes that pick a subclass at level 1); shown on the Class step. */
+    val classChoices: List<ChoiceInfo> = emptyList(),
     /** Class, species and feat choices. */
     val otherChoices: List<ChoiceInfo> = emptyList(),
     val equipment: List<EquipmentChoiceUi> = emptyList(),
     val pointBuyRemaining: Int? = null,
     /** Per step: null = valid, otherwise what is missing. */
-    val stepErrors: Map<BuilderStep, String?> = emptyMap(),
-    val message: String? = null,
+    val stepErrors: Map<BuilderStep, UiText?> = emptyMap(),
+    val message: UiText? = null,
     val saving: Boolean = false,
     val createdId: String? = null,
 ) {
     val canAdvance: Boolean get() = stepErrors[step] == null
 
     /** What is missing on the current step, or null. */
-    val currentError: String? get() = stepErrors[step]
+    val currentError: UiText? get() = stepErrors[step]
 
     val scoreRows: List<ScoreRow>
         get() = Ability.entries.map { ScoreRow(it, draft.scores[it] ?: 10) }
@@ -115,13 +126,13 @@ class BuilderViewModel(
 
     fun selectClass(id: String) = edit { it.copy(classId = id, choices = emptyMap(), equipment = emptyMap()) }
 
-    fun selectSpecies(id: String) = edit { it.copy(speciesId = id, choices = emptyMap()) }
+    fun selectSpecies(id: String) = edit { it.copy(speciesId = id, choices = classChoicesOf(it)) }
 
     fun selectBackground(id: String) =
         edit {
             it.copy(
                 backgroundId = id,
-                choices = emptyMap(),
+                choices = classChoicesOf(it),
                 equipment = it.equipment.filterKeys { k -> !k.startsWith("background") },
             )
         }
@@ -241,9 +252,18 @@ class BuilderViewModel(
                     characters.save(result.value)
                     mutable.update { it.copy(saving = false, createdId = result.value.id) }
                 }
-                is AppResult.Failure -> mutable.update { it.copy(saving = false, message = result.error.message) }
+                is AppResult.Failure -> mutable.update { it.copy(saving = false, message = result.error.toUiText()) }
             }
         }
+    }
+
+    /** The subclass picked on the Class step survives a later change of species or background. */
+    private fun classChoicesOf(draft: CharacterDraft): Map<String, List<String>> {
+        val keys =
+            mutable.value.classChoices
+                .map { it.key }
+                .toSet()
+        return draft.choices.filterKeys { it in keys }
     }
 
     private fun edit(change: (CharacterDraft) -> CharacterDraft) {
@@ -255,9 +275,25 @@ class BuilderViewModel(
         val draft = mutable.value.draft
         val provisional = draft.toProvisional("draft", packIds)
         val sheet: CharacterSheet? = provisional?.let { CharacterEngine(index).compute(it) }
+        // The subclass is picked on the Class step, before species and background exist: compute the class alone, with
+        // placeholders the engine reports as unresolved and otherwise ignores.
+        val classSheet =
+            sheet ?: draft.classId?.let {
+                draft
+                    .copy(speciesId = draft.speciesId ?: NOT_CHOSEN, backgroundId = draft.backgroundId ?: NOT_CHOSEN)
+                    .toProvisional("draft", packIds)
+                    ?.let { c -> CharacterEngine(index).compute(c) }
+            }
+        val classChoices = classSheet?.choices.orEmpty().filter { it.kind == "subclass" }
+        val classKeys = classChoices.map { it.key }.toSet()
+        val classPending = classSheet?.pendingChoices.orEmpty().filter { it.key in classKeys }
         val bgId = draft.backgroundId
-        val (bgChoices, others) = sheet?.choices.orEmpty().partition { bgId != null && it.key.startsWith("$bgId#") }
-        val pending = sheet?.pendingChoices.orEmpty()
+        val (bgChoices, others) =
+            sheet?.choices.orEmpty().filter { it.key !in classKeys }.partition {
+                bgId != null &&
+                    it.key.startsWith("$bgId#")
+            }
+        val pending = sheet?.pendingChoices.orEmpty().filter { it.key !in classKeys }
         val bgPending = pending.filter { bgId != null && it.key.startsWith("$bgId#") }
         val otherPending = pending - bgPending.toSet()
 
@@ -269,29 +305,37 @@ class BuilderViewModel(
 
         val errors =
             mapOf(
-                BuilderStep.CLASS to if (draft.classId == null) "Choose a class." else null,
-                BuilderStep.SPECIES to if (draft.speciesId == null) "Choose a species." else null,
-                BuilderStep.BACKGROUND to
+                BuilderStep.CLASS to
                     when {
-                        draft.backgroundId == null -> "Choose a background."
-                        bgPending.isNotEmpty() -> "Needs decision: ${bgPending.joinToString { it.prompt }}"
+                        draft.classId == null -> uiText("chooseClass") { it.chooseClass }
+                        classPending.isNotEmpty() -> needsDecision(classPending.map { it.prompt })
                         else -> null
                     },
-                BuilderStep.ABILITIES to AbilityScoreRules.validate(draft.method, draft.scores, draft.rolledValues),
+                BuilderStep.SPECIES to
+                    if (draft.speciesId == null) uiText("chooseSpecies") { it.chooseSpecies } else null,
+                BuilderStep.BACKGROUND to
+                    when {
+                        draft.backgroundId == null -> uiText("chooseBackground") { it.chooseBackground }
+                        bgPending.isNotEmpty() -> needsDecision(bgPending.map { it.prompt })
+                        else -> null
+                    },
+                BuilderStep.ABILITIES to
+                    AbilityScoreRules.problem(draft.method, draft.scores, draft.rolledValues)?.let { p ->
+                        uiText("ability:$p") { it.abilityProblem(p) }
+                    },
                 BuilderStep.CHOICES to
                     if (otherPending.isNotEmpty()) {
-                        "Needs decision: ${otherPending.joinToString {
-                            it.prompt
-                        }}"
+                        needsDecision(otherPending.map { it.prompt })
                     } else {
                         null
                     },
                 BuilderStep.EQUIPMENT to null,
-                BuilderStep.DETAILS to if (draft.name.isBlank()) "Give the character a name." else null,
+                BuilderStep.DETAILS to if (draft.name.isBlank()) uiText("giveName") { it.giveName } else null,
             )
         mutable.update {
             it.copy(
                 backgroundChoices = bgChoices,
+                classChoices = classChoices,
                 otherChoices = others,
                 equipment = equipment,
                 pointBuyRemaining =
@@ -320,14 +364,20 @@ class BuilderViewModel(
                 owner = owner,
                 options =
                     choice.options.map { o ->
-                        val parts =
+                        val items =
                             o.items.map { item ->
                                 val name = index[item.id]?.name ?: item.id.substringAfterLast('/')
                                 if (item.qty > 1) "$name ×${item.qty}" else name
-                            } + listOfNotNull(o.gold?.let { "$it gp" })
-                        "${o.label}: ${parts.joinToString().ifEmpty { "nothing" }}"
+                            }
+                        uiText("equipment:${o.label}:$items:${o.gold}") { s ->
+                            val parts = items + listOfNotNull(o.gold?.let { "$it ${s.coinAbbr("gp")}" })
+                            "${o.label}: ${parts.joinToString().ifEmpty { s.nothing }}"
+                        }
                     },
                 selected = draft.equipment[key] ?: 0,
             )
         }
 }
+
+private fun needsDecision(prompts: List<String>): UiText =
+    uiText("needsDecision:$prompts") { s -> s.needsDecision(prompts.joinToString { s.engineText(it) }) }

@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +42,7 @@ import com.herosheet.presentation.sheet.SheetViewModel
 
 private const val STRIP_COLLAPSE_PX = 240
 
-private val TABS = listOf("Main", "Actions", "Spells", "Features", "Inventory", "Notes")
+private val TABS = listOf(R.string.tab_main, R.string.tab_actions, R.string.tab_spells, R.string.tab_features, R.string.tab_inventory, R.string.tab_notes)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,9 +72,10 @@ fun SheetScreen(
     BackHandler(enabled = onBack != null) { onBack?.invoke() }
     // The view model is kept per character for the whole activity; reload so a stale or deleted copy is never shown.
     LaunchedEffect(characterId) { viewModel.reload() }
+    val strings = strings
     LaunchedEffect(state.message) {
         state.message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showSnackbar(it.resolve(strings))
             viewModel.clearMessage()
         }
     }
@@ -81,11 +84,11 @@ fun SheetScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(character?.name ?: "Character") },
+                title = { Text(character?.name ?: stringResource(R.string.character)) },
                 navigationIcon = { onBack?.let { BackIconButton(it) } },
                 actions = {
                     val pending = sheet?.pendingChoices?.size ?: 0
-                    if (pending > 0) TextButton({ showChoices = true }) { Text("Needs decision ($pending)", color = MaterialTheme.colorScheme.error) }
+                    if (pending > 0) TextButton({ showChoices = true }) { Text(stringResource(R.string.needs_decision_count, pending), color = MaterialTheme.colorScheme.error) }
                 },
             )
         },
@@ -93,8 +96,8 @@ fun SheetScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             when {
-                state.notFound -> Text("This character no longer exists.", Modifier.padding(16.dp))
-                sheet == null || character == null -> Text("Loading…", Modifier.padding(16.dp))
+                state.notFound -> Text(stringResource(R.string.character_gone), Modifier.padding(16.dp))
+                sheet == null || character == null -> Text(stringResource(R.string.loading), Modifier.padding(16.dp))
                 else -> {
                     val tabContent: @Composable (Int) -> Unit = { t ->
                         when (t) {
@@ -122,7 +125,7 @@ fun SheetScreen(
                                     Column(Modifier.fillMaxSize()) {
                                         ScrollableTabRow(selectedTabIndex = right - 1, edgePadding = 8.dp) {
                                             TABS.drop(1).forEachIndexed { i, t ->
-                                                Tab(selected = right == i + 1, onClick = { tab = i + 1 }, text = { Text(t) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Tab(selected = right == i + 1, onClick = { tab = i + 1 }, text = { Text(stringResource(t)) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
                                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(right) }
@@ -134,7 +137,7 @@ fun SheetScreen(
                             Column(Modifier.fillMaxSize()) {
                                 CombatStrip(state, viewModel, expanded = tab == 0 && !scrolledDown || stripOpened, onExpand = { stripOpened = true })
                                 ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                                    TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                    TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(t)) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 }
                                 Column(Modifier.weight(1f).verticalScroll(contentScroll).padding(16.dp)) { tabContent(tab) }
                             }
@@ -148,17 +151,17 @@ fun SheetScreen(
     if (showChoices && sheet != null) {
         AlertDialog(
             onDismissRequest = { showChoices = false },
-            title = { Text("Choices") },
+            title = { Text(stringResource(R.string.choices)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     val keys = sheet.pendingChoices.map { it.key }.toSet()
                     sheet.choices.filter { it.key in keys }.forEach { info ->
                         ChoicePicker(info) { viewModel.setChoice(info.key, it) }
                     }
-                    if (sheet.pendingChoices.isEmpty()) Text("All decisions are made.")
+                    if (sheet.pendingChoices.isEmpty()) Text(stringResource(R.string.all_decisions_made))
                 }
             },
-            confirmButton = { TextButton({ showChoices = false }) { Text("Done") } },
+            confirmButton = { TextButton({ showChoices = false }) { Text(stringResource(R.string.done)) } },
         )
     }
     if (showLevelUp) LevelUpDialog(state, viewModel) { showLevelUp = false }
@@ -166,10 +169,10 @@ fun SheetScreen(
     if (showLongRest) {
         AlertDialog(
             onDismissRequest = { showLongRest = false },
-            title = { Text("Long Rest") },
-            text = { Text("Restores all HP, spell slots and resources, and regains up to half your Hit Dice.") },
-            confirmButton = { TextButton({ viewModel.takeLongRest(); showLongRest = false }) { Text("Take Long Rest") } },
-            dismissButton = { TextButton({ showLongRest = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.long_rest)) },
+            text = { Text(stringResource(R.string.long_rest_text)) },
+            confirmButton = { TextButton({ viewModel.takeLongRest(); showLongRest = false }) { Text(stringResource(R.string.take_long_rest)) } },
+            dismissButton = { TextButton({ showLongRest = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -188,25 +191,25 @@ private fun LevelUpDialog(
     val total = state.character?.build?.classes?.sumOf { it.level } ?: 0
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Level Up · level ${total + 1}") },
+        title = { Text(stringResource(R.string.level_up_title, total + 1)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (total >= 20) Text("Already at level 20.")
+                if (total >= 20) Text(stringResource(R.string.already_level_20))
                 classes.forEach { c ->
                     SelectRow(
                         text = c.name,
                         selected = selected?.id == c.id,
                         onClick = { selected = c; roll = null },
-                        supporting = if (c.id in current) "Level ${state.character?.build?.classes?.first { it.classId == c.id }?.level} → next" else "New class (multiclass)",
+                        supporting = if (c.id in current) stringResource(R.string.level_next, state.character?.build?.classes?.first { it.classId == c.id }?.level ?: 0) else stringResource(R.string.new_class_multiclass),
                     )
                 }
                 selected?.let { cls ->
-                    Section("Hit Points") {
-                        SelectRow("Average (${cls.hitDie / 2 + 1})", !useRoll, { useRoll = false })
-                        SelectRow("Roll d${cls.hitDie}${roll?.let { " — rolled $it" } ?: ""}", useRoll, { useRoll = true })
-                        if (useRoll) BigButton("Roll d${cls.hitDie}", { roll = vm.rollDie(cls.hitDie) })
+                    Section(stringResource(R.string.hit_points)) {
+                        SelectRow(stringResource(R.string.hp_average, cls.hitDie / 2 + 1), !useRoll, { useRoll = false })
+                        SelectRow(stringResource(R.string.roll_die, cls.hitDie) + (roll?.let { " — " + stringResource(R.string.rolled_value, it) } ?: ""), useRoll, { useRoll = true })
+                        if (useRoll) BigButton(stringResource(R.string.roll_die, cls.hitDie), { roll = vm.rollDie(cls.hitDie) })
                     }
-                    Text("Con modifier is added automatically. New choices will appear under \"Needs decision\".", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.level_up_hint), style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -217,9 +220,9 @@ private fun LevelUpDialog(
                     vm.levelUp(selected!!.id, if (useRoll) roll else null)
                     onClose()
                 },
-            ) { Text("Level Up") }
+            ) { Text(stringResource(R.string.level_up)) }
         },
-        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -234,24 +237,24 @@ private fun ShortRestDialog(
     val healed = draft.rolls.sumOf { maxOf(0, it.roll + conMod) }
     AlertDialog(
         onDismissRequest = vm::cancelShortRest,
-        title = { Text("Short Rest") },
+        title = { Text(stringResource(R.string.short_rest)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("HP ${state.character?.state?.hp?.current}/${sheet.hpMax}", style = MaterialTheme.typography.titleMedium)
-                Section("Spend Hit Dice") {
+                Text(stringResource(R.string.hp_of, state.character?.state?.hp?.current ?: 0, sheet.hpMax), style = MaterialTheme.typography.titleMedium)
+                Section(stringResource(R.string.spend_hit_dice)) {
                     state.hitDiceLeft().toSortedMap().forEach { (die, left) ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("d$die · $left left")
-                            BigButton("Roll d$die", { vm.rollHitDie(die) }, enabled = left > 0)
+                            Text(stringResource(R.string.hit_die_left, die, left))
+                            BigButton(stringResource(R.string.roll_die, die), { vm.rollHitDie(die) }, enabled = left > 0)
                         }
                     }
                 }
-                draft.rolls.forEach { Text("d${it.die}: ${it.roll} ${signed(conMod)} = ${maxOf(0, it.roll + conMod)} HP") }
-                if (draft.rolls.isNotEmpty()) Text("Total healed: $healed", style = MaterialTheme.typography.titleSmall)
-                Text("Resources that recharge on a Short Rest are restored.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                draft.rolls.forEach { Text(stringResource(R.string.hit_die_roll_line, it.die, it.roll, signed(conMod), maxOf(0, it.roll + conMod))) }
+                if (draft.rolls.isNotEmpty()) Text(stringResource(R.string.total_healed, healed), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.short_rest_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             }
         },
-        confirmButton = { TextButton(vm::finishShortRest) { Text("Finish rest") } },
-        dismissButton = { TextButton(vm::cancelShortRest) { Text("Cancel") } },
+        confirmButton = { TextButton(vm::finishShortRest) { Text(stringResource(R.string.finish_rest)) } },
+        dismissButton = { TextButton(vm::cancelShortRest) { Text(stringResource(R.string.cancel)) } },
     )
 }

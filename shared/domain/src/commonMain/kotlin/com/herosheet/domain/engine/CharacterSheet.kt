@@ -89,6 +89,54 @@ data class ConditionalModifier(
     val sourceId: String,
 )
 
+/** One line of how a derived number is built: "Dexterity modifier +2", "Shield +2", "Manual override 18". */
+data class StatPart(
+    /** English label: a content name (armor, feature, item) or the English text of [term]. */
+    val label: String,
+    val value: Int,
+    val kind: StatPartKind = StatPartKind.ADD,
+    /** Set when the line is an engine term rather than content, so the UI can translate it; [arg] fills it in. */
+    val term: StatTerm? = null,
+    val arg: String? = null,
+)
+
+/** Engine-made breakdown lines (ADR-029). */
+enum class StatTerm {
+    DEX_MODIFIER,
+    DEX_MODIFIER_HEAVY_ARMOR,
+
+    /** arg: the cap, signed ("+2"). */
+    DEX_MODIFIER_MAX,
+    UNARMORED,
+
+    /** arg: the character level. */
+    CHARACTER_LEVEL,
+    DEFAULT_SPEED,
+
+    /** arg: the species name. */
+    SPECIES,
+    MANUAL_OVERRIDE,
+}
+
+enum class StatPartKind {
+    /** The starting value (armor, species speed, DEX for initiative). */
+    BASE,
+
+    /** Added to the total. */
+    ADD,
+
+    /** A manual override: the total is this value, the other parts are ignored. */
+    OVERRIDE,
+}
+
+/** Keys of [CharacterSheet.breakdown]. */
+object StatKeys {
+    const val AC = "ac"
+    const val INITIATIVE = "initiative"
+    const val SPEED = "speed"
+    const val PROFICIENCY = "proficiency"
+}
+
 /** Everything derived from a [com.herosheet.domain.model.Character] plus content. Never stored. */
 data class CharacterSheet(
     val level: Int,
@@ -126,6 +174,8 @@ data class CharacterSheet(
     val warnings: List<String>,
     /** "small", "medium", ...; null while a species with several sizes has no size chosen yet. */
     val size: String? = null,
+    /** How AC, initiative, walking speed and proficiency bonus are built ([StatKeys]); parts add up to the value. */
+    val breakdown: Map<String, List<StatPart>> = emptyMap(),
 ) {
     val resourcesMax: Map<String, Int> get() = resources.associate { it.id to it.max }
 

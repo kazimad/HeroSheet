@@ -19,7 +19,10 @@ struct HeroSheetApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // The in-app language override (ADR-029): set before the views read it, and rebuild them when it changes.
+            let _ = { L10n.overrideTag = settings.state.language?.tag }()
             ContentView()
+                .id(settings.state.language?.tag ?? "system")
                 .preferredColorScheme(colorScheme(for: settings.state.themeMode))
         }
         .onChange(of: scenePhase) { phase in

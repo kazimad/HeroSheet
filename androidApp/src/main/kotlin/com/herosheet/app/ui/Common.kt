@@ -1,5 +1,10 @@
 package com.herosheet.app.ui
 
+import androidx.compose.foundation.layout.FlowRow
+import com.herosheet.presentation.i18n.engineText
+import com.herosheet.presentation.i18n.refName
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -45,7 +50,7 @@ import org.koin.core.parameter.parametersOf
 /** Icon-only "back" button for toolbars. */
 @Composable
 fun BackIconButton(onClick: () -> Unit) {
-    IconButton(onClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+    IconButton(onClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
 }
 
 /** Minimum touch target for table-side use (AGENT_PROMPT: large targets for counters). */
@@ -165,15 +170,16 @@ fun ChoicePicker(
     onChange: (List<String>) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(info.prompt, style = MaterialTheme.typography.titleSmall)
-        Text("${info.picked.size} of ${info.choose} chosen · ${info.sourceName}", style = MaterialTheme.typography.bodySmall)
+        Text(strings.engineText(info.prompt), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.choice_progress, info.picked.size, info.choose, strings.engineText(info.sourceName)), style = MaterialTheme.typography.bodySmall)
         if (info.repeatable) {
             info.options.forEach { option ->
                 val count = info.picked.count { it == option.id }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(option.name, style = MaterialTheme.typography.bodyLarge)
+                // The stepper moves under the name when both do not fit (long names, large fonts) instead of breaking the word.
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.refName(option.id, option.name), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyLarge)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BigButton("−", { onChange(info.picked.removeOne(option.id)) }, enabled = count > 0, description = "Decrease ${option.name}")
+                        BigButton("−", { onChange(info.picked.removeOne(option.id)) }, enabled = count > 0, description = stringResource(R.string.decrease_x, strings.refName(option.id, option.name)))
                         Text("+$count", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
                         // Ability score increases: at most +2 to one score (2024 backgrounds: +2/+1 or +1/+1/+1; ASI feat: +2 or +1/+1).
                         val perOptionMax = if (info.kind == "ability_score") MAX_ABILITY_INCREASE else info.choose
@@ -181,7 +187,7 @@ fun ChoicePicker(
                             "+",
                             { onChange(info.picked + option.id) },
                             enabled = info.picked.size < info.choose && count < perOptionMax,
-                            description = "Increase ${option.name}",
+                            description = stringResource(R.string.increase_x, strings.refName(option.id, option.name)),
                         )
                     }
                 }
@@ -190,7 +196,7 @@ fun ChoicePicker(
             info.options.forEach { option ->
                 val selected = option.id in info.picked
                 SelectRow(
-                    text = option.name,
+                    text = strings.refName(option.id, option.name),
                     selected = selected,
                     radio = info.choose == 1,
                     onClick = {

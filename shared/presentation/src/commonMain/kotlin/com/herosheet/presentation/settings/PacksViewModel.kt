@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.herosheet.domain.repository.PackImportResult
 import com.herosheet.domain.repository.PackInfo
 import com.herosheet.domain.repository.PackRepository
+import com.herosheet.presentation.i18n.UiText
+import com.herosheet.presentation.i18n.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +18,7 @@ import kotlinx.coroutines.launch
 data class PacksUiState(
     val packs: List<PackInfo> = emptyList(),
     /** Last import outcome for the dialog: a success line or the list of errors. */
-    val importMessage: String? = null,
+    val importMessage: UiText? = null,
     val importErrors: List<String> = emptyList(),
     val importing: Boolean = false,
 ) {
@@ -48,10 +50,8 @@ class PacksViewModel(
         viewModelScope.launch {
             when (val r = packs.importBundle(json)) {
                 is PackImportResult.Imported -> {
-                    val verb = if (r.replaced) "Updated" else "Imported"
-                    transient.update {
-                        it.copy(importing = false, importMessage = "$verb \"${r.name}\" (${r.entityCount} entries).")
-                    }
+                    val message = uiText("imported:${r.name}") { it.packImported(r.name, r.entityCount, r.replaced) }
+                    transient.update { it.copy(importing = false, importMessage = message) }
                 }
                 is PackImportResult.Rejected -> transient.update { it.copy(importing = false, importErrors = r.errors) }
             }
@@ -64,14 +64,7 @@ class PacksViewModel(
     fun dismissImportResult() = transient.update { it.copy(importMessage = null, importErrors = emptyList()) }
 }
 
-/** Static text of the About / Legal screen; pack attributions come from the installed packs. */
+/** Static text of the About / Legal screen; the disclaimer and SRD note are in [com.herosheet.presentation.i18n.Strings]. */
 object AboutText {
     const val APP_NAME = "HeroSheet"
-    const val DISCLAIMER =
-        "HeroSheet is an unofficial, offline character sheet for fifth-edition fantasy tabletop role-playing games. " +
-            "It is not affiliated with or endorsed by Wizards of the Coast. Everything stays on your device: " +
-            "the app makes no network requests and collects no analytics."
-    const val SRD_NOTE =
-        "Built-in game content comes from the System Reference Document 5.2.1 under the Creative Commons " +
-            "Attribution 4.0 International License (CC-BY-4.0)."
 }

@@ -44,47 +44,89 @@ object AbilityScoreRules {
     fun pointBuyTotal(scores: Map<Ability, Int>): Int? =
         Ability.entries.sumOf { pointBuyCost(scores[it] ?: return null) ?: return null }
 
+    /** Null when valid, otherwise an English message for the player (see [problem]). */
+    fun validate(method: AbilityMethod, scores: Map<Ability, Int>, rolled: List<Int> = emptyList()): String? =
+        problem(method, scores, rolled)?.message
+
     /**
-     * Null when valid, otherwise a message for the player. For [AbilityMethod.ROLLED], [rolled] are the six dice
-     * results and the scores must use exactly those values (2024: roll six times, then assign the results).
+     * Null when valid, otherwise what is wrong. For [AbilityMethod.ROLLED], [rolled] are the six dice results and the
+     * scores must use exactly those values (2024: roll six times, then assign the results).
      */
-    fun validate(method: AbilityMethod, scores: Map<Ability, Int>, rolled: List<Int> = emptyList()): String? {
+    fun problem(
+        method: AbilityMethod,
+        scores: Map<Ability, Int>,
+        rolled: List<Int> = emptyList(),
+    ): AbilityScoreProblem? {
         if (method == AbilityMethod.ROLLED &&
             rolled.size != Ability.entries.size
         ) {
-            return "Roll your ability scores first."
+            return AbilityScoreProblem.NotRolled
         }
-        if (Ability.entries.any { it !in scores }) return "Set all six ability scores."
+        if (Ability.entries.any { it !in scores }) return AbilityScoreProblem.Incomplete
         return when (method) {
             AbilityMethod.STANDARD_ARRAY ->
                 if (scores.values.sortedDescending() != STANDARD_ARRAY) {
-                    "Use each of ${STANDARD_ARRAY.joinToString(", ")} exactly once."
+                    AbilityScoreProblem.StandardArrayUnused(STANDARD_ARRAY)
                 } else {
                     null
                 }
             AbilityMethod.POINT_BUY -> {
                 val total = pointBuyTotal(scores)
                 when {
-                    total == null -> "Point Buy scores must be between $POINT_BUY_MIN and $POINT_BUY_MAX."
-                    total > POINT_BUY_BUDGET -> "Point Buy costs $total points; the budget is $POINT_BUY_BUDGET."
+                    total == null -> AbilityScoreProblem.OutOfRange(POINT_BUY_MIN, POINT_BUY_MAX, pointBuy = true)
+                    total > POINT_BUY_BUDGET -> AbilityScoreProblem.OverBudget(total, POINT_BUY_BUDGET)
                     else -> null
                 }
             }
             AbilityMethod.ROLLED ->
                 when {
-                    rolled.any { it !in ROLLED_MIN..ROLLED_MAX } ->
-                        "Rolled scores must be between $ROLLED_MIN and $ROLLED_MAX (4d6, drop the lowest)."
+                    rolled.any { it !in ROLLED_MIN..ROLLED_MAX } -> AbilityScoreProblem.BadRoll(ROLLED_MIN, ROLLED_MAX)
                     scores.values.sorted() != rolled.sorted() ->
-                        "Assign each rolled value (${rolled.sortedDescending().joinToString(", ")}) exactly once."
+                        AbilityScoreProblem.RolledUnused(rolled.sortedDescending())
                     else -> null
                 }
             // Older characters entered by hand: only the range of a 4d6-drop-lowest roll is checked.
             AbilityMethod.MANUAL ->
                 if (scores.values.any { it !in ROLLED_MIN..ROLLED_MAX }) {
-                    "Scores must be between $ROLLED_MIN and $ROLLED_MAX."
+                    AbilityScoreProblem.OutOfRange(ROLLED_MIN, ROLLED_MAX, pointBuy = false)
                 } else {
                     null
                 }
         }
     }
+}
+
+/** Why a set of ability scores is not valid yet; [message] is the English text, the UI translates by type. */
+sealed class AbilityScoreProblem(
+    val message: String,
+) {
+    data object NotRolled : AbilityScoreProblem("Roll your ability scores first.")
+
+    data object Incomplete : AbilityScoreProblem("Set all six ability scores.")
+
+    data class StandardArrayUnused(
+        val values: List<Int>,
+    ) : AbilityScoreProblem("Use each of ${values.joinToString(", ")} exactly once.")
+
+    data class OutOfRange(
+        val min: Int,
+        val max: Int,
+        val pointBuy: Boolean,
+    ) : AbilityScoreProblem(
+            "${if (pointBuy) "Point Buy scores" else "Scores"} must be between $min and $max.",
+        )
+
+    data class OverBudget(
+        val total: Int,
+        val budget: Int,
+    ) : AbilityScoreProblem("Point Buy costs $total points; the budget is $budget.")
+
+    data class BadRoll(
+        val min: Int,
+        val max: Int,
+    ) : AbilityScoreProblem("Rolled scores must be between $min and $max (4d6, drop the lowest).")
+
+    data class RolledUnused(
+        val values: List<Int>,
+    ) : AbilityScoreProblem("Assign each rolled value (${values.joinToString(", ")}) exactly once.")
 }

@@ -75,9 +75,22 @@ class SpendResource {
         if (amount < 0 &&
             used + amount < 0
         ) {
-            return AppResult.Failure(AppError("Cannot restore more than was spent", resourceId))
+            return AppResult.Failure(
+                AppError("Cannot restore more than was spent", resourceId, code = ErrorCodes.RESTORE_TOO_MUCH),
+            )
         }
-        if (used + amount > max) return AppResult.Failure(AppError("Not enough uses left ($max max)", resourceId))
+        if (used + amount >
+            max
+        ) {
+            return AppResult.Failure(
+                AppError(
+                    "Not enough uses left ($max max)",
+                    resourceId,
+                    code = ErrorCodes.NOT_ENOUGH_USES,
+                    args = listOf("$max"),
+                ),
+            )
+        }
         val state = character.state.copy(resourcesUsed = character.state.resourcesUsed + (resourceId to used + amount))
         return AppResult.Success(character.copy(state = state))
     }
@@ -131,7 +144,13 @@ class TakeShortRest {
         for (r in rolls) {
             val key = "d${r.die}"
             val total = sheet.hitDice[r.die] ?: 0
-            if ((used[key] ?: 0) >= total) return AppResult.Failure(AppError("No $key Hit Dice left"))
+            if ((used[key] ?: 0) >=
+                total
+            ) {
+                return AppResult.Failure(
+                    AppError("No $key Hit Dice left", code = ErrorCodes.NO_HIT_DICE, args = listOf(key)),
+                )
+            }
             used[key] = (used[key] ?: 0) + 1
             healed += maxOf(0, r.roll + conMod)
         }

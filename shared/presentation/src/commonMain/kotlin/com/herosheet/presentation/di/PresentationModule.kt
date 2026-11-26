@@ -9,11 +9,13 @@ import com.herosheet.domain.usecase.CreateCharacter
 import com.herosheet.domain.usecase.DuplicateCharacter
 import com.herosheet.domain.usecase.LevelUp
 import com.herosheet.domain.usecase.ObserveKeepScreenOn
+import com.herosheet.domain.usecase.ObserveLanguage
 import com.herosheet.domain.usecase.ObserveThemeMode
 import com.herosheet.domain.usecase.PrepareSpells
 import com.herosheet.domain.usecase.RememberLastCharacter
 import com.herosheet.domain.usecase.ResolveStartDestination
 import com.herosheet.domain.usecase.SetKeepScreenOn
+import com.herosheet.domain.usecase.SetLanguage
 import com.herosheet.domain.usecase.SetTempHp
 import com.herosheet.domain.usecase.SetThemeMode
 import com.herosheet.domain.usecase.SpendResource
@@ -38,6 +40,8 @@ val domainModule: Module =
         factory { SetKeepScreenOn(get()) }
         factory { ObserveThemeMode(get()) }
         factory { SetThemeMode(get()) }
+        factory { ObserveLanguage(get()) }
+        factory { SetLanguage(get()) }
         factory { CreateCharacter(get()) }
         factory { DuplicateCharacter() }
         factory { LevelUp(get()) }
@@ -56,7 +60,7 @@ val presentationModule: Module =
     module {
         single { ContentBootstrap(get()) }
         viewModel { StartupViewModel(get(), get()) }
-        viewModel { SettingsViewModel(get(), get(), get(), get()) }
+        viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { CharactersViewModel(get(), get(), get(), get()) }
         viewModel { CompendiumViewModel(get(), get()) }
         viewModel { PacksViewModel(get()) }

@@ -1,5 +1,8 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,25 +60,25 @@ fun CharactersScreen(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
-                Text("Characters", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.characters_title), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
                 if (state.items.isNotEmpty()) {
                     val n = state.items.size
-                    Text("$n character${if (n == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(pluralStringResource(R.plurals.character_count, n, n), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             when {
-                state.loading -> Text("Loading…", Modifier.padding(4.dp))
-                state.items.isEmpty() -> Text("No characters yet. Create your first one.", Modifier.padding(4.dp), style = MaterialTheme.typography.bodyLarge)
+                state.loading -> Text(stringResource(R.string.loading), Modifier.padding(4.dp))
+                state.items.isEmpty() -> Text(stringResource(R.string.characters_empty), Modifier.padding(4.dp), style = MaterialTheme.typography.bodyLarge)
                 else -> {
                     val last = state.items.firstOrNull { it.id == state.lastPlayedId }.takeIf { state.items.size > 1 }
                     val rest = state.items.filter { it.id != last?.id }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         last?.let { item ->
-                            item(key = "h-last") { ListHeading("Last played") }
+                            item(key = "h-last") { ListHeading(stringResource(R.string.characters_last_played)) }
                             item(key = "last-${item.id}") {
                                 CharacterCard(item, highlighted = true, { onOpen(item.id) }, { viewModel.duplicate(item.id) }, { toDelete = item })
                             }
-                            item(key = "h-all") { ListHeading("All") }
+                            item(key = "h-all") { ListHeading(stringResource(R.string.characters_all)) }
                         }
                         items(rest, key = { it.id }) { item ->
                             CharacterCard(item, highlighted = false, { onOpen(item.id) }, { viewModel.duplicate(item.id) }, { toDelete = item })
@@ -89,16 +92,16 @@ fun CharactersScreen(
             onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("New character") },
+            text = { Text(stringResource(R.string.new_character)) },
         )
     }
     toDelete?.let { item ->
         AlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Delete ${item.name}?") },
-            text = { Text("This cannot be undone.") },
-            confirmButton = { TextButton({ viewModel.delete(item.id); toDelete = null }) { Text("Delete") } },
-            dismissButton = { TextButton({ toDelete = null }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.delete_character_title, item.name)) },
+            text = { Text(stringResource(R.string.cannot_be_undone)) },
+            confirmButton = { TextButton({ viewModel.delete(item.id); toDelete = null }) { Text(stringResource(R.string.delete)) } },
+            dismissButton = { TextButton({ toDelete = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -130,7 +133,7 @@ private fun CharacterCard(
         border = BorderStroke(1.dp, if (highlighted) cs.primary.copy(alpha = 0.5f) else cs.outlineVariant),
     ) {
         Row(
-            Modifier.clickable(onClickLabel = "Open sheet", onClick = onOpen).padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+            Modifier.clickable(onClickLabel = stringResource(R.string.open_sheet), onClick = onOpen).padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -151,8 +154,9 @@ private fun CharacterCard(
                 Text(item.name, style = MaterialTheme.typography.titleMedium)
                 Text(item.summary, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                 item.hpMax?.let { max ->
+                    val hpDescription = stringResource(R.string.hit_points_of, item.hpCurrent, max)
                     Row(
-                        Modifier.padding(top = 4.dp).semantics(mergeDescendants = true) { contentDescription = "Hit points ${item.hpCurrent} of $max" },
+                        Modifier.padding(top = 4.dp).semantics(mergeDescendants = true) { contentDescription = hpDescription },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -162,10 +166,10 @@ private fun CharacterCard(
                 }
             }
             Box {
-                IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More options for ${item.name}") }
+                IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options_for, item.name)) }
                 DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, onClick = { menu = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { menu = false; onDelete() })
                 }
             }
         }

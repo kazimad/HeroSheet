@@ -7,6 +7,7 @@ import com.herosheet.domain.model.CharacterBuild
 import com.herosheet.domain.model.ClassLevel
 import com.herosheet.domain.model.Ruleset
 import com.herosheet.domain.repository.CharacterRepository
+import com.herosheet.domain.settings.AppLanguage
 import com.herosheet.domain.settings.AppSettings
 import com.herosheet.domain.settings.ThemeMode
 import com.herosheet.domain.usecase.RememberLastCharacter
@@ -25,6 +26,11 @@ class StartDestinationTest {
         override val keepScreenOn = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
         override val lastCharacterId = MutableStateFlow<String?>(null)
+        override val language = MutableStateFlow<AppLanguage?>(null)
+
+        override suspend fun setLanguage(language: AppLanguage?) {
+            this.language.value = language
+        }
 
         override suspend fun setKeepScreenOn(enabled: Boolean) = Unit
 

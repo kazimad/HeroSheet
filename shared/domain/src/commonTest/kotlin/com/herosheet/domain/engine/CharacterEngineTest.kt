@@ -730,4 +730,60 @@ class CharacterEngineTest {
         assertEquals(base.abilityMods.getValue(STR) + 2, worn.abilityMods.getValue(STR))
         assertEquals(emptyList(), worn.unresolved)
     }
+
+    @Test
+    fun statBreakdownsAddUpToTheValues() {
+        val c =
+            TestContent.character(
+                classes = listOf(ClassLevel("t:fighter", level = 5)),
+                scores = Ability.entries.associateWith { 10 } + mapOf(DEX to 16),
+                choices = baseChoices,
+                state =
+                    CharacterState(
+                        inventory =
+                            listOf(
+                                InventoryEntry("t:scale", equipped = true),
+                                InventoryEntry("t:shield", equipped = true),
+                            ),
+                    ),
+            )
+        val s = engine.compute(c)
+
+        fun total(key: String) = s.breakdown.getValue(key).sumOf { it.value }
+        assertEquals(s.armorClass, total(StatKeys.AC))
+        assertEquals(
+            listOf("Scale", "Dexterity modifier (max +2)", "Shield"),
+            s.breakdown.getValue(StatKeys.AC).map {
+                it.label
+            },
+        )
+        assertEquals(s.initiative, total(StatKeys.INITIATIVE))
+        assertEquals(s.speeds.getValue("walk"), total(StatKeys.SPEED))
+        assertEquals(3, total(StatKeys.PROFICIENCY))
+
+        val overridden = engine.compute(c.copy(overrides = listOf(ManualOverride("ac", 20))))
+        assertEquals(20, overridden.armorClass)
+        assertEquals(
+            StatPartKind.OVERRIDE,
+            overridden.breakdown
+                .getValue(StatKeys.AC)
+                .last()
+                .kind,
+        )
+    }
+
+    /** The builder computes the class alone (subclass on the Class step) before species and background are picked. */
+    @Test
+    fun classAloneWithUnknownSpeciesAndBackgroundStillListsClassChoices() {
+        val s =
+            engine.compute(
+                TestContent.character(
+                    classes = listOf(ClassLevel("t:fighter", level = 1)),
+                    species = "x:none",
+                    background = "x:none",
+                ),
+            )
+        assertTrue(s.choices.any { it.key == "t:fighter#skills" })
+        assertTrue("x:none" in s.unresolved)
+    }
 }

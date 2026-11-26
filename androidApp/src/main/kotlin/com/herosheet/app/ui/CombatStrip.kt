@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -48,6 +50,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.herosheet.presentation.sheet.HpChangeMode
+import com.herosheet.domain.engine.StatPartKind
+import com.herosheet.domain.engine.StatKeys
+import com.herosheet.domain.engine.CharacterSheet
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
 import com.herosheet.presentation.sheet.SheetUiState
 import com.herosheet.presentation.sheet.SheetViewModel
 import com.herosheet.presentation.sheet.conditionDescription
@@ -79,6 +86,7 @@ fun CombatStrip(
     var hpMode by rememberSaveable { mutableStateOf<HpChangeMode?>(null) }
     var showConditions by rememberSaveable { mutableStateOf(false) }
     var described by rememberSaveable { mutableStateOf<String?>(null) }
+    var details by rememberSaveable { mutableStateOf<String?>(null) }
     val hasConditions = c.state.conditions.isNotEmpty() || c.state.exhaustion > 0
 
     Surface(
@@ -88,41 +96,41 @@ fun CombatStrip(
         border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
     ) {
         if (!expanded) {
+            val collapsedSpoken =
+                stringResource(R.string.hp_ac_spoken, hp.current, s.hpMax, s.armorClass) +
+                    if (hasConditions) stringResource(R.string.conditions_active_suffix) else ""
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = TouchTarget)
-                    .clickable(onClickLabel = "Show combat details", onClick = onExpand)
+                    .clickable(onClickLabel = stringResource(R.string.show_combat_details), onClick = onExpand)
                     .padding(horizontal = 14.dp, vertical = 8.dp)
-                    .clearAndSetSemantics {
-                        contentDescription =
-                            "Hit points ${hp.current} of ${s.hpMax}, Armor Class ${s.armorClass}" +
-                            if (hasConditions) ", conditions active" else ""
-                    },
+                    .clearAndSetSemantics { contentDescription = collapsedSpoken },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text("${hp.current}/${s.hpMax}", style = MaterialTheme.typography.titleMedium)
                 HpBar(hp.current, s.hpMax, Modifier.weight(1f))
-                Text("AC ${s.armorClass}", style = MaterialTheme.typography.titleSmall)
+                Text(strings.armorClassShort(s.armorClass), style = MaterialTheme.typography.titleSmall)
                 if (hasConditions) Box(Modifier.size(8.dp).background(colors.primary, CircleShape))
             }
             return@Surface
         }
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val hpSpoken =
+                stringResource(R.string.hit_points_of, hp.current, s.hpMax) +
+                    if (hp.temp > 0) stringResource(R.string.temp_hp_suffix, hp.temp) else ""
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(
-                    Modifier.weight(1f).clearAndSetSemantics {
-                        contentDescription = "Hit points ${hp.current} of ${s.hpMax}" + if (hp.temp > 0) ", ${hp.temp} temporary" else ""
-                    },
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = hpSpoken },
                 ) {
-                    Text("HIT POINTS", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.hit_points_heading), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("${hp.current}", style = MaterialTheme.typography.headlineMedium)
                         Text("/ ${s.hpMax}", Modifier.align(Alignment.Bottom).padding(bottom = 4.dp), color = colors.onSurfaceVariant)
                         if (hp.temp > 0) {
                             Text(
-                                "+${hp.temp} temp",
+                                stringResource(R.string.temp_hp_badge, hp.temp),
                                 Modifier
                                     .align(Alignment.CenterVertically)
                                     .background(colors.secondaryContainer, MaterialTheme.shapes.extraSmall)
@@ -134,28 +142,30 @@ fun CombatStrip(
                     }
                     HpBar(hp.current, s.hpMax, Modifier.fillMaxWidth().padding(top = 8.dp))
                 }
-                StripButton("Hit", colors.errorContainer, colors.onErrorContainer, "Take damage") { hpMode = HpChangeMode.Damage }
-                StripButton("Heal", colors.tertiaryContainer, colors.onTertiaryContainer, "Heal or add temporary hit points") { hpMode = HpChangeMode.Heal }
+                StripButton(stringResource(R.string.hit), colors.errorContainer, colors.onErrorContainer, stringResource(R.string.take_damage)) { hpMode = HpChangeMode.Damage }
+                StripButton(stringResource(R.string.heal), colors.tertiaryContainer, colors.onTertiaryContainer, stringResource(R.string.heal_or_temp)) { hpMode = HpChangeMode.Heal }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StripStat("AC", "${s.armorClass}", "Armor Class ${s.armorClass}", Modifier.weight(1f))
-                StripStat("Init", signed(s.initiative), "Initiative ${signed(s.initiative)}", Modifier.weight(1f))
+                StripStat(stringResource(R.string.stat_ac), "${s.armorClass}", stringResource(R.string.armor_class_value, s.armorClass), Modifier.weight(1f)) { details = StatKeys.AC }
+                StripStat(stringResource(R.string.stat_init), signed(s.initiative), stringResource(R.string.initiative_spoken, signed(s.initiative)), Modifier.weight(1f)) { details = StatKeys.INITIATIVE }
                 val speed = s.speeds["walk"] ?: 0
-                StripStat("Speed", "$speed", "Speed $speed feet", Modifier.weight(1f))
-                StripStat("Prof", signed(s.proficiencyBonus), "Proficiency bonus ${signed(s.proficiencyBonus)}", Modifier.weight(1f))
+                StripStat(stringResource(R.string.stat_speed), "$speed", stringResource(R.string.speed_spoken, speed), Modifier.weight(1f)) { details = StatKeys.SPEED }
+                StripStat(stringResource(R.string.stat_prof), signed(s.proficiencyBonus), stringResource(R.string.proficiency_spoken, signed(s.proficiencyBonus)), Modifier.weight(1f)) {
+                    details = StatKeys.PROFICIENCY
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 c.state.conditions.forEach { cond ->
                     ConditionChip(cond, active = true, onToggle = { vm.toggleCondition(cond) }, onDescribe = { described = cond })
                 }
                 if (c.state.exhaustion > 0) {
-                    ConditionChip("Exhaustion ${c.state.exhaustion}", active = true, onToggle = { showConditions = true }, onDescribe = { described = "Exhaustion" })
+                    ConditionChip(stringResource(R.string.exhaustion_level, c.state.exhaustion), active = true, onToggle = { showConditions = true }, onDescribe = { described = "Exhaustion" })
                 }
-                AssistChip(onClick = { showConditions = true }, label = { Text(if (hasConditions) "Conditions" else "+ Condition") })
+                AssistChip(onClick = { showConditions = true }, label = { Text(stringResource(if (hasConditions) R.string.conditions else R.string.add_condition)) })
                 FilterChip(
                     selected = c.state.inspiration,
                     onClick = vm::toggleInspiration,
-                    label = { Text("Heroic Inspiration") },
+                    label = { Text(stringResource(R.string.heroic_inspiration)) },
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = colors.primaryContainer, selectedLabelColor = colors.onPrimaryContainer),
                 )
             }
@@ -173,13 +183,14 @@ fun CombatStrip(
             onClose = { hpMode = null },
         )
     }
+    details?.let { key -> StatDetailsDialog(key, s, onClose = { details = null }) }
     if (showConditions) ConditionsDialog(state, vm, onDescribe = { described = it }, onClose = { showConditions = false })
     described?.let { name ->
         AlertDialog(
             onDismissRequest = { described = null },
-            title = { Text(name) },
-            text = { Text(state.conditionDescription(name) ?: "No description in the loaded content.", Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = { TextButton({ described = null }) { Text("Close") } },
+            title = { Text(strings.condition(name)) },
+            text = { Text(state.conditionDescription(name) ?: stringResource(R.string.no_description), Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton({ described = null }) { Text(stringResource(R.string.close)) } },
         )
     }
 }
@@ -215,23 +226,112 @@ private fun StripButton(
     ) { Text(text) }
 }
 
+/** Long press (or the TalkBack action "Show how it's calculated") opens the breakdown via [onDetails]. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StripStat(
     label: String,
     value: String,
     spoken: String,
     modifier: Modifier = Modifier,
+    onDetails: () -> Unit,
 ) {
+    val showCalculation = stringResource(R.string.show_calculation)
     Column(
         modifier
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .combinedClickable(onClick = {}, onLongClickLabel = showCalculation, onLongClick = onDetails)
             .padding(vertical = 8.dp)
-            .clearAndSetSemantics { contentDescription = spoken },
+            .clearAndSetSemantics {
+                contentDescription = spoken
+                customActions = listOf(CustomAccessibilityAction(showCalculation) { onDetails(); true })
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
     }
+}
+
+private val STAT_TITLES =
+    mapOf(
+        StatKeys.AC to R.string.armor_class,
+        StatKeys.INITIATIVE to R.string.initiative,
+        StatKeys.SPEED to R.string.speed,
+        StatKeys.PROFICIENCY to R.string.proficiency_bonus,
+    )
+
+private val STAT_RULES =
+    mapOf(
+        StatKeys.AC to R.string.rule_ac,
+        StatKeys.INITIATIVE to R.string.rule_initiative,
+        StatKeys.SPEED to R.string.rule_speed,
+        StatKeys.PROFICIENCY to R.string.rule_proficiency,
+    )
+
+/** How a strip number is built: each part on its own line, the total, plus modifiers the app does not apply on its own. */
+@Composable
+private fun StatDetailsDialog(
+    key: String,
+    s: CharacterSheet,
+    onClose: () -> Unit,
+) {
+    val parts = s.breakdown[key].orEmpty()
+    val total =
+        when (key) {
+            StatKeys.AC -> "${s.armorClass}"
+            StatKeys.INITIATIVE -> signed(s.initiative)
+            StatKeys.SPEED -> strings.feet(s.speeds["walk"] ?: 0)
+            else -> signed(s.proficiencyBonus)
+        }
+    val target = if (key == StatKeys.PROFICIENCY) null else key
+    val conditional = s.conditionalModifiers.filter { it.target == target }
+    val cs = MaterialTheme.colorScheme
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("${stringResource(STAT_TITLES.getValue(key))} $total") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(STAT_RULES.getValue(key)), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                val overridden = parts.any { it.kind == StatPartKind.OVERRIDE }
+                parts.forEach { p ->
+                    val ignored = overridden && p.kind != StatPartKind.OVERRIDE
+                    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                        Text(strings.statPart(p), Modifier.weight(1f), color = if (ignored) cs.onSurfaceVariant else cs.onSurface)
+                        val shown =
+                            when {
+                                p.kind == StatPartKind.OVERRIDE -> "= ${p.value}"
+                                p.kind == StatPartKind.BASE && key != StatKeys.INITIATIVE -> "${p.value}"
+                                else -> signed(p.value)
+                            }
+                        Text(shown, style = MaterialTheme.typography.titleSmall, color = if (ignored) cs.onSurfaceVariant else cs.onSurface)
+                    }
+                }
+                if (overridden) Text(stringResource(R.string.override_note), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                HorizontalDivider()
+                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                    Text(stringResource(R.string.total), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Text(total, style = MaterialTheme.typography.titleMedium)
+                }
+                if (key == StatKeys.SPEED) {
+                    s.speeds.filterKeys { it != "walk" }.forEach { (mode, ft) ->
+                        Text(stringResource(R.string.other_speed, mode.replaceFirstChar { it.uppercase() }, ft), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (key == StatKeys.AC && s.unresolvedInventory.isNotEmpty()) {
+                    Text(stringResource(R.string.ac_inaccurate), color = cs.error, style = MaterialTheme.typography.bodySmall)
+                }
+                if (conditional.isNotEmpty()) {
+                    Text(stringResource(R.string.not_applied_automatically), Modifier.padding(top = 6.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                    conditional.forEach { m ->
+                        Text("${signed(m.value)} ${m.condition.replace('_', ' ')}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -245,10 +345,10 @@ private fun ConditionsDialog(
     val c = state.character ?: return
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Conditions") },
+        title = { Text(stringResource(R.string.conditions)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Tap to apply or remove, long press for the rules.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.conditions_hint), style = MaterialTheme.typography.bodySmall)
                 FlowRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CONDITIONS.forEach { cond ->
                         ConditionChip(cond, cond in c.state.conditions, onToggle = { vm.toggleCondition(cond) }, onDescribe = { onDescribe(cond) })
@@ -256,15 +356,15 @@ private fun ConditionsDialog(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Exhaustion ${c.state.exhaustion}",
-                        Modifier.weight(1f).semantics { heading() }.clickable(onClickLabel = "Show description") { onDescribe("Exhaustion") },
+                        stringResource(R.string.exhaustion_level, c.state.exhaustion),
+                        Modifier.weight(1f).semantics { heading() }.clickable(onClickLabel = stringResource(R.string.show_description)) { onDescribe("Exhaustion") },
                     )
-                    BigButton("−", { vm.setExhaustion(c.state.exhaustion - 1) }, description = "Lower exhaustion")
-                    BigButton("+", { vm.setExhaustion(c.state.exhaustion + 1) }, Modifier.padding(start = 8.dp), description = "Raise exhaustion")
+                    BigButton("−", { vm.setExhaustion(c.state.exhaustion - 1) }, description = stringResource(R.string.lower_exhaustion))
+                    BigButton("+", { vm.setExhaustion(c.state.exhaustion + 1) }, Modifier.padding(start = 8.dp), description = stringResource(R.string.raise_exhaustion))
                 }
             }
         },
-        confirmButton = { TextButton(onClose) { Text("Done") } },
+        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.done)) } },
     )
 }
 
@@ -277,11 +377,16 @@ internal fun ConditionChip(
     onToggle: () -> Unit,
     onDescribe: () -> Unit,
 ) {
+    // Stored conditions are English names; anything already localized (exhaustion level) passes through unchanged.
+    val shown = strings.condition(name)
+    val toggleLabel = stringResource(if (active) R.string.remove_x else R.string.apply_x, shown)
+    val describeLabel = stringResource(R.string.show_description)
+    val stateLabel = stringResource(if (active) R.string.active else R.string.not_active)
     Box {
         FilterChip(
             selected = active,
             onClick = {},
-            label = { Text(name) },
+            label = { Text(shown) },
             modifier = Modifier.clearAndSetSemantics {},
             colors =
                 FilterChipDefaults.filterChipColors(
@@ -293,15 +398,15 @@ internal fun ConditionChip(
             Modifier
                 .matchParentSize()
                 .combinedClickable(
-                    onClickLabel = if (active) "Remove $name" else "Apply $name",
-                    onLongClickLabel = "Show description",
+                    onClickLabel = toggleLabel,
+                    onLongClickLabel = describeLabel,
                     role = Role.Checkbox,
                     onLongClick = onDescribe,
                     onClick = onToggle,
                 ).semantics {
-                    contentDescription = name
-                    stateDescription = if (active) "Active" else "Not active"
-                    customActions = listOf(CustomAccessibilityAction("Show description") { onDescribe(); true })
+                    contentDescription = shown
+                    stateDescription = stateLabel
+                    customActions = listOf(CustomAccessibilityAction(describeLabel) { onDescribe(); true })
                 },
         )
     }

@@ -1,5 +1,10 @@
 package com.herosheet.app.ui
 
+import com.herosheet.presentation.i18n.engineText
+import androidx.compose.foundation.layout.FlowRow
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
+import com.herosheet.domain.engine.ChoiceInfo
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -63,27 +68,28 @@ fun BuilderScreen(
             onCreated(id)
         }
     }
+    val strings = strings
     LaunchedEffect(state.message) {
         state.message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showSnackbar(it.resolve(strings))
             viewModel.clearMessage()
         }
     }
     val atFirst = state.step == BuilderStep.CLASS
     BackHandler { if (atFirst) onClose() else viewModel.back() }
     Scaffold(
-        topBar = { TopAppBar(title = { Text("New character · ${state.step.title}") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.builder_title, state.step.title(strings))) }) },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             Row(
                 Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                BigButton(if (atFirst) "Cancel" else "Back", { if (atFirst) onClose() else viewModel.back() }, outlined = true)
+                BigButton(stringResource(if (atFirst) R.string.cancel else R.string.back), { if (atFirst) onClose() else viewModel.back() }, outlined = true)
                 if (state.step == BuilderStep.DETAILS) {
-                    PrimaryButton("Create", viewModel::finish, enabled = !state.saving)
+                    PrimaryButton(stringResource(R.string.create), viewModel::finish, enabled = !state.saving)
                 } else {
-                    PrimaryButton("Next", viewModel::next)
+                    PrimaryButton(stringResource(R.string.next), viewModel::next)
                 }
             }
         },
@@ -95,8 +101,21 @@ fun BuilderScreen(
             )
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
                 when (state.step) {
-                    BuilderStep.CLASS -> PickOne("Choose a class", state.classes, state.draft.classId, viewModel::selectClass)
-                    BuilderStep.SPECIES -> PickOne("Choose a species", state.species, state.draft.speciesId, viewModel::selectSpecies)
+                    BuilderStep.CLASS -> {
+                        // Classes that pick a subclass at level 1: the choice sits under the class, before species and background.
+                        val subclassView = remember { BringIntoViewRequester() }
+                        val subclassKeys = state.classChoices.map { it.key }
+                        LaunchedEffect(state.draft.classId, subclassKeys) {
+                            if (subclassKeys.isNotEmpty()) subclassView.bringIntoView()
+                        }
+                        LaunchedEffect(state.message) {
+                            if (state.message != null && state.classChoices.isNotEmpty()) subclassView.bringIntoView()
+                        }
+                        PickOne(stringResource(R.string.choose_class), state.classes, state.draft.classId, viewModel::selectClass) {
+                            InlineChoices(state.classChoices, subclassView) { key, picked -> viewModel.setChoice(key, picked) }
+                        }
+                    }
+                    BuilderStep.SPECIES -> PickOne(stringResource(R.string.choose_species), state.species, state.draft.speciesId, viewModel::selectSpecies)
                     BuilderStep.BACKGROUND -> {
                         // The background's own decisions (ability scores, tools) appear right under the selected row and
                         // scroll into view: with a long background list they used to sit at the very bottom, out of sight.
@@ -108,49 +127,59 @@ fun BuilderScreen(
                         LaunchedEffect(state.message) {
                             if (state.message != null && state.backgroundChoices.isNotEmpty()) choicesView.bringIntoView()
                         }
-                        PickOne("Choose a background", state.backgrounds, state.draft.backgroundId, viewModel::selectBackground) {
-                            if (state.backgroundChoices.isNotEmpty()) {
-                                Surface(
-                                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, bottom = 8.dp).bringIntoViewRequester(choicesView),
-                                    shape = MaterialTheme.shapes.medium,
-                                    color = MaterialTheme.colorScheme.surfaceContainer,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                                ) {
-                                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                        state.backgroundChoices.forEach { c -> ChoicePicker(c) { viewModel.setChoice(c.key, it) } }
-                                    }
-                                }
-                            }
+                        PickOne(stringResource(R.string.choose_background), state.backgrounds, state.draft.backgroundId, viewModel::selectBackground) {
+                            InlineChoices(state.backgroundChoices, choicesView) { key, picked -> viewModel.setChoice(key, picked) }
                         }
                     }
                     BuilderStep.ABILITIES -> AbilityStep(state, viewModel)
                     BuilderStep.CHOICES -> {
-                        if (state.otherChoices.isEmpty()) Text("Nothing to choose here.")
+                        if (state.otherChoices.isEmpty()) Text(stringResource(R.string.nothing_to_choose))
                         state.otherChoices.forEach { c ->
-                            Section(c.sourceName) { ChoicePicker(c) { viewModel.setChoice(c.key, it) } }
+                            Section(strings.engineText(c.sourceName)) { ChoicePicker(c) { viewModel.setChoice(c.key, it) } }
                         }
                     }
                     BuilderStep.EQUIPMENT -> {
-                        if (state.equipment.isEmpty()) Text("No starting equipment choices.")
+                        if (state.equipment.isEmpty()) Text(stringResource(R.string.no_equipment_choices))
                         state.equipment.forEach { choice ->
-                            Section("${choice.owner} equipment") {
+                            Section(stringResource(R.string.owner_equipment, choice.owner)) {
                                 choice.options.forEachIndexed { i, label ->
-                                    SelectRow(label, choice.selected == i, { viewModel.setEquipment(choice.key, i) })
+                                    SelectRow(label.text(), choice.selected == i, { viewModel.setEquipment(choice.key, i) })
                                 }
                             }
                         }
                     }
                     BuilderStep.DETAILS -> {
-                        OutlinedTextField(state.draft.name, viewModel::setName, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+                        OutlinedTextField(state.draft.name, viewModel::setName, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.name)) }, singleLine = true)
                         val profile = state.draft.profile
-                        Section("Details (optional)") {
-                            OutlinedTextField(profile.alignment.orEmpty(), { viewModel.setProfile(profile.copy(alignment = it)) }, Modifier.fillMaxWidth(), label = { Text("Alignment") }, singleLine = true)
-                            OutlinedTextField(profile.personality.orEmpty(), { viewModel.setProfile(profile.copy(personality = it)) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Personality") })
-                            OutlinedTextField(profile.backstory.orEmpty(), { viewModel.setProfile(profile.copy(backstory = it)) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Backstory") }, minLines = 3)
+                        Section(stringResource(R.string.details_optional)) {
+                            OutlinedTextField(profile.alignment.orEmpty(), { viewModel.setProfile(profile.copy(alignment = it)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.alignment)) }, singleLine = true)
+                            OutlinedTextField(profile.personality.orEmpty(), { viewModel.setProfile(profile.copy(personality = it)) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(stringResource(R.string.personality)) })
+                            OutlinedTextField(profile.backstory.orEmpty(), { viewModel.setProfile(profile.copy(backstory = it)) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(stringResource(R.string.backstory)) }, minLines = 3)
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/** Follow-up decisions of the selected option, in a card right under it; [requester] scrolls the card into view. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun InlineChoices(
+    choices: List<ChoiceInfo>,
+    requester: BringIntoViewRequester,
+    onChange: (String, List<String>) -> Unit,
+) {
+    if (choices.isEmpty()) return
+    Surface(
+        Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, bottom = 8.dp).bringIntoViewRequester(requester),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            choices.forEach { c -> ChoicePicker(c) { onChange(c.key, it) } }
         }
     }
 }
@@ -165,7 +194,7 @@ private fun PickOne(
     underSelected: @Composable () -> Unit = {},
 ) {
     Text(title, style = MaterialTheme.typography.titleMedium)
-    if (options.isEmpty()) Text("No content loaded yet.")
+    if (options.isEmpty()) Text(stringResource(R.string.no_content_loaded))
     options.forEach {
         SelectRow(it.name, it.id == selected, { onSelect(it.id) })
         if (it.id == selected) underSelected()
@@ -179,39 +208,41 @@ private fun AbilityStep(
 ) {
     val method = state.draft.method
     val rolled = method == AbilityMethod.ROLLED
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(AbilityMethod.STANDARD_ARRAY to "Standard Array", AbilityMethod.POINT_BUY to "Point Buy", AbilityMethod.ROLLED to "Rolled").forEach { (m, label) ->
-            BigButton(label, { vm.setMethod(m) }, Modifier.weight(1f), outlined = m != method)
+    // Buttons as wide as their labels, wrapping to a second line: equal thirds broke long (Russian) labels mid-word.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf(AbilityMethod.STANDARD_ARRAY to R.string.method_standard_array, AbilityMethod.POINT_BUY to R.string.method_point_buy, AbilityMethod.ROLLED to R.string.method_rolled).forEach { (m, labelRes) ->
+            val label = stringResource(labelRes)
+            BigButton(label, { vm.setMethod(m) }, outlined = m != method)
         }
     }
     if (rolled) {
         val values = state.draft.rolledValues
         Text(
             if (values.isEmpty()) {
-                "Roll 4d6 and drop the lowest die, six times. Then assign the results to your abilities."
+                stringResource(R.string.roll_hint)
             } else {
-                "You rolled ${values.joinToString(", ")}. Assign each result to an ability. One roll per character."
+                stringResource(R.string.rolled_hint, values.joinToString(", "))
             },
             Modifier.padding(top = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
         )
         if (values.isEmpty()) {
-            BigButton("Roll 4d6", { vm.rollScores() }, Modifier.padding(top = 8.dp))
+            BigButton(stringResource(R.string.roll_4d6), { vm.rollScores() }, Modifier.padding(top = 8.dp))
             return
         }
     } else if (state.draft.scores.isEmpty()) {
-        Text("Pick a method to set the scores.", Modifier.padding(top = 12.dp))
+        Text(stringResource(R.string.pick_method), Modifier.padding(top = 12.dp))
         return
     }
-    state.pointBuyRemaining?.let { Text("Points left: $it", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium) }
+    state.pointBuyRemaining?.let { Text(stringResource(R.string.points_left, it), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium) }
     Ability.entries.forEach { ab ->
         val score = state.draft.scores[ab] ?: 10
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(ab.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(strings.ability(ab), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             when (method) {
                 AbilityMethod.STANDARD_ARRAY -> ValueDropdown(ab, score, AbilityScoreRules.STANDARD_ARRAY, state.draft.scores) { vm.setScore(ab, it) }
                 AbilityMethod.ROLLED -> ValueDropdown(ab, score, state.draft.rolledValues.distinct(), state.draft.scores) { vm.setScore(ab, it) }
-                AbilityMethod.POINT_BUY -> Stepper(ab.name, score, { vm.adjustPointBuy(ab, -1) }, { vm.adjustPointBuy(ab, 1) })
+                AbilityMethod.POINT_BUY -> Stepper(strings.ability(ab), score, { vm.adjustPointBuy(ab, -1) }, { vm.adjustPointBuy(ab, 1) })
                 // Older hand-entered characters only; the builder no longer offers this method.
                 AbilityMethod.MANUAL -> Text("$score", style = MaterialTheme.typography.titleLarge)
             }
@@ -227,9 +258,9 @@ private fun Stepper(
     onPlus: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BigButton("−", onMinus, description = "Decrease $label")
+        BigButton("−", onMinus, description = stringResource(R.string.decrease_x, label))
         Text("$value", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
-        BigButton("+", onPlus, description = "Increase $label")
+        BigButton("+", onPlus, description = stringResource(R.string.increase_x, label))
     }
 }
 
@@ -249,7 +280,7 @@ private fun ValueDropdown(
             "$value ▾",
             { open = true },
             Modifier.width(ARRAY_BUTTON_WIDTH),
-            description = "${ability.name} score $value, choose a value",
+            description = stringResource(R.string.score_choose_value, strings.ability(ability), value),
         )
         DropdownMenu(open, { open = false }) {
             values.forEach { v ->
@@ -268,7 +299,7 @@ private fun ValueDropdown(
                         holder?.let {
                             {
                                 Text(
-                                    "swap with ${it.name}",
+                                    stringResource(R.string.swap_with, strings.abilityAbbr(it)),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

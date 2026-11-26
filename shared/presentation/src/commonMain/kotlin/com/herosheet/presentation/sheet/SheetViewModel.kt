@@ -24,6 +24,9 @@ import com.herosheet.domain.usecase.SetTempHp
 import com.herosheet.domain.usecase.SpendResource
 import com.herosheet.domain.usecase.TakeLongRest
 import com.herosheet.domain.usecase.TakeShortRest
+import com.herosheet.presentation.i18n.Strings
+import com.herosheet.presentation.i18n.UiText
+import com.herosheet.presentation.i18n.toUiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,7 +55,7 @@ data class SheetUiState(
     val sheet: CharacterSheet? = null,
     val index: ContentIndex = ContentIndex.EMPTY,
     val shortRest: ShortRestDraft? = null,
-    val message: String? = null,
+    val message: UiText? = null,
     val notFound: Boolean = false,
 ) {
     /** Hit Dice still available per die size, counting the ones rolled in the open Short Rest. */
@@ -65,7 +68,7 @@ data class SheetUiState(
     }
 
     /** Weapon attacks of the carried weapons plus Unarmed Strike. Only what the content states is used. */
-    fun attacks(): List<AttackLine> {
+    fun attacks(strings: Strings): List<AttackLine> {
         val c = character ?: return emptyList()
         val s = sheet ?: return emptyList()
         val str = s.abilityMods.getValue(Ability.STR)
@@ -74,9 +77,11 @@ data class SheetUiState(
         val lines =
             mutableListOf(
                 AttackLine(
-                    "Unarmed Strike",
+                    strings.unarmedStrike,
                     str + s.proficiencyBonus + s.attackModifier,
-                    "${1 + str + s.damageModifier} Bludgeoning",
+                    "${1 + str + s.damageModifier} ${strings.damageType(
+                        "bludgeoning",
+                    ).replaceFirstChar { it.uppercase() }}",
                 ),
             )
         for (entry in c.state.inventory) {
@@ -102,7 +107,7 @@ data class SheetUiState(
             val typeName =
                 dmg
                     ?.type
-                    ?.substringAfterLast('/')
+                    ?.let { strings.damageType(it) }
                     .orEmpty()
                     .replaceFirstChar { it.uppercase() }
             lines +=
@@ -117,7 +122,7 @@ data class SheetUiState(
                         } else {
                             "${dmg.dice}$bonusText $typeName"
                         },
-                    note = w.versatile?.let { "Versatile ($it)" },
+                    note = w.versatile?.let { strings.versatile(it) },
                 )
         }
         return lines
@@ -202,7 +207,7 @@ class SheetViewModel(
         mutate { c, s ->
             when (val r = spendResource(c, s, resourceId, amount)) {
                 is AppResult.Success -> r.value
-                is AppResult.Failure -> fail(r.error.message)
+                is AppResult.Failure -> fail(r.error)
             }
         }
 
@@ -224,7 +229,7 @@ class SheetViewModel(
                 val c = mutable.value.character ?: return@withLock
                 when (val r = prepareSpells(c, spellIds)) {
                     is AppResult.Success -> publish(r.value, save = true)
-                    is AppResult.Failure -> mutable.update { it.copy(message = r.error.message) }
+                    is AppResult.Failure -> mutable.update { it.copy(message = r.error.toUiText()) }
                 }
             }
         }
@@ -302,7 +307,7 @@ class SheetViewModel(
                 val c = mutable.value.character ?: return@withLock
                 when (val r = levelUp(c, classId, hpRoll)) {
                     is AppResult.Success -> publish(r.value, save = true)
-                    is AppResult.Failure -> mutable.update { it.copy(message = r.error.message) }
+                    is AppResult.Failure -> mutable.update { it.copy(message = r.error.toUiText()) }
                 }
             }
         }
@@ -342,7 +347,7 @@ class SheetViewModel(
         mutate { c, s ->
             when (val r = takeShortRest(c, s, draft.rolls)) {
                 is AppResult.Success -> r.value
-                is AppResult.Failure -> fail(r.error.message)
+                is AppResult.Failure -> fail(r.error)
             }
         }
         mutable.update { it.copy(shortRest = null) }
@@ -355,10 +360,10 @@ class SheetViewModel(
     // --- plumbing ---
 
     private class Rejected(
-        message: String,
-    ) : Exception(message)
+        val error: com.herosheet.core.AppError,
+    ) : Exception(error.message)
 
-    private fun fail(message: String): Nothing = throw Rejected(message)
+    private fun fail(error: com.herosheet.core.AppError): Nothing = throw Rejected(error)
 
     /** Runs [change] on the current character, saves it and recomputes the sheet. */
     private fun mutate(change: (Character, CharacterSheet) -> Character) {
@@ -370,7 +375,7 @@ class SheetViewModel(
                 try {
                     publish(change(c, sheet), save = true)
                 } catch (e: Rejected) {
-                    mutable.update { it.copy(message = e.message) }
+                    mutable.update { it.copy(message = e.error.toUiText()) }
                 }
             }
         }
@@ -387,7 +392,17 @@ class SheetViewModel(
             val sheet = withContext(Dispatchers.Default) { CharacterEngine(index).compute(character) }
             mutable.update { it.copy(loading = false, character = character, sheet = sheet, index = index) }
         } catch (e: FormulaException) {
-            mutable.update { it.copy(loading = false, character = character, index = index, message = e.message) }
+            mutable.update {
+                it.copy(
+                    loading = false,
+                    character = character,
+                    index = index,
+                    message =
+                        e.message?.let { m ->
+                            UiText.Raw(m)
+                        },
+                )
+            }
         }
     }
 }

@@ -13,6 +13,8 @@ import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SubclassDef
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.repository.PackRepository
+import com.herosheet.presentation.i18n.EnStrings
+import com.herosheet.presentation.i18n.Strings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -20,16 +22,17 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class CompendiumCategory(
-    val title: String,
-) {
-    SPELLS("Spells"),
-    CLASSES("Classes"),
-    SUBCLASSES("Subclasses"),
-    SPECIES("Species"),
-    BACKGROUNDS("Backgrounds"),
-    FEATS("Feats"),
-    ITEMS("Items"),
+enum class CompendiumCategory {
+    SPELLS,
+    CLASSES,
+    SUBCLASSES,
+    SPECIES,
+    BACKGROUNDS,
+    FEATS,
+    ITEMS,
+    ;
+
+    fun title(strings: Strings): String = strings.compendiumCategory(this)
 }
 
 data class CompendiumRow(
@@ -77,6 +80,17 @@ class CompendiumViewModel(
 
     private var index: ContentIndex = ContentIndex.EMPTY
 
+    /** The UI language; rows, filters and the open page are rebuilt when it changes (ADR-029). */
+    private var strings: Strings = EnStrings
+    private var detailId: String? = null
+
+    fun setStrings(strings: Strings) {
+        if (strings == this.strings) return
+        this.strings = strings
+        refresh()
+        detailId?.let(::open)
+    }
+
     init {
         // Reload when packs are switched, imported or removed.
         viewModelScope.launch {
@@ -86,6 +100,7 @@ class CompendiumViewModel(
                 .distinctUntilChanged()
                 .collect {
                     index = content.loadIndex(packs.enabledPackIds())
+                    detailId = null
                     mutable.update { s -> s.copy(detail = null) }
                     refresh()
                 }
@@ -93,6 +108,7 @@ class CompendiumViewModel(
     }
 
     fun selectCategory(category: CompendiumCategory) {
+        detailId = null
         mutable.update { it.copy(category = category, filters = CompendiumFilters(), detail = null) }
         refresh()
     }
@@ -146,10 +162,14 @@ class CompendiumViewModel(
 
     fun open(id: String) {
         val entity = index[id] ?: return
-        mutable.update { it.copy(detail = CompendiumDetails.of(entity, index)) }
+        detailId = id
+        mutable.update { it.copy(detail = CompendiumDetails.of(entity, index, strings)) }
     }
 
-    fun closeDetail() = mutable.update { it.copy(detail = null) }
+    fun closeDetail() {
+        detailId = null
+        mutable.update { it.copy(detail = null) }
+    }
 
     private fun refresh() {
         val s = mutable.value
@@ -186,7 +206,7 @@ class CompendiumViewModel(
                             sp.school
                         }.distinct()
                         .sorted()
-                        .map { sc -> FilterOption(sc, sc.cap()) },
+                        .map { sc -> FilterOption(sc, strings.school(sc)) },
                 spellClasses =
                     index
                         .all<ClassDef>()
@@ -201,7 +221,7 @@ class CompendiumViewModel(
                             i.category
                         }.distinct()
                         .sorted()
-                        .map { c -> FilterOption(c, c.cap()) },
+                        .map { c -> FilterOption(c, strings.itemCategory(c)) },
                 featCategories =
                     index
                         .all<FeatDef>()
@@ -209,7 +229,7 @@ class CompendiumViewModel(
                             ft.category
                         }.distinct()
                         .sorted()
-                        .map { c -> FilterOption(c, c.replace('_', ' ').cap()) },
+                        .map { c -> FilterOption(c, strings.featCategory(c)) },
             )
         }
     }
@@ -229,14 +249,14 @@ class CompendiumViewModel(
 
     private fun subtitle(e: Entity): String =
         when (e) {
-            is SpellDef -> (if (e.level == 0) "Cantrip" else "Level ${e.level}") + " · " + e.school.cap()
-            is ClassDef -> "Hit die d${e.hitDie}"
+            is SpellDef -> strings.spellLevel(e.level) + " · " + strings.school(e.school)
+            is ClassDef -> strings.hitDie(e.hitDie)
             is SubclassDef -> index[e.classId]?.name.orEmpty()
-            is SpeciesDef -> "${e.size.joinToString("/") { it.cap() }} · speed ${e.speed}"
-            is FeatDef -> e.category.replace('_', ' ').cap()
-            is ItemDef -> e.category.cap() + (e.cost?.let { " · ${it.amount} ${it.unit}" } ?: "")
+            is SpeciesDef -> "${e.size.joinToString("/") { strings.size(it) }} · ${strings.speedShort(e.speed)}"
+            is FeatDef -> strings.featCategory(e.category)
+            is ItemDef ->
+                strings.itemCategory(e.category) +
+                    (e.cost?.let { " · ${it.amount} ${strings.coinAbbr(it.unit)}" } ?: "")
             else -> ""
         }
-
-    private fun String.cap() = replaceFirstChar { it.uppercase() }
 }

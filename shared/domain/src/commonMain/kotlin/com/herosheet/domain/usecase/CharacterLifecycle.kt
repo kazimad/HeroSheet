@@ -52,10 +52,10 @@ class CreateCharacter(
     private val newId: () -> String = ::newCharacterId,
 ) {
     suspend operator fun invoke(draft: CharacterDraft, packs: List<String>): AppResult<Character> {
-        if (draft.name.isBlank()) return fail("Give the character a name.")
-        val classId = draft.classId ?: return fail("Choose a class.")
-        val speciesId = draft.speciesId ?: return fail("Choose a species.")
-        val backgroundId = draft.backgroundId ?: return fail("Choose a background.")
+        if (draft.name.isBlank()) return fail("Give the character a name.", ErrorCodes.NAME_MISSING)
+        val classId = draft.classId ?: return fail("Choose a class.", ErrorCodes.CLASS_MISSING)
+        val speciesId = draft.speciesId ?: return fail("Choose a species.", ErrorCodes.SPECIES_MISSING)
+        val backgroundId = draft.backgroundId ?: return fail("Choose a background.", ErrorCodes.BACKGROUND_MISSING)
         AbilityScoreRules.validate(draft.method, draft.scores, draft.rolledValues)?.let { return fail(it) }
 
         val index = content.loadIndex(packs)
@@ -116,12 +116,14 @@ class CreateCharacter(
             )
         val sheet = CharacterEngine(index).compute(character)
         if (sheet.pendingChoices.isNotEmpty()) {
-            return fail("Needs decision: ${sheet.pendingChoices.joinToString { it.prompt }}")
+            val prompts = sheet.pendingChoices.joinToString { it.prompt }
+            return fail("Needs decision: $prompts", ErrorCodes.NEEDS_DECISION, listOf(prompts))
         }
         return AppResult.Success(character.copy(state = character.state.copy(hp = Hp(current = sheet.hpMax))))
     }
 
-    private fun fail(message: String) = AppResult.Failure(AppError(message))
+    private fun fail(message: String, code: String? = null, args: List<String> = emptyList()) =
+        AppResult.Failure(AppError(message, code = code, args = args))
 }
 
 class DuplicateCharacter(
@@ -143,7 +145,13 @@ class LevelUp(
         val engine = CharacterEngine(index)
         val before = engine.compute(character)
         val classes = character.build.classes
-        if (classes.sumOf { it.level } >= MAX_LEVEL) return AppResult.Failure(AppError("Already at level $MAX_LEVEL."))
+        if (classes.sumOf { it.level } >=
+            MAX_LEVEL
+        ) {
+            return AppResult.Failure(
+                AppError("Already at level $MAX_LEVEL.", code = ErrorCodes.MAX_LEVEL, args = listOf("$MAX_LEVEL")),
+            )
+        }
         val cls = index.find<ClassDef>(classId) ?: return AppResult.Failure(AppError("Unknown class $classId."))
 
         val existing = classes.indexOfFirst { it.classId == classId }
@@ -154,7 +162,11 @@ class LevelUp(
                 }
             if (unmet.isNotEmpty()) {
                 return AppResult.Failure(
-                    AppError("Multiclass requirements: ${unmet.joinToString()}"),
+                    AppError(
+                        "Multiclass requirements: ${unmet.joinToString()}",
+                        code = ErrorCodes.MULTICLASS_REQUIREMENTS,
+                        args = listOf(unmet.joinToString()),
+                    ),
                 )
             }
         }
@@ -162,7 +174,13 @@ class LevelUp(
         if (hpRoll != null &&
             hpRoll !in 1..die
         ) {
-            return AppResult.Failure(AppError("A d$die roll must be between 1 and $die."))
+            return AppResult.Failure(
+                AppError(
+                    "A d$die roll must be between 1 and $die.",
+                    code = ErrorCodes.HP_ROLL_RANGE,
+                    args = listOf("$die"),
+                ),
+            )
         }
 
         val current = classes.getOrNull(existing)
@@ -230,14 +248,23 @@ class PrepareSpells(
     suspend operator fun invoke(character: Character, spellIds: List<String>): AppResult<Character> {
         val index = content.loadIndex(character.packs)
         val sheet = CharacterEngine(index).compute(character)
-        if (sheet.spellcasting.isEmpty()) return AppResult.Failure(AppError("This character does not cast spells."))
+        if (sheet.spellcasting.isEmpty()) {
+            return AppResult.Failure(
+                AppError("This character does not cast spells.", code = ErrorCodes.NOT_A_CASTER),
+            )
+        }
         val ids = spellIds.distinct().filterNot { it in sheet.alwaysPrepared }
         val spells = ids.map { index.find<SpellDef>(it) ?: return AppResult.Failure(AppError("Unknown spell", it)) }
 
         val maxLevel = maxOf(sheet.spellSlots.size, sheet.pactSlots?.slotLevel ?: 0)
         spells.firstOrNull { it.level > maxLevel }?.let {
             return AppResult.Failure(
-                AppError("${it.name} is level ${it.level}; you only have level $maxLevel slots.", it.id),
+                AppError(
+                    "${it.name} is level ${it.level}; you only have level $maxLevel slots.",
+                    it.id,
+                    code = ErrorCodes.SPELL_LEVEL_TOO_HIGH,
+                    args = listOf(it.name, "${it.level}", "$maxLevel"),
+                ),
             )
         }
         val lists =
@@ -247,7 +274,14 @@ class PrepareSpells(
                 .flatMap { it.spells }
                 .toSet()
         spells.firstOrNull { it.id !in lists }?.let {
-            return AppResult.Failure(AppError("${it.name} is not on your class spell list.", it.id))
+            return AppResult.Failure(
+                AppError(
+                    "${it.name} is not on your class spell list.",
+                    it.id,
+                    code = ErrorCodes.SPELL_NOT_ON_LIST,
+                    args = listOf(it.name),
+                ),
+            )
         }
         val casters =
             sheet.spellcasting.map { sc ->
@@ -266,8 +300,8 @@ class PrepareSpells(
                     prepared = sc.spellsPrepared,
                 )
             }
-        SpellSelectionRules.violation(spells.map { PickedSpell(it.id, it.level) }, casters)?.let {
-            return AppResult.Failure(AppError(it))
+        SpellSelectionRules.violationError(spells.map { PickedSpell(it.id, it.level) }, casters)?.let {
+            return AppResult.Failure(it)
         }
         return AppResult.Success(character.copy(state = character.state.copy(preparedSpells = ids)))
     }

@@ -76,14 +76,14 @@ struct ChoicePickerView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(info.prompt).font(.headline)
-            Text("\(info.picked.count) of \(info.choose) chosen · \(info.sourceName)")
+            Text(I18nKt.engineText(L10n.strings, text: info.prompt)).font(.headline)
+            Text(tr("%1$@ of %2$@ chosen · %3$@", "\(info.picked.count)", "\(info.choose)", I18nKt.engineText(L10n.strings, text: info.sourceName)))
                 .font(.caption).foregroundColor(.secondary)
             if info.repeatable {
                 ForEach(info.options, id: \.id) { option in
                     let count = info.picked.filter { $0 == option.id }.count
                     HStack {
-                        Text(option.name)
+                        Text(I18nKt.refName(L10n.strings, id: option.id, fallback: option.name))
                         Spacer()
                         Button("−") { onChange(removingOne(option.id)) }.disabled(count == 0)
                         Text("+\(count)").frame(minWidth: 36)
@@ -95,7 +95,7 @@ struct ChoicePickerView: View {
             } else {
                 ForEach(info.options, id: \.id) { option in
                     let selected = info.picked.contains(option.id)
-                    SelectRow(title: option.name, selected: selected) {
+                    SelectRow(title: I18nKt.refName(L10n.strings, id: option.id, fallback: option.name), selected: selected) {
                         if selected {
                             onChange(info.picked.filter { $0 != option.id })
                         } else if info.choose == 1 {

@@ -23,6 +23,8 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-018](#b-018-magic-item-summaries-and-grants) | Magic item summaries and grants | P3 | todo |
 | [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | todo |
 | [B-021](#b-021-lantern-visual-redesign) | Lantern visual redesign (theme, combat strip, HP keypad, spells, list) | P2 | in progress (Android screens done; font, iOS and smaller items open) |
+| [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
+| [B-023](#b-023-russian-ui-language) | Russian UI language (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
 
 ---
 
@@ -245,3 +247,32 @@ Direction, colour roles and screen list: [docs/design/lantern.md](design/lantern
   a wider pane.
 - [ ] Bundled display font for character names.
 - [ ] iOS: port the palettes and layout.
+
+## B-022: Stat breakdowns
+
+**Status:** done on Android (checked on the emulator); iOS open. The engine records how AC, initiative, walking speed
+and proficiency bonus are built (`CharacterSheet.breakdown`, `StatPart`; parts add up to the value, a manual override
+is its own line; `statBreakdownsAddUpToTheValues`). Long press on a combat-strip stat (TalkBack action "Show how it's
+calculated") opens a dialog: a one-line rule, each part with its source (armor, DEX with the armor's cap, shield,
+features and items), the total, other speeds, and conditional modifiers that are not applied automatically.
+
+## B-023: Russian UI language
+
+**Priority:** P2 · **Status:** done on Android; iOS written, not built (B-019). ADR-029.
+
+- [x] Shared layer: `Strings` / `EnStrings` / `RuStrings` (UI text and game terms), `UiText` in view-model state, error
+  codes for domain errors, `AbilityScoreProblem`, `StatTerm` for breakdown lines; tests in `StringsTest`.
+- [x] Android: all screen text in `res/values` + `values-ru` (250 strings, 3 plurals); language follows the system
+  (Android 13+ per-app language via `generateLocaleConfig`) with an override in Settings → Language.
+- [x] Checked on the emulator with the system language set to Russian, at font scale 1.0 and 2.0: sheet, combat strip,
+  AC breakdown, HP keypad, settings, compendium detail, character list (plurals), builder validation. The in-app switch
+  changes the language at once and keeps the current screen.
+- [ ] iOS: `tr()` + `ru.lproj/Localizable.strings` and the Settings picker are written but not built (no Xcode here).
+- [x] Builder checked in Russian, all seven steps, at font scale 1.0 and 2.0 (Wizard / Human / Sage). Fixed: the
+  method buttons (Standard Array / Point Buy / Rolled) broke "Стандартный" mid-word (now sized to their labels and
+  wrapping); the ability-increase stepper overlapped "Телосложение" (now moves under the name when it does not fit);
+  the engine's own texts "Choose your size" and "Class proficiencies" are translated (`Strings.engineText`).
+- [ ] Open: at font scale 2.0 the "Врем. хиты" segment of the HP keypad is cut to "Врем.". Choice prompts and option
+  names from packs ("Choose 1 skill", class and background names) stay English by design — a Russian content pack
+  would need the `i18n` fields of the spec.
+

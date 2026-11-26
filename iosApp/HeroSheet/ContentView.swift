@@ -17,17 +17,17 @@ struct ContentView: View {
         if box.state is ContentStateReady {
             tabs
         } else if let failed = box.state as? ContentStateFailed {
-            VStack { Text("Could not load game content").font(.title3); Text(failed.message) }.padding()
+            VStack { Text(tr("Could not load game content")).font(.title3); Text(failed.message) }.padding()
         } else {
-            VStack { ProgressView(); Text("Preparing game content…") }
+            VStack { ProgressView(); Text(tr("Preparing game content…")) }
         }
     }
 
     private var tabs: some View {
         TabView {
-            CharactersView(start: startup.state, onOpened: { startup.vm.remember(id: $0) }).tabItem { Text("Characters") }
-            CompendiumView().tabItem { Text("Compendium") }
-            SettingsView().tabItem { Text("Settings") }
+            CharactersView(start: startup.state, onOpened: { startup.vm.remember(id: $0) }).tabItem { Text(tr("Characters")) }
+            CompendiumView().tabItem { Text(tr("Compendium")) }
+            SettingsView().tabItem { Text(tr("Settings")) }
         }
     }
 }
@@ -37,7 +37,7 @@ struct PlaceholderView: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(title).font(.largeTitle)
-            Text("Coming soon")
+            Text(tr("Coming soon"))
             Spacer()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

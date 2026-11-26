@@ -9,6 +9,7 @@ import com.herosheet.domain.usecase.CasterLimit
 import com.herosheet.domain.usecase.PickedSpell
 import com.herosheet.domain.usecase.SpellCounts
 import com.herosheet.domain.usecase.SpellSelectionRules
+import com.herosheet.presentation.i18n.Strings
 
 /*
  * Flat, collection-light projections of the sheet. Android reads the domain model directly; SwiftUI uses these,
@@ -88,14 +89,14 @@ data class SpellRow(
     val selected: Boolean,
 )
 
-fun SheetUiState.header(): SheetHeader? {
+fun SheetUiState.header(strings: Strings): SheetHeader? {
     val c = character ?: return null
     val s = sheet ?: return null
     val classLine = classLine(c, index)
     return SheetHeader(
         name = c.name,
         classLine = classLine,
-        subtitle = originLine(),
+        subtitle = originLine(strings),
         armorClass = s.armorClass,
         initiative = s.initiative,
         speed = s.speeds["walk"] ?: 0,
@@ -110,11 +111,11 @@ fun SheetUiState.header(): SheetHeader? {
     )
 }
 
-fun SheetUiState.abilityRows(): List<AbilityRow> {
+fun SheetUiState.abilityRows(strings: Strings): List<AbilityRow> {
     val s = sheet ?: return emptyList()
     return Ability.entries.map {
         AbilityRow(
-            it.name,
+            strings.abilityAbbr(it),
             s.abilityScores.getValue(it),
             s.abilityMods.getValue(it),
             s.saves.getValue(it),
@@ -123,7 +124,7 @@ fun SheetUiState.abilityRows(): List<AbilityRow> {
     }
 }
 
-fun SheetUiState.skillRows(): List<SkillRow> = skillGroups().flatMap { it.skills }
+fun SheetUiState.skillRows(strings: Strings): List<SkillRow> = skillGroups(strings).flatMap { it.skills }
 
 data class SkillGroup(
     val ability: String,
@@ -131,7 +132,7 @@ data class SkillGroup(
 )
 
 /** Skills grouped by ability in STR..CHA order, alphabetical inside a group; abilities without skills are omitted. */
-fun SheetUiState.skillGroups(): List<SkillGroup> {
+fun SheetUiState.skillGroups(strings: Strings): List<SkillGroup> {
     val byAbility =
         sheet
             ?.skills
@@ -143,16 +144,16 @@ fun SheetUiState.skillGroups(): List<SkillGroup> {
             byAbility[ab]
                 .orEmpty()
                 .map {
-                    SkillRow(prettyName(it.id), ab.name, it.bonus, it.proficient, it.expertise)
+                    SkillRow(skillName(it.id, strings), strings.abilityAbbr(ab), it.bonus, it.proficient, it.expertise)
                 }.sortedBy { it.name }
-        rows.takeIf { it.isNotEmpty() }?.let { SkillGroup(ab.name, it) }
+        rows.takeIf { it.isNotEmpty() }?.let { SkillGroup(strings.abilityAbbr(ab), it) }
     }
 }
 
-fun SheetUiState.resourceRows(): List<ResourceRow> {
+fun SheetUiState.resourceRows(strings: Strings): List<ResourceRow> {
     val c = character ?: return emptyList()
     return sheet?.resources.orEmpty().map { r ->
-        ResourceRow(r.id, r.name, r.max - (c.state.resourcesUsed[r.id] ?: 0), r.max, r.recharge.name)
+        ResourceRow(r.id, r.name, r.max - (c.state.resourcesUsed[r.id] ?: 0), r.max, strings.recharge(r.recharge))
     }
 }
 
@@ -161,18 +162,18 @@ fun SheetUiState.featureRows(): List<FeatureRow> =
         FeatureRow(it.id, it.name, it.level ?: 0, nameOf(it.sourceId), it.description)
     }
 
-fun SheetUiState.inventoryRows(): List<InventoryRow> =
+fun SheetUiState.inventoryRows(strings: Strings): List<InventoryRow> =
     character?.state?.inventory.orEmpty().mapIndexed { i, e ->
         val def = e.id?.let { index[it] as? ItemDef }
         InventoryRow(
             i,
-            def?.name ?: e.name ?: "Item",
+            def?.name ?: e.name ?: strings.item,
             listOfNotNull(
-                def?.category,
+                def?.category?.let { strings.itemCategory(it) },
                 def?.armor?.let {
-                    "AC ${it.baseAc}"
+                    strings.armorClassShort(it.baseAc)
                 },
-                customItemSummary(e.grants).takeIf { it.isNotEmpty() },
+                customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
             ).joinToString(" · "),
             e.qty,
             e.equipped,
@@ -190,18 +191,18 @@ fun SheetUiState.slotRows(): List<SlotRow> {
 }
 
 /** Spells the character has (prepared, always prepared, granted). */
-fun SheetUiState.knownSpellRows(): List<SpellRow> {
+fun SheetUiState.knownSpellRows(strings: Strings): List<SpellRow> {
     val c = character ?: return emptyList()
     val s = sheet ?: return emptyList()
     return (c.state.preparedSpells + s.alwaysPrepared + s.grantedSpells)
         .distinct()
         .mapNotNull { index.find<SpellDef>(it) }
         .sortedWith(compareBy({ it.level }, { it.name }))
-        .map { it.toRow(always = it.id in s.alwaysPrepared, selected = true) }
+        .map { it.toRow(always = it.id in s.alwaysPrepared, selected = true, strings = strings) }
 }
 
 /** Spells the player may pick from (class lists, up to the highest available slot level). */
-fun SheetUiState.availableSpellRows(): List<SpellRow> {
+fun SheetUiState.availableSpellRows(strings: Strings): List<SpellRow> {
     val c = character ?: return emptyList()
     val s = sheet ?: return emptyList()
     val maxLevel = maxOf(s.spellSlots.size, s.pactSlots?.slotLevel ?: 0)
@@ -212,7 +213,7 @@ fun SheetUiState.availableSpellRows(): List<SpellRow> {
         .mapNotNull { index.find<SpellDef>(it) }
         .filter { it.level <= maxLevel && it.id !in s.alwaysPrepared }
         .sortedWith(compareBy({ it.level }, { it.name }))
-        .map { it.toRow(always = false, selected = it.id in c.state.preparedSpells) }
+        .map { it.toRow(always = false, selected = it.id in c.state.preparedSpells, strings = strings) }
 }
 
 /** Per-class spell limits of the sheet's casters, as the [SpellSelectionRules] expect them. */
@@ -245,30 +246,32 @@ fun SheetUiState.canPickSpell(selected: Set<String>, spellId: String): Boolean {
     return SpellSelectionRules.canAdd(picks(selected), PickedSpell(spellId, spell.level), casterLimits())
 }
 
-fun SpellCounts.label(): String = "Cantrips $cantrips/$cantripsMax · Prepared $prepared/${preparedMax ?: "∞"}"
+fun SpellCounts.label(strings: Strings): String = strings.spellCounts(cantrips, cantripsMax, prepared, preparedMax)
 
 /** SRD text of a condition by display name ("Blinded"), without Markdown emphasis; null when the pack lacks it. */
 fun SheetUiState.conditionDescription(name: String): String? =
     index.find<ReferenceDef>("srd-2024:condition/${name.lowercase()}")?.description?.replace("**", "")
 
-private fun SpellDef.toRow(always: Boolean, selected: Boolean) =
+private fun SpellDef.toRow(always: Boolean, selected: Boolean, strings: Strings) =
     SpellRow(
         id = id,
         name = name,
         level = level,
         summary =
             listOfNotNull(
-                school.replaceFirstChar { it.uppercase() },
-                castingTime?.let { "${it.amount} ${it.unit}" },
-                range?.let { r -> r.distance?.let { "$it ft" } ?: r.type },
+                strings.school(school),
+                castingLabel(strings),
+                rangeLabel(strings),
             ).joinToString(" · "),
         description = description.orEmpty(),
         alwaysPrepared = always,
         selected = selected,
     )
 
-private fun prettyName(id: String) =
-    id.substringAfterLast('/').split('-').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+private fun skillName(id: String, strings: Strings): String {
+    val slug = id.substringAfterLast('/')
+    return strings.skill(slug) ?: slug.split('-').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+}
 
 data class HitDieRow(
     val die: Int,
@@ -300,8 +303,8 @@ val ALL_CONDITIONS: List<String> =
     )
 
 /** "Human (Small) · Soldier": species with the chosen size, then the background. */
-fun SheetUiState.originLine(): String {
+fun SheetUiState.originLine(strings: Strings): String {
     val c = character ?: return ""
-    val size = sheet?.size?.let { " (${it.replaceFirstChar(Char::uppercase)})" }.orEmpty()
+    val size = sheet?.size?.let { " (${strings.size(it)})" }.orEmpty()
     return "${nameOf(c.build.speciesId)}$size · ${nameOf(c.build.backgroundId)}"
 }

@@ -72,6 +72,8 @@ class CharacterEngine(
         val classLevel: Int,
         val cls: ClassDef?,
         val sourceId: String,
+        /** Feature or item name, shown in stat breakdowns. */
+        val sourceName: String = sourceId,
     )
 
     fun compute(character: Character): CharacterSheet {
@@ -129,7 +131,7 @@ class CharacterEngine(
             val cls = classDefs[i] ?: return@forEachIndexed
             val classGrants = if (i == 0) cls.startingGrants else cls.multiclass?.grants.orEmpty()
             if (classGrants.isNotEmpty()) {
-                addOwner(cls.id, "Class proficiencies", classGrants, cl.level, cls, listed = false)
+                addOwner(cls.id, CLASS_PROFICIENCIES, classGrants, cl.level, cls, listed = false)
             }
             cls.features
                 .filter { (it.level ?: 1) <= cl.level }
@@ -336,9 +338,9 @@ class CharacterEngine(
                         if (g.alwaysPrepared) alwaysPrepared += g.ids else granted += g.ids
                     }
                     is ResourceGrant -> resources += Pending(g, a.classLevel, a.cls, a.feature.id)
-                    is ModifierGrant -> modifiers += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is ModifierGrant -> modifiers += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
                     is SenseGrant -> senses[g.sense] = maxOf(senses[g.sense] ?: 0, g.range)
-                    is SpeedGrant -> speedGrants += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is SpeedGrant -> speedGrants += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
                     is ResistanceGrant -> resist += g.damageTypes
                     is FeatGrant -> lookup(g.id)
                     is ActionGrant -> actions += Pending(g, a.classLevel, a.cls, a.feature.id)
@@ -375,6 +377,7 @@ class CharacterEngine(
         val mods = Ability.entries.associateWith { mod(scores.getValue(it)) }
 
         val modTotals = mutableMapOf<String, Int>()
+        val modParts = mutableMapOf<String, MutableList<StatPart>>()
         val conditional = mutableListOf<ConditionalModifier>()
         for (m in modifiers) {
             val value = eval(m.grant.value, m.classLevel, m.cls, m.sourceId)
@@ -382,6 +385,7 @@ class CharacterEngine(
             // Auras apply only to the character itself in the MVP (ADR-008).
             if (cond == null || cond == "aura") {
                 modTotals[m.grant.target] = (modTotals[m.grant.target] ?: 0) + value
+                modParts.getOrPut(m.grant.target) { mutableListOf() } += StatPart(m.sourceName, value)
             } else {
                 conditional += ConditionalModifier(m.grant.target, value, cond, m.sourceId)
             }
@@ -391,6 +395,15 @@ class CharacterEngine(
         val overrides = character.overrides.associate { it.target to it.value }
 
         fun ov(target: String, computed: Int) = overrides[target] ?: computed
+
+        /** Base parts, then the unconditional modifiers on [target], then a manual override if there is one. */
+        fun parts(target: String, base: List<StatPart>): List<StatPart> =
+            base + modParts[target].orEmpty() +
+                listOfNotNull(
+                    overrides[target]?.let {
+                        StatPart("Manual override", it, StatPartKind.OVERRIDE, StatTerm.MANUAL_OVERRIDE)
+                    },
+                )
 
         // Hit points.
         var hp = 0
@@ -517,13 +530,25 @@ class CharacterEngine(
                 )
             }
         val speeds = mutableMapOf("walk" to (species?.speed ?: 30))
-        for (s in speedGrants) speeds[s.grant.mode] = eval(s.grant.value, s.classLevel, s.cls, s.sourceId)
+        var walkBase =
+            StatPart(
+                species?.name?.let { "Species: $it" } ?: "Default speed",
+                speeds.getValue("walk"),
+                StatPartKind.BASE,
+                if (species != null) StatTerm.SPECIES else StatTerm.DEFAULT_SPEED,
+                species?.name,
+            )
+        for (s in speedGrants) {
+            speeds[s.grant.mode] = eval(s.grant.value, s.classLevel, s.cls, s.sourceId)
+            if (s.grant.mode == "walk") walkBase = StatPart(s.sourceName, speeds.getValue("walk"), StatPartKind.BASE)
+        }
         speeds["walk"] = ov("speed", speeds.getValue("walk") + modOf("speed"))
 
         // Armor class from equipped inventory.
         val unresolvedInventory = mutableListOf<String>()
         var armor: ItemDef? = null
         var shieldBonus = 0
+        val shieldParts = mutableListOf<StatPart>()
         for (entry in character.state.inventory.filter { it.equipped && it.id != null }) {
             val item = index.find<ItemDef>(entry.id!!)
             if (item == null) {
@@ -532,7 +557,11 @@ class CharacterEngine(
             }
             when {
                 item.category == "armor" && item.armor != null -> armor = item
-                item.category == "shield" -> shieldBonus += item.armor?.baseAc ?: 2
+                item.category == "shield" -> {
+                    val bonus = item.armor?.baseAc ?: 2
+                    shieldBonus += bonus
+                    shieldParts += StatPart(item.name, bonus)
+                }
             }
         }
         val dex = mods.getValue(Ability.DEX)
@@ -540,6 +569,59 @@ class CharacterEngine(
             armor?.armor?.let { a -> a.baseAc + (a.dexCap?.let { if (it == 0) 0 else min(dex, it) } ?: dex) }
                 ?: (10 + dex)
         val ac = ov("ac", baseAc + shieldBonus + modOf("ac"))
+        val acBase =
+            armor?.armor?.let { a ->
+                val dexPart =
+                    when (val cap = a.dexCap) {
+                        0 ->
+                            StatPart(
+                                "Dexterity modifier (not added with heavy armor)",
+                                0,
+                                term = StatTerm.DEX_MODIFIER_HEAVY_ARMOR,
+                            )
+                        null -> StatPart("Dexterity modifier", dex, term = StatTerm.DEX_MODIFIER)
+                        else -> {
+                            val max = if (cap >= 0) "+$cap" else "$cap"
+                            StatPart(
+                                "Dexterity modifier (max $max)",
+                                min(dex, cap),
+                                term = StatTerm.DEX_MODIFIER_MAX,
+                                arg = max,
+                            )
+                        }
+                    }
+                listOfNotNull(StatPart(armor!!.name, a.baseAc, StatPartKind.BASE), dexPart)
+            } ?: listOf(
+                StatPart("Unarmored", 10, StatPartKind.BASE, StatTerm.UNARMORED),
+                StatPart("Dexterity modifier", dex, term = StatTerm.DEX_MODIFIER),
+            )
+        val breakdown =
+            mapOf(
+                StatKeys.AC to parts("ac", acBase + shieldParts),
+                StatKeys.INITIATIVE to
+                    parts(
+                        "initiative",
+                        listOf(
+                            StatPart(
+                                "Dexterity modifier",
+                                mods.getValue(Ability.DEX),
+                                StatPartKind.BASE,
+                                StatTerm.DEX_MODIFIER,
+                            ),
+                        ),
+                    ),
+                StatKeys.SPEED to parts("speed", listOf(walkBase)),
+                StatKeys.PROFICIENCY to
+                    listOf(
+                        StatPart(
+                            "Character level $totalLevel",
+                            prof,
+                            StatPartKind.BASE,
+                            StatTerm.CHARACTER_LEVEL,
+                            "$totalLevel",
+                        ),
+                    ),
+            )
 
         val features =
             effective
@@ -568,6 +650,7 @@ class CharacterEngine(
             skills = skills,
             initiative = ov("initiative", mods.getValue(Ability.DEX) + modOf("initiative")),
             armorClass = ac,
+            breakdown = breakdown,
             speeds = speeds,
             senses = senses,
             resistances = resist,
@@ -604,7 +687,7 @@ class CharacterEngine(
         val sizes = species.size
         if (sizes.size <= 1) return sizes.firstOrNull() ?: "medium"
         val key = "${species.id}#$SIZE_CHOICE"
-        val prompt = "Choose your size"
+        val prompt = SIZE_PROMPT
         val picked = choices[key].orEmpty()
         choiceInfos +=
             ChoiceInfo(
@@ -648,6 +731,9 @@ class CharacterEngine(
         }
 
     companion object {
+        /** Engine-made texts (not content); the UI translates them (ADR-029). */
+        const val SIZE_PROMPT = "Choose your size"
+        const val CLASS_PROFICIENCIES = "Class proficiencies"
         const val SIZE_CHOICE = "size"
         const val SIZE_REF = "ref:size/"
 

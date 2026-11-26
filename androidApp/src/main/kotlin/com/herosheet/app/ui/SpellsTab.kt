@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,7 +61,7 @@ fun SpellsTab(
     var manage by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     if (s.spellcasting.isEmpty() && s.grantedSpells.isEmpty() && s.alwaysPrepared.isEmpty()) {
-        Text("This character has no spells.")
+        Text(stringResource(R.string.no_spells))
         return
     }
 
@@ -67,9 +69,9 @@ fun SpellsTab(
         s.spellcasting.forEach { sc ->
             if (s.spellcasting.size > 1) Text(state.nameOf(sc.classId), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CastTile("Save DC", "${sc.spellDc}", "Spell save DC ${sc.spellDc}", Modifier.weight(1f))
-                CastTile("Attack", signed(sc.spellAttack), "Spell attack ${signed(sc.spellAttack)}", Modifier.weight(1f))
-                CastTile("Ability", sc.ability.name, "Spellcasting ability ${sc.ability.name}", Modifier.weight(1f))
+                CastTile(stringResource(R.string.save_dc), "${sc.spellDc}", stringResource(R.string.spell_save_dc_spoken, sc.spellDc), Modifier.weight(1f))
+                CastTile(stringResource(R.string.attack), signed(sc.spellAttack), stringResource(R.string.spell_attack_spoken, signed(sc.spellAttack)), Modifier.weight(1f))
+                CastTile(stringResource(R.string.ability), strings.abilityAbbr(sc.ability), stringResource(R.string.spellcasting_ability_spoken, strings.ability(sc.ability)), Modifier.weight(1f))
             }
         }
 
@@ -81,24 +83,24 @@ fun SpellsTab(
             ) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("SPELL SLOTS", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("Tap to spend", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.spell_slots_heading), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.tap_to_spend), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     s.spellSlots.forEachIndexed { i, total ->
                         val used = c.state.spellSlotsUsed.getOrElse(i) { 0 }.coerceIn(0, total)
                         SlotRow(level = i + 1, total = total, used = used, onSpend = { vm.setSlotSpent(i, spent = true) }, onRestore = { vm.setSlotSpent(i, spent = false) })
                     }
                     s.pactSlots?.let {
-                        Text("Pact slots: ${it.count} × level ${it.slotLevel} (tracked on your table)", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.pact_slots, it.count, it.slotLevel), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
         }
 
-        Text(state.spellCounts(c.state.preparedSpells.toSet()).label(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(state.spellCounts(c.state.preparedSpells.toSet()).label(strings), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(query, { query = it }, Modifier.weight(1f), label = { Text("Filter spells") }, singleLine = true)
-            OutlinedButton({ manage = true }, Modifier.heightIn(min = 56.dp), shape = MaterialTheme.shapes.medium) { Text("Manage") }
+            OutlinedTextField(query, { query = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.filter_spells)) }, singleLine = true)
+            OutlinedButton({ manage = true }, Modifier.heightIn(min = 56.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.manage)) }
         }
 
         val known = (c.state.preparedSpells + s.alwaysPrepared + s.grantedSpells).distinct()
@@ -106,7 +108,7 @@ fun SpellsTab(
         spells.groupBy { it.level }.toSortedMap().forEach { (level, list) ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    spellLevelHeading(level).uppercase(),
+                    spellLevelHeading(level, strings).uppercase(),
                     Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -114,7 +116,7 @@ fun SpellsTab(
                 list.sortedBy { it.name }.forEach { sp -> SpellCard(sp, always = sp.id in s.alwaysPrepared) }
             }
         }
-        if (spells.isEmpty()) Text(if (query.isBlank()) "No spells selected. Tap Manage to choose." else "No spell matches \"$query\".")
+        if (spells.isEmpty()) Text(if (query.isBlank()) stringResource(R.string.no_spells_selected) else stringResource(R.string.no_spell_matches, query))
     }
 
     if (manage) ManageSpellsDialog(state, vm) { manage = false }
@@ -152,15 +154,16 @@ private fun SlotRow(
 ) {
     val left = total - used
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Level $level", Modifier.widthIn(min = 64.dp), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.slot_level, level), Modifier.widthIn(min = 64.dp), style = MaterialTheme.typography.bodyMedium)
         FlowRow(Modifier.weight(1f)) {
             (0 until total).forEach { k ->
                 val available = k < left
+                val slotSpoken = stringResource(if (available) R.string.slot_available else R.string.slot_spent, level, k + 1)
                 Box(
                     Modifier
                         .size(TouchTarget)
                         .toggleable(value = available, role = Role.Checkbox, onValueChange = { if (available) onSpend() else onRestore() })
-                        .semantics { contentDescription = "Level $level slot ${k + 1}, ${if (available) "available" else "spent"}" },
+                        .semantics { contentDescription = slotSpoken },
                     contentAlignment = Alignment.Center,
                 ) { Pip(available) }
             }
@@ -196,28 +199,28 @@ private fun SpellCard(
     ) {
         Column(
             Modifier
-                .clickable(onClickLabel = if (open) "Collapse" else "Show description") { open = !open }
+                .clickable(onClickLabel = stringResource(if (open) R.string.collapse else R.string.show_description)) { open = !open }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(spell.name, style = MaterialTheme.typography.titleMedium)
                     FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        listOfNotNull(spell.castingLabel(), spell.rangeLabel()).forEach { Tag(it) }
-                        if (spell.concentration) Tag("Concentration", magic = true)
-                        if (spell.ritual) Tag("Ritual")
-                        if (always) Tag("Always prepared")
+                        listOfNotNull(spell.castingLabel(strings), spell.rangeLabel(strings)).forEach { Tag(it) }
+                        if (spell.concentration) Tag(strings.concentration, magic = true)
+                        if (spell.ritual) Tag(strings.ritual)
+                        if (always) Tag(stringResource(R.string.always_prepared))
                     }
                 }
-                spell.effectLabel()?.let {
+                spell.effectLabel(strings)?.let {
                     Text(it, Modifier.padding(start = 12.dp).widthIn(max = 140.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (open) {
                 Text(
                     listOfNotNull(
-                        spell.school.replaceFirstChar { it.uppercase() },
-                        spell.duration?.let { d -> d.amount?.let { "$it ${d.unit}" } ?: d.type.replaceFirstChar { it.uppercase() } },
+                        strings.school(spell.school),
+                        spell.duration?.let { d -> strings.duration(d.amount, d.unit, d.type) },
                         spell.castingTime?.condition,
                     ).joinToString(" · "),
                     Modifier.padding(top = 8.dp),

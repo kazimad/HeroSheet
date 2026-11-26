@@ -4,56 +4,64 @@ import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.AbilityScoreGrant
 import com.herosheet.domain.model.Grant
 import com.herosheet.domain.model.ModifierGrant
+import com.herosheet.presentation.i18n.Strings
+import com.herosheet.presentation.i18n.signed
 
-/** Where an effect is listed in the UI. */
-enum class CustomEffectGroup(
-    val title: String,
-) {
-    STAT("Bonuses while equipped"),
-    ABILITY_SCORE("Ability scores"),
-    SKILL("Skills"),
-}
+/** Where an effect is listed in the UI; titles come from [com.herosheet.presentation.i18n.Strings.customEffectGroup]. */
+enum class CustomEffectGroup { STAT, ABILITY_SCORE, SKILL }
 
-/** One stat a custom item can change. [key] is the stable id used by both UIs and in `effects` maps. */
+/**
+ * One stat a custom item can change. [key] is the stable id used by both UIs and in `effects` maps; labels come from
+ * [com.herosheet.presentation.i18n.Strings.customEffect].
+ */
 enum class CustomEffect(
     val key: String,
-    val label: String,
     val group: CustomEffectGroup = CustomEffectGroup.STAT,
+    /** The ability of a skill effect. */
+    val skillAbility: Ability? = null,
 ) {
-    AC("ac", "Armor Class"),
-    INITIATIVE("initiative", "Initiative"),
-    SPEED("speed", "Speed (ft)"),
-    HP_MAX("hp_max", "Hit point maximum"),
-    ATTACK("attack", "Attack rolls"),
-    DAMAGE("damage", "Damage rolls"),
-    SPELL_DC("spell_dc", "Spell save DC"),
-    SPELL_ATTACK("spell_attack", "Spell attack"),
-    SAVES("saves", "All saving throws"),
-    STR("str", "Strength score", CustomEffectGroup.ABILITY_SCORE),
-    DEX("dex", "Dexterity score", CustomEffectGroup.ABILITY_SCORE),
-    CON("con", "Constitution score", CustomEffectGroup.ABILITY_SCORE),
-    INT("int", "Intelligence score", CustomEffectGroup.ABILITY_SCORE),
-    WIS("wis", "Wisdom score", CustomEffectGroup.ABILITY_SCORE),
-    CHA("cha", "Charisma score", CustomEffectGroup.ABILITY_SCORE),
-    SKILL_ACROBATICS("skill:acrobatics", "Acrobatics (DEX)", CustomEffectGroup.SKILL),
-    SKILL_ANIMAL_HANDLING("skill:animal-handling", "Animal Handling (WIS)", CustomEffectGroup.SKILL),
-    SKILL_ARCANA("skill:arcana", "Arcana (INT)", CustomEffectGroup.SKILL),
-    SKILL_ATHLETICS("skill:athletics", "Athletics (STR)", CustomEffectGroup.SKILL),
-    SKILL_DECEPTION("skill:deception", "Deception (CHA)", CustomEffectGroup.SKILL),
-    SKILL_HISTORY("skill:history", "History (INT)", CustomEffectGroup.SKILL),
-    SKILL_INSIGHT("skill:insight", "Insight (WIS)", CustomEffectGroup.SKILL),
-    SKILL_INTIMIDATION("skill:intimidation", "Intimidation (CHA)", CustomEffectGroup.SKILL),
-    SKILL_INVESTIGATION("skill:investigation", "Investigation (INT)", CustomEffectGroup.SKILL),
-    SKILL_MEDICINE("skill:medicine", "Medicine (WIS)", CustomEffectGroup.SKILL),
-    SKILL_NATURE("skill:nature", "Nature (INT)", CustomEffectGroup.SKILL),
-    SKILL_PERCEPTION("skill:perception", "Perception (WIS)", CustomEffectGroup.SKILL),
-    SKILL_PERFORMANCE("skill:performance", "Performance (CHA)", CustomEffectGroup.SKILL),
-    SKILL_PERSUASION("skill:persuasion", "Persuasion (CHA)", CustomEffectGroup.SKILL),
-    SKILL_RELIGION("skill:religion", "Religion (INT)", CustomEffectGroup.SKILL),
-    SKILL_SLEIGHT_OF_HAND("skill:sleight-of-hand", "Sleight of Hand (DEX)", CustomEffectGroup.SKILL),
-    SKILL_STEALTH("skill:stealth", "Stealth (DEX)", CustomEffectGroup.SKILL),
-    SKILL_SURVIVAL("skill:survival", "Survival (WIS)", CustomEffectGroup.SKILL),
+    AC("ac"),
+    INITIATIVE("initiative"),
+    SPEED("speed"),
+    HP_MAX("hp_max"),
+    ATTACK("attack"),
+    DAMAGE("damage"),
+    SPELL_DC("spell_dc"),
+    SPELL_ATTACK("spell_attack"),
+    SAVES("saves"),
+    STR("str", CustomEffectGroup.ABILITY_SCORE),
+    DEX("dex", CustomEffectGroup.ABILITY_SCORE),
+    CON("con", CustomEffectGroup.ABILITY_SCORE),
+    INT("int", CustomEffectGroup.ABILITY_SCORE),
+    WIS("wis", CustomEffectGroup.ABILITY_SCORE),
+    CHA("cha", CustomEffectGroup.ABILITY_SCORE),
+    SKILL_ACROBATICS("skill:acrobatics", CustomEffectGroup.SKILL, Ability.DEX),
+    SKILL_ANIMAL_HANDLING("skill:animal-handling", CustomEffectGroup.SKILL, Ability.WIS),
+    SKILL_ARCANA("skill:arcana", CustomEffectGroup.SKILL, Ability.INT),
+    SKILL_ATHLETICS("skill:athletics", CustomEffectGroup.SKILL, Ability.STR),
+    SKILL_DECEPTION("skill:deception", CustomEffectGroup.SKILL, Ability.CHA),
+    SKILL_HISTORY("skill:history", CustomEffectGroup.SKILL, Ability.INT),
+    SKILL_INSIGHT("skill:insight", CustomEffectGroup.SKILL, Ability.WIS),
+    SKILL_INTIMIDATION("skill:intimidation", CustomEffectGroup.SKILL, Ability.CHA),
+    SKILL_INVESTIGATION("skill:investigation", CustomEffectGroup.SKILL, Ability.INT),
+    SKILL_MEDICINE("skill:medicine", CustomEffectGroup.SKILL, Ability.WIS),
+    SKILL_NATURE("skill:nature", CustomEffectGroup.SKILL, Ability.INT),
+    SKILL_PERCEPTION("skill:perception", CustomEffectGroup.SKILL, Ability.WIS),
+    SKILL_PERFORMANCE("skill:performance", CustomEffectGroup.SKILL, Ability.CHA),
+    SKILL_PERSUASION("skill:persuasion", CustomEffectGroup.SKILL, Ability.CHA),
+    SKILL_RELIGION("skill:religion", CustomEffectGroup.SKILL, Ability.INT),
+    SKILL_SLEIGHT_OF_HAND("skill:sleight-of-hand", CustomEffectGroup.SKILL, Ability.DEX),
+    SKILL_STEALTH("skill:stealth", CustomEffectGroup.SKILL, Ability.DEX),
+    SKILL_SURVIVAL("skill:survival", CustomEffectGroup.SKILL, Ability.WIS),
     ;
+
+    /** The ability of an ability-score effect. */
+    val ability: Ability? get() = if (isAbilityScore) Ability.fromId(key) else null
+
+    /** "sleight-of-hand" for a skill effect. */
+    val skillSlug: String? get() = if (group == CustomEffectGroup.SKILL) key.removePrefix("skill:") else null
+
+    fun label(strings: Strings): String = strings.customEffect(this)
 
     val isAbilityScore: Boolean get() = group == CustomEffectGroup.ABILITY_SCORE
 
@@ -82,8 +90,7 @@ fun customItemGrants(effects: Map<String, Int>): List<Grant> {
 }
 
 /** "AC +1, All saves +1, STR +2" for the inventory row; empty when there are no effects. */
-fun customItemSummary(grants: List<Grant>): String {
-    fun signed(n: Int) = if (n > 0) "+$n" else "$n"
+fun customItemSummary(grants: List<Grant>, strings: Strings): String {
     val parts = mutableListOf<String>()
     val saves = grants.filterIsInstance<ModifierGrant>().filter { it.target.startsWith("save:") }
     val allSaves =
@@ -92,16 +99,17 @@ fun customItemSummary(grants: List<Grant>): String {
             .distinct()
             .singleOrNull()
             ?.takeIf { saves.size == Ability.entries.size }
-    allSaves?.toIntOrNull()?.let { parts += "All saves ${signed(it)}" }
+    allSaves?.toIntOrNull()?.let { parts += "${strings.allSaves} ${signed(it)}" }
     for (g in grants) {
         when (g) {
             is ModifierGrant ->
                 if (!(allSaves != null && g.target.startsWith("save:"))) {
                     val label =
-                        CustomEffect.entries.firstOrNull { it.key == g.target }?.label ?: g.target.replace(":", " ")
+                        CustomEffect.entries.firstOrNull { it.key == g.target }?.label(strings)
+                            ?: g.target.replace(":", " ")
                     parts += "$label ${signed(g.value.toIntOrNull() ?: 0)}"
                 }
-            is AbilityScoreGrant -> g.bonus.forEach { (ab, n) -> parts += "${ab.name} ${signed(n)}" }
+            is AbilityScoreGrant -> g.bonus.forEach { (ab, n) -> parts += "${strings.abilityAbbr(ab)} ${signed(n)}" }
             else -> Unit
         }
     }

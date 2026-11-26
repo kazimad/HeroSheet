@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,12 +47,14 @@ private const val MAX_DIGITS = 3
 private val KEY_HEIGHT = 56.dp
 
 private val HpChangeMode.label
-    get() =
-        when (this) {
-            HpChangeMode.Damage -> "Damage"
-            HpChangeMode.Heal -> "Heal"
-            HpChangeMode.Temp -> "Temp HP"
-        }
+    @Composable get() =
+        stringResource(
+            when (this) {
+                HpChangeMode.Damage -> R.string.hp_mode_damage
+                HpChangeMode.Heal -> R.string.heal
+                HpChangeMode.Temp -> R.string.hp_mode_temp
+            },
+        )
 
 /** Container / content colours per mode: damage = error, healing = tertiary, temporary HP = secondary ("magic"). */
 @Composable
@@ -122,13 +126,14 @@ fun HpKeypadSheet(
 
             // Amount and the result side by side; they wrap under each other at large font sizes.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                val amountSpoken = stringResource(R.string.amount_spoken, mode.label, amount)
                 Column(
                     Modifier.weight(1f).semantics {
                         liveRegion = LiveRegionMode.Polite
-                        contentDescription = "${mode.label} amount $amount"
+                        contentDescription = amountSpoken
                     },
                 ) {
-                    Text("AMOUNT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.amount_heading), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val sign = if (mode == HpChangeMode.Damage) "−" else "+"
                     Text(
                         if (digits.isEmpty()) "0" else "$sign$amount",
@@ -142,11 +147,11 @@ fun HpKeypadSheet(
                     horizontalAlignment = Alignment.End,
                 ) {
                     if (preview.absorbedByTemp > 0) {
-                        Text("Temp absorbs ${preview.absorbedByTemp}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.temp_absorbs, preview.absorbedByTemp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     val result =
                         if (mode == HpChangeMode.Temp) {
-                            "Temp ${hp.temp} → ${preview.after.temp}"
+                            stringResource(R.string.temp_change, hp.temp, preview.after.temp)
                         } else {
                             "${hp.current} → ${preview.after.current} / $hpMax"
                         }
@@ -155,20 +160,20 @@ fun HpKeypadSheet(
             }
             when {
                 preview.instantDeath ->
-                    Text("Damage left over reaches the HP maximum: instant death.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.instant_death), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 preview.dropsToZero ->
-                    Text("Drops to 0 HP: unconscious, death saves start.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.drops_to_zero), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 mode == HpChangeMode.Temp && hp.temp > 0 ->
-                    Text("Temporary HP don't stack: the higher value is kept.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.temp_no_stack), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1, 5, 10).forEach { n ->
-                    QuickKey("+$n", "Add $n", Modifier.weight(1f)) { digits = "${minOf(999, amount + n)}" }
+                    QuickKey("+$n", stringResource(R.string.add_n, n), Modifier.weight(1f)) { digits = "${minOf(999, amount + n)}" }
                 }
                 if (mode == HpChangeMode.Damage) {
                     // Resistance halves damage, rounded down.
-                    QuickKey("½", "Halve the amount (resistance)", Modifier.weight(1f), enabled = amount > 1) {
+                    QuickKey("½", stringResource(R.string.halve_amount), Modifier.weight(1f), enabled = amount > 1) {
                         digits = "${amount / 2}"
                     }
                 }
@@ -180,9 +185,9 @@ fun HpKeypadSheet(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DigitKey("C", Modifier.weight(1f), description = "Clear") { digits = "" }
+                DigitKey("C", Modifier.weight(1f), description = stringResource(R.string.clear)) { digits = "" }
                 DigitKey("0", Modifier.weight(1f)) { type('0') }
-                DigitKey("⌫", Modifier.weight(1f), description = "Delete last digit") { digits = digits.dropLast(1) }
+                DigitKey("⌫", Modifier.weight(1f), description = stringResource(R.string.delete_last_digit)) { digits = digits.dropLast(1) }
             }
 
             Button(
@@ -201,9 +206,9 @@ fun HpKeypadSheet(
             ) {
                 Text(
                     when (mode) {
-                        HpChangeMode.Damage -> "Apply $amount damage"
-                        HpChangeMode.Heal -> "Heal $amount"
-                        HpChangeMode.Temp -> "Set $amount temp HP"
+                        HpChangeMode.Damage -> stringResource(R.string.apply_damage, amount)
+                        HpChangeMode.Heal -> stringResource(R.string.heal_amount, amount)
+                        HpChangeMode.Temp -> stringResource(R.string.set_temp_hp, amount)
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )

@@ -26,6 +26,10 @@ android {
     buildFeatures {
         compose = true
     }
+    // UI languages (ADR-029): Android 13+ lists them under per-app language settings. The default `values/` is English.
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {

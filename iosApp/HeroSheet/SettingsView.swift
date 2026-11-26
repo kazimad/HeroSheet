@@ -21,40 +21,52 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Toggle("Keep screen on", isOn: $keepScreenOn)
+                Toggle(tr("Keep screen on"), isOn: $keepScreenOn)
                     .onChange(of: keepScreenOn) { value in
                         viewModel.onKeepScreenOnChanged(enabled: value)
                         KeepScreenOn.shared.enabled = value
                         UIApplication.shared.isIdleTimerDisabled = value
                     }
-                Section("Theme") {
-                    Picker("Theme", selection: Binding(get: { themeBox.state.themeMode }, set: { viewModel.onThemeModeChanged(mode: $0) })) {
-                        Text("System").tag(ThemeMode.system)
-                        Text("Light").tag(ThemeMode.light)
-                        Text("Dark").tag(ThemeMode.dark)
+                Section(tr("Theme")) {
+                    Picker(tr("Theme"), selection: Binding(get: { themeBox.state.themeMode }, set: { viewModel.onThemeModeChanged(mode: $0) })) {
+                        Text(tr("System")).tag(ThemeMode.system)
+                        Text(tr("Light")).tag(ThemeMode.light)
+                        Text(tr("Dark")).tag(ThemeMode.dark)
                     }
                     .pickerStyle(.segmented)
                 }
-                Section("Content packs") {
+                Section(tr("Language")) {
+                    // Language names stay in their own language. The app rebuilds its screens on a change (ADR-029).
+                    Picker(tr("Language"), selection: Binding(
+                        get: { themeBox.state.language?.tag ?? "" },
+                        set: { tag in viewModel.onLanguageChanged(language: AppLanguage.entries.first { $0.tag == tag }) }
+                    )) {
+                        Text(tr("System language")).tag("")
+                        Text("English").tag("en")
+                        Text("Русский").tag("ru")
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Section(tr("Content packs")) {
                     ForEach(s.packs, id: \.id) { p in
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(p.name)
-                                Text("\(p.entityCount) entries · version \(p.version) · \(p.license)\(p.isPrivate ? " · private" : "")")
+                                Text(tr("%1$@ entries · version %2$@ · %3$@", "\(p.entityCount)", p.version, p.license) + (p.isPrivate ? " · " + tr("private") : ""))
                                     .font(.caption).foregroundColor(.secondary)
                             }
                             Spacer()
-                            if p.isPrivate { Button("Remove") { toRemove = p }.buttonStyle(.borderless) }
+                            if p.isPrivate { Button(tr("Remove")) { toRemove = p }.buttonStyle(.borderless) }
                             Toggle("", isOn: Binding(get: { p.enabled }, set: { vm.setEnabled(packId: p.id, enabled: $0) })).labelsHidden()
                         }
                     }
-                    Button("Import pack…") { importing = true }.disabled(s.importing)
-                    Text("A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations.")
+                    Button(tr("Import pack…")) { importing = true }.disabled(s.importing)
+                    Text(tr("A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations."))
                         .font(.caption)
                 }
-                Section { NavigationLink("About & legal") { AboutView(state: s) } }
+                Section { NavigationLink(tr("About & legal")) { AboutView(state: s) } }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(tr("Settings"))
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText]) { result in
                 switch result {
                 case .success(let url):
@@ -63,23 +75,23 @@ struct SettingsView: View {
                     if let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) {
                         vm.importPack(json: text)
                     } else {
-                        vm.importFailed(message: "The file could not be read as UTF-8 text.")
+                        vm.importFailed(message: tr("The file could not be read as UTF-8 text."))
                     }
                 case .failure(let error):
-                    vm.importFailed(message: "Could not open the file: \(error.localizedDescription)")
+                    vm.importFailed(message: tr("Could not open the file: %1$@", error.localizedDescription))
                 }
             }
-            .alert("Remove pack?", isPresented: Binding(get: { toRemove != nil }, set: { if !$0 { toRemove = nil } })) {
-                Button("Remove", role: .destructive) { if let p = toRemove { vm.delete(packId: p.id) }; toRemove = nil }
-                Button("Cancel", role: .cancel) { toRemove = nil }
+            .alert(tr("Remove pack?"), isPresented: Binding(get: { toRemove != nil }, set: { if !$0 { toRemove = nil } })) {
+                Button(tr("Remove"), role: .destructive) { if let p = toRemove { vm.delete(packId: p.id) }; toRemove = nil }
+                Button(tr("Cancel"), role: .cancel) { toRemove = nil }
             } message: {
-                Text("Characters that use this pack keep working but will list its content as missing.")
+                Text(tr("Characters that use this pack keep working but will list its content as missing."))
             }
-            .alert(s.importErrors.isEmpty ? "Pack imported" : "Could not import this file",
+            .alert(tr(s.importErrors.isEmpty ? "Pack imported" : "Could not import this file"),
                    isPresented: Binding(get: { s.importMessage != nil || !s.importErrors.isEmpty }, set: { if !$0 { vm.dismissImportResult() } })) {
-                Button("OK") { vm.dismissImportResult() }
+                Button(tr("OK")) { vm.dismissImportResult() }
             } message: {
-                Text(s.importMessage ?? (s.importErrors.map { "• \($0)" }.joined(separator: "\n") + "\nNothing was changed."))
+                Text(s.importMessage?.resolve(strings: L10n.strings) ?? (s.importErrors.map { "• \($0)" }.joined(separator: "\n") + "\n" + tr("Nothing was changed.")))
             }
         }
     }
@@ -91,18 +103,18 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(AboutText.shared.APP_NAME).font(.title2)
-                Text(AboutText.shared.DISCLAIMER)
-                Text("Content licences").font(.headline)
-                Text(AboutText.shared.SRD_NOTE)
+                Text(L10n.strings.aboutDisclaimer)
+                Text(tr("Content licences")).font(.headline)
+                Text(L10n.strings.aboutSrdNote)
                 ForEach(Array(state.attributions.enumerated()), id: \.offset) { _, pair in
                     Text(pair.first as! String).font(.subheadline).bold()
                     Text(pair.second as! String)
                 }
-                Text("Content versions").font(.headline)
-                ForEach(state.packs, id: \.id) { p in Text("\(p.name): \(p.version)\(p.enabled ? "" : " (off)")") }
+                Text(tr("Content versions")).font(.headline)
+                ForEach(state.packs, id: \.id) { p in Text("\(p.name): \(p.version)" + (p.enabled ? "" : " (\(tr("off")))")) }
             }
             .padding()
         }
-        .navigationTitle("About & legal")
+        .navigationTitle(tr("About & legal"))
     }
 }

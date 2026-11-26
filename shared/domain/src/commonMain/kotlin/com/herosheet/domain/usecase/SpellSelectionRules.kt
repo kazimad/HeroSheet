@@ -1,5 +1,7 @@
 package com.herosheet.domain.usecase
 
+import com.herosheet.core.AppError
+
 /** What one spellcasting class may hold: its list and its limits (`null` prepared = no limit). */
 data class CasterLimit(
     val classId: String,
@@ -40,19 +42,31 @@ object SpellSelectionRules {
                     }?.sumOf { it.prepared ?: 0 },
         )
 
-    /** An error message when [picked] exceeds the limits, otherwise null. */
-    fun violation(picked: List<PickedSpell>, casters: List<CasterLimit>): String? {
+    /** An English error message when [picked] exceeds the limits, otherwise null. */
+    fun violation(picked: List<PickedSpell>, casters: List<CasterLimit>): String? =
+        violationError(picked, casters)?.message
+
+    /** The error when [picked] exceeds the limits (with a code the UI translates), otherwise null. */
+    fun violationError(picked: List<PickedSpell>, casters: List<CasterLimit>): AppError? {
         val distinct = picked.distinctBy { it.id }
         if (!fits(distinct.filter { it.level == 0 }, casters) { it.cantrips }) {
             val max = casters.sumOf { it.cantrips }
-            return "You know at most $max ${if (casters.size > 1) "cantrips across your classes" else "cantrips"}."
+            return if (casters.size > 1) {
+                AppError(
+                    "You know at most $max cantrips across your classes.",
+                    code = ErrorCodes.CANTRIPS_MAX_MULTI,
+                    args = listOf("$max"),
+                )
+            } else {
+                AppError("You know at most $max cantrips.", code = ErrorCodes.CANTRIPS_MAX, args = listOf("$max"))
+            }
         }
         if (!fits(distinct.filter { it.level > 0 }, casters) { it.prepared }) {
             val max = counts(distinct, casters).preparedMax
             return if (max != null) {
-                "You can prepare at most $max spells."
+                AppError("You can prepare at most $max spells.", code = ErrorCodes.PREPARED_MAX, args = listOf("$max"))
             } else {
-                "Too many spells for one of your classes."
+                AppError("Too many spells for one of your classes.", code = ErrorCodes.PREPARED_CLASS_LIMIT)
             }
         }
         return null

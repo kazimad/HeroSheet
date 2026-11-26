@@ -1,5 +1,6 @@
 package com.herosheet.domain
 
+import com.herosheet.domain.settings.AppLanguage
 import com.herosheet.domain.settings.AppSettings
 import com.herosheet.domain.settings.ThemeMode
 import com.herosheet.domain.usecase.ObserveKeepScreenOn
@@ -23,6 +24,11 @@ class KeepScreenOnUseCasesTest {
         override val themeMode = theme
 
         override val lastCharacterId = MutableStateFlow<String?>(null)
+        override val language = MutableStateFlow<AppLanguage?>(null)
+
+        override suspend fun setLanguage(language: AppLanguage?) {
+            this.language.value = language
+        }
 
         override suspend fun setLastCharacterId(id: String?) {
             lastCharacterId.value = id

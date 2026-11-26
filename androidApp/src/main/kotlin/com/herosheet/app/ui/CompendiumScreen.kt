@@ -1,5 +1,8 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,31 +34,33 @@ import com.herosheet.presentation.compendium.FilterOption
 @Composable
 fun CompendiumScreen(viewModel: CompendiumViewModel = koinViewModelOf()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val strings = strings
+    LaunchedEffect(strings) { viewModel.setStrings(strings) }
     val f = state.filters
     Column(Modifier.fillMaxSize()) {
-        Text("Compendium", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.tab_compendium), style = MaterialTheme.typography.headlineMedium)
         ChipRow {
             CompendiumCategory.entries.forEach { c ->
-                FilterChip(state.category == c, { viewModel.selectCategory(c) }, label = { Text(c.title) })
+                FilterChip(state.category == c, { viewModel.selectCategory(c) }, label = { Text(c.title(strings)) })
             }
         }
         OutlinedTextField(
             state.query,
             viewModel::setQuery,
             Modifier.fillMaxWidth(),
-            label = { Text("Search ${state.category.title.lowercase()}") },
+            label = { Text(stringResource(R.string.search_in, state.category.title(strings).lowercase())) },
             singleLine = true,
         )
         when (state.category) {
             CompendiumCategory.SPELLS -> {
                 ChipRow {
                     (0..9).forEach { l ->
-                        FilterChip(l in f.spellLevels, { viewModel.toggleSpellLevel(l) }, label = { Text(if (l == 0) "Cantrip" else "Lv $l") })
+                        FilterChip(l in f.spellLevels, { viewModel.toggleSpellLevel(l) }, label = { Text(if (l == 0) strings.spellLevel(0) else stringResource(R.string.spell_level_short, l)) })
                     }
                 }
                 ChipRow {
-                    FilterChip(f.concentration, { viewModel.setFilters(f.copy(concentration = !f.concentration)) }, label = { Text("Concentration") })
-                    FilterChip(f.ritual, { viewModel.setFilters(f.copy(ritual = !f.ritual)) }, label = { Text("Ritual") })
+                    FilterChip(f.concentration, { viewModel.setFilters(f.copy(concentration = !f.concentration)) }, label = { Text(strings.concentration) })
+                    FilterChip(f.ritual, { viewModel.setFilters(f.copy(ritual = !f.ritual)) }, label = { Text(strings.ritual) })
                     state.schools.forEach { o ->
                         FilterChip(f.school == o.id, { viewModel.setFilters(f.copy(school = if (f.school == o.id) null else o.id)) }, label = { Text(o.label) })
                     }
@@ -72,7 +77,7 @@ fun CompendiumScreen(viewModel: CompendiumViewModel = koinViewModelOf()) {
                 ChipRow { single(state.featCategories, f.featCategory) { viewModel.setFilters(f.copy(featCategory = it)) } }
             else -> Unit
         }
-        Text("${state.rows.size} of ${state.total}", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 4.dp))
+        Text(stringResource(R.string.x_of_y, state.rows.size, state.total), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 4.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(state.rows, key = { it.id }) { row ->
                 Column(Modifier.fillMaxWidth().clickable { viewModel.open(row.id) }.padding(vertical = 8.dp)) {
@@ -96,7 +101,7 @@ fun CompendiumScreen(viewModel: CompendiumViewModel = koinViewModelOf()) {
                     }
                 }
             },
-            confirmButton = { TextButton(viewModel::closeDetail) { Text("Close") } },
+            confirmButton = { TextButton(viewModel::closeDetail) { Text(stringResource(R.string.close)) } },
         )
     }
 }

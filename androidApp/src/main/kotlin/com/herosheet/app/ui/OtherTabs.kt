@@ -1,5 +1,8 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,8 +64,8 @@ fun ActionsTab(
 ) {
     val c = state.character ?: return
     val s = state.sheet ?: return
-    Section("Attacks") {
-        state.attacks().forEach { a ->
+    Section(stringResource(R.string.attacks)) {
+        state.attacks(strings).forEach { a ->
             Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -74,8 +77,8 @@ fun ActionsTab(
             }
         }
     }
-    Section("Resources") {
-        if (s.resources.isEmpty()) Text("This character has no tracked resources.")
+    Section(stringResource(R.string.resources)) {
+        if (s.resources.isEmpty()) Text(stringResource(R.string.no_resources))
         s.resources.forEach { r ->
             val used = c.state.resourcesUsed[r.id] ?: 0
             FlowRow(
@@ -85,27 +88,27 @@ fun ActionsTab(
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(r.name, style = MaterialTheme.typography.titleSmall)
-                    Text("${rechargeLabel(r.recharge.name)}${r.die?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.bodySmall)
+                    Text("${strings.recharge(r.recharge)}${r.die?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.bodySmall)
                 }
-                BigButton("−", { vm.spend(r.id, 1) }, enabled = used < r.max, description = "Use one ${r.name}")
+                BigButton("−", { vm.spend(r.id, 1) }, enabled = used < r.max, description = stringResource(R.string.use_one, r.name))
                 Text("${r.max - used}/${r.max}", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
-                BigButton("+", { vm.spend(r.id, -1) }, enabled = used > 0, description = "Restore one ${r.name}")
+                BigButton("+", { vm.spend(r.id, -1) }, enabled = used > 0, description = stringResource(R.string.restore_one, r.name))
             }
         }
     }
-    Section("Actions") {
-        if (s.actions.isEmpty()) Text("No special actions.")
+    Section(stringResource(R.string.tab_actions)) {
+        if (s.actions.isEmpty()) Text(stringResource(R.string.no_actions))
         s.actions.forEach { a ->
             Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("${a.name} · ${a.actionType}", style = MaterialTheme.typography.titleSmall)
+                    Text("${a.name} · ${actionTypeLabel(a.actionType)}", style = MaterialTheme.typography.titleSmall)
                     if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.bodyMedium)
                     a.resourceId?.let { id ->
                         val max = s.resourcesMax[id] ?: 0
                         val used = c.state.resourcesUsed[id] ?: 0
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${max - used}/$max uses", Modifier.weight(1f))
-                            BigButton("Use", { vm.spend(id, 1) }, enabled = used < max)
+                            Text(pluralStringResource(R.plurals.uses_left, max, max - used, max), Modifier.weight(1f))
+                            BigButton(stringResource(R.string.use), { vm.spend(id, 1) }, enabled = used < max)
                         }
                     }
                 }
@@ -114,13 +117,32 @@ fun ActionsTab(
     }
 }
 
-private fun rechargeLabel(name: String) =
-    when (name) {
-        "SHORT_REST" -> "Short Rest"
-        "LONG_REST" -> "Long Rest"
-        "DAWN" -> "Dawn"
-        "TURN" -> "Each turn"
-        else -> "—"
+@Composable
+private fun actionTypeLabel(type: String) = if (type in setOf("action", "bonus", "reaction")) strings.castingTime(1, type) else type
+
+@Composable
+private fun proficiencyKind(kind: String) =
+    when (kind) {
+        "armor" -> stringResource(R.string.prof_armor)
+        "weapon" -> stringResource(R.string.prof_weapon)
+        "tool" -> stringResource(R.string.prof_tool)
+        "language" -> stringResource(R.string.prof_language)
+        else -> kind.replaceFirstChar { it.uppercase() }
+    }
+
+@Composable
+private fun movementOrSense(key: String) =
+    when (key) {
+        "walk" -> stringResource(R.string.speed_walk)
+        "fly" -> stringResource(R.string.speed_fly)
+        "swim" -> stringResource(R.string.speed_swim)
+        "climb" -> stringResource(R.string.speed_climb)
+        "burrow" -> stringResource(R.string.speed_burrow)
+        "darkvision" -> stringResource(R.string.sense_darkvision)
+        "blindsight" -> stringResource(R.string.sense_blindsight)
+        "tremorsense" -> stringResource(R.string.sense_tremorsense)
+        "truesight" -> stringResource(R.string.sense_truesight)
+        else -> key
     }
 
 // ---------------------------------------------------------------- Spells
@@ -133,7 +155,7 @@ internal fun ManageSpellsDialog(
 ) {
     val c = state.character ?: return
     val s = state.sheet ?: return
-    val available = state.availableSpellRows()
+    val available = state.availableSpellRows(strings)
     var picked by remember { mutableStateOf(c.state.preparedSpells.toSet()) }
     var query by remember { mutableStateOf("") }
     val counts = state.spellCounts(picked)
@@ -141,13 +163,13 @@ internal fun ManageSpellsDialog(
         onDismissRequest = onClose,
         title = {
             Column {
-                Text("Manage spells")
-                Text(counts.label(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text(stringResource(R.string.manage_spells))
+                Text(counts.label(strings), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         },
         text = {
             Column {
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search") }, singleLine = true)
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search)) }, singleLine = true)
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     available.filter { it.name.contains(query, ignoreCase = true) }.forEach { sp ->
                         val canPick = state.canPickSpell(picked, sp.id)
@@ -156,15 +178,15 @@ internal fun ManageSpellsDialog(
                             selected = sp.id in picked,
                             radio = false,
                             enabled = canPick,
-                            supporting = (if (sp.level == 0) "Cantrip" else "Level ${sp.level}") + if (canPick) "" else " · limit reached",
+                            supporting = strings.spellLevel(sp.level) + if (canPick) "" else " · " + stringResource(R.string.limit_reached),
                             onClick = { picked = if (sp.id in picked) picked - sp.id else picked + sp.id },
                         )
                     }
                 }
             }
         },
-        confirmButton = { TextButton({ vm.setPrepared(picked.toList()); onClose() }) { Text("Save") } },
-        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+        confirmButton = { TextButton({ vm.setPrepared(picked.toList()); onClose() }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -173,20 +195,20 @@ internal fun ManageSpellsDialog(
 @Composable
 fun FeaturesTab(state: SheetUiState) {
     val s = state.sheet ?: return
-    Section("Proficiencies & senses") {
+    Section(stringResource(R.string.proficiencies_senses)) {
         s.proficiencies.filterKeys { it != "save" && it != "skill" }.forEach { (kind, ids) ->
-            Text("${kind.replaceFirstChar { it.uppercase() }}: ${ids.joinToString { prettyId(it) }}", style = MaterialTheme.typography.bodyMedium)
+            Text("${proficiencyKind(kind)}: ${ids.map { termName(it) }.joinToString()}", style = MaterialTheme.typography.bodyMedium)
         }
-        if (s.senses.isNotEmpty()) Text("Senses: ${s.senses.entries.joinToString { "${it.key} ${it.value} ft" }}")
-        if (s.resistances.isNotEmpty()) Text("Resistances: ${s.resistances.joinToString { prettyId(it) }}")
-        Text("Speed: ${s.speeds.entries.joinToString { "${it.key} ${it.value} ft" }}")
+        if (s.senses.isNotEmpty()) Text(stringResource(R.string.senses_line, s.senses.entries.map { "${movementOrSense(it.key)} ${strings.feet(it.value)}" }.joinToString()))
+        if (s.resistances.isNotEmpty()) Text(stringResource(R.string.resistances_line, s.resistances.map { termName(it) }.joinToString()))
+        Text(stringResource(R.string.speed_line, s.speeds.entries.map { "${movementOrSense(it.key)} ${strings.feet(it.value)}" }.joinToString()))
     }
-    Section("Features") {
+    Section(stringResource(R.string.tab_features)) {
         s.features.filter { !it.hidden }.sortedWith(compareBy({ it.level ?: 0 }, { it.name })).forEach { f ->
             var open by remember(f.id) { mutableStateOf(false) }
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable(onClickLabel = if (open) "Collapse" else "Expand") { open = !open }) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable(onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand)) { open = !open }) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("${f.name}${f.level?.let { " · level $it" } ?: ""}", style = MaterialTheme.typography.titleSmall)
+                    Text(f.level?.let { strings.featureAtLevel(f.name, it) } ?: f.name, style = MaterialTheme.typography.titleSmall)
                     Text(state.nameOf(f.sourceId), style = MaterialTheme.typography.labelSmall)
                     if (open && f.description.isNotBlank()) Text(f.description, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -206,18 +228,18 @@ fun InventoryTab(
     val c = state.character ?: return
     val s = state.sheet ?: return
     var adding by remember { mutableStateOf(false) }
-    Text("Armor Class ${s.armorClass}", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.armor_class_value, s.armorClass), style = MaterialTheme.typography.titleMedium)
     if (s.unresolvedInventory.isNotEmpty()) {
-        Text("Some equipped items are not in the loaded content, so AC may be inaccurate.", color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.ac_inaccurate), color = MaterialTheme.colorScheme.error)
     }
     var moreCoins by rememberSaveable { mutableStateOf(false) }
-    Section("Coins") {
+    Section(stringResource(R.string.coins)) {
         val shown = if (moreCoins) CoinUnit.entries.reversed() else listOf(CoinUnit.GP, CoinUnit.SP, CoinUnit.CP)
         shown.forEach { unit -> CoinRow(unit, c.state.currency.amount(unit)) { vm.adjustCurrency(unit, it) } }
-        TextButton({ moreCoins = !moreCoins }) { Text(if (moreCoins) "Hide electrum and platinum" else "Show electrum and platinum") }
+        TextButton({ moreCoins = !moreCoins }) { Text(stringResource(if (moreCoins) R.string.hide_rare_coins else R.string.show_rare_coins)) }
     }
-    Section("Items") {
-        if (c.state.inventory.isEmpty()) Text("Nothing carried.")
+    Section(stringResource(R.string.items)) {
+        if (c.state.inventory.isEmpty()) Text(stringResource(R.string.nothing_carried))
         c.state.inventory.forEachIndexed { i, e ->
             val def = e.id?.let { state.index[it] as? ItemDef }
             Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
@@ -226,26 +248,29 @@ fun InventoryTab(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.fillMaxWidth()) {
-                        Text(def?.name ?: e.name ?: "Item", style = MaterialTheme.typography.titleSmall)
+                        Text(def?.name ?: e.name ?: strings.item, style = MaterialTheme.typography.titleSmall)
                         Text(
                             listOfNotNull(
-                                def?.category,
-                                def?.armor?.let { "AC ${it.baseAc}" },
+                                def?.category?.let { strings.itemCategory(it) },
+                                def?.armor?.let { strings.armorClassShort(it.baseAc) },
                                 def?.weapon?.damage?.let { "${it.dice}" },
-                                customItemSummary(e.grants).takeIf { it.isNotEmpty() },
+                                customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
                             ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1, description = "Decrease quantity")
+                    BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1, description = stringResource(R.string.decrease_quantity))
                     Text("×${e.qty}", Modifier.padding(horizontal = 6.dp))
-                    BigButton("+", { vm.setQuantity(i, e.qty + 1) }, description = "Increase quantity")
-                    Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp).semantics { contentDescription = "Equipped: ${def?.name ?: e.name ?: "item"}" })
-                    TextButton({ vm.removeItem(i) }, Modifier.semantics { contentDescription = "Remove ${def?.name ?: e.name ?: "item"}" }) { Text("✕") }
+                    BigButton("+", { vm.setQuantity(i, e.qty + 1) }, description = stringResource(R.string.increase_quantity))
+                    val itemName = def?.name ?: e.name ?: strings.item
+                    val equippedLabel = stringResource(R.string.equipped_x, itemName)
+                    val removeLabel = stringResource(R.string.remove_x, itemName)
+                    Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp).semantics { contentDescription = equippedLabel })
+                    TextButton({ vm.removeItem(i) }, Modifier.semantics { contentDescription = removeLabel }) { Text("✕") }
                 }
             }
         }
-        BigButton("Add item", { adding = true }, Modifier.padding(top = 8.dp))
+        BigButton(stringResource(R.string.add_item), { adding = true }, Modifier.padding(top = 8.dp))
     }
     if (adding) AddItemDialog(state, vm) { adding = false }
 }
@@ -265,19 +290,19 @@ private fun AddItemDialog(
     }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Add item") },
+        title = { Text(stringResource(R.string.add_item)) },
         text = {
             Column {
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search or type a custom name") }, singleLine = true)
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search_or_custom)) }, singleLine = true)
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     items.filter { it.name.contains(query, ignoreCase = true) }.take(40).forEach { item ->
-                        SelectRow(item.name, false, { vm.addItem(item.id, item.name); onClose() }, supporting = item.category)
+                        SelectRow(item.name, false, { vm.addItem(item.id, item.name); onClose() }, supporting = strings.itemCategory(item.category))
                     }
                 }
             }
         },
-        confirmButton = { TextButton({ custom = true }) { Text("Custom item…") } },
-        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+        confirmButton = { TextButton({ custom = true }) { Text(stringResource(R.string.custom_item_more)) } },
+        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -292,33 +317,33 @@ private fun CustomItemDialog(
     var effects by rememberSaveable(stateSaver = EffectsSaver) { mutableStateOf(emptyMap<String, Int>()) }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Custom item") },
+        title = { Text(stringResource(R.string.custom_item)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.name)) }, singleLine = true)
                 var group: CustomEffectGroup? = null
                 CustomEffect.entries.forEach { effect ->
                     if (effect.group != group) {
                         group = effect.group
-                        Text(effect.group.title, Modifier.padding(top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                        Text(strings.customEffectGroup(effect.group), Modifier.padding(top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
                     }
                     val value = effects[effect.key] ?: 0
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(effect.label, Modifier.weight(1f))
-                        BigButton("−", { effects = effects + (effect.key to (value - 1).coerceAtLeast(CustomEffect.MIN)) }, description = "Decrease ${effect.label}")
+                        Text(effect.label(strings), Modifier.weight(1f))
+                        BigButton("−", { effects = effects + (effect.key to (value - 1).coerceAtLeast(CustomEffect.MIN)) }, description = stringResource(R.string.decrease_x, effect.label(strings)))
                         Text(
                             if (value > 0) "+$value" else "$value",
                             Modifier.widthIn(min = 44.dp).padding(horizontal = 4.dp),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        BigButton("+", { effects = effects + (effect.key to (value + 1).coerceAtMost(CustomEffect.MAX)) }, description = "Increase ${effect.label}")
+                        BigButton("+", { effects = effects + (effect.key to (value + 1).coerceAtMost(CustomEffect.MAX)) }, description = stringResource(R.string.increase_x, effect.label(strings)))
                     }
                 }
             }
         },
-        confirmButton = { TextButton({ onAdd(name, effects) }, enabled = name.isNotBlank()) { Text("Add") } },
-        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+        confirmButton = { TextButton({ onAdd(name, effects) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.add)) } },
+        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -336,8 +361,8 @@ fun NotesTab(
     vm: SheetViewModel,
 ) {
     val profile = state.character?.profile ?: return
-    DebouncedField("Notes", profile.notes.orEmpty(), vm::setNotes)
-    DebouncedField("Backstory", profile.backstory.orEmpty(), vm::setBackstory)
+    DebouncedField(stringResource(R.string.tab_notes), profile.notes.orEmpty(), vm::setNotes)
+    DebouncedField(stringResource(R.string.backstory), profile.backstory.orEmpty(), vm::setBackstory)
 }
 
 /** Text is kept locally while typing and saved shortly after the last keystroke. */
@@ -365,20 +390,21 @@ private fun CoinRow(
     amount: Int,
     onAdjust: (Int) -> Unit,
 ) {
-    val name = unit.label.lowercase()
+    val name = strings.coin(unit)
+    val spoken = stringResource(R.string.coin_amount_spoken, amount, name)
     FlowRow(
         Modifier.fillMaxWidth().padding(vertical = 2.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            "$amount ${unit.name.lowercase()}",
-            Modifier.widthIn(min = 96.dp).semantics { contentDescription = "$amount $name pieces" },
+            "$amount ${strings.coinAbbr(unit.name.lowercase())}",
+            Modifier.widthIn(min = 96.dp).semantics { contentDescription = spoken },
             style = MaterialTheme.typography.titleMedium,
         )
-        BigButton("−10", { onAdjust(-10) }, enabled = amount > 0, description = "Remove 10 $name")
-        BigButton("−1", { onAdjust(-1) }, enabled = amount > 0, description = "Remove 1 $name")
-        BigButton("+1", { onAdjust(1) }, description = "Add 1 $name")
-        BigButton("+10", { onAdjust(10) }, description = "Add 10 $name")
+        BigButton("−10", { onAdjust(-10) }, enabled = amount > 0, description = stringResource(R.string.coin_remove, 10, name))
+        BigButton("−1", { onAdjust(-1) }, enabled = amount > 0, description = stringResource(R.string.coin_remove, 1, name))
+        BigButton("+1", { onAdjust(1) }, description = stringResource(R.string.coin_add, 1, name))
+        BigButton("+10", { onAdjust(10) }, description = stringResource(R.string.coin_add, 10, name))
     }
 }

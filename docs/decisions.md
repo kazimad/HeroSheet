@@ -255,3 +255,32 @@ initiative, speed, hit point maximum, attack and damage rolls, spell save DC, sp
 modifiers) and each ability score (an `AbilityScoreGrant`), each clamped to -20..+30. Zero values are dropped, and the
 inventory row prints the summary ("Armor Class +2, STR +4"). Not covered: bonuses to single skills, resistances,
 conditional bonuses, and editing the effects of an item after it was added (remove and add again).
+
+## ADR-029: Russian UI language
+
+Supersedes the "English only" rule of `AGENT_PROMPT.md` for the UI (decided by the owner, 2026-11-26).
+
+- **Scope:** the UI (screens, buttons, dialogs, messages, accessibility labels) and **game terms**: ability and skill
+  names, conditions, damage types, spell schools, sizes, creature types, item and feat categories, weapon properties and
+  masteries, armor/weapon training, coins, recharge, units (ft -> фт.), casting time and duration. Content from packs
+  (spell, class, species, background, feature and item names and descriptions, choice prompts, condition rules text)
+  stays English. Stored data does not change: conditions are still stored by their English names, choices by ids.
+- **Language:** the system language (on Android 13+ also the per-app language; `generateLocaleConfig`), unless the
+  in-app override in Settings picks English or Russian (`AppSettings.language`, null = system). Unsupported system
+  languages get English. Android applies the override by giving the composition a context with localized resources
+  (no activity restart; the tree keeps its shape, so saved state survives). iOS rebuilds the root view.
+- **Shared layer: a Kotlin catalogue, not Compose Multiplatform resources.** `Strings` is an interface with `EnStrings`
+  and `RuStrings`; the compiler checks that every language has every string, plurals are functions, and Swift calls it
+  directly (`I18nKt.stringsForTag`). CMP resources would need Compose in the shared module and suspend lookups that
+  SwiftUI cannot use well. Pure formatting functions take a `Strings` parameter (`castingLabel(strings)`,
+  `header(strings)`, `CompendiumDetails.of(..., strings)`); view-model state keeps `UiText` (resolved when shown, so a
+  language change also applies to messages already on screen). `CompendiumViewModel.setStrings` rebuilds its rows.
+- **Domain stays language-free:** errors a player can meet carry a stable `AppError.code` + `args` (`ErrorCodes`) that
+  `Strings.error` translates (English `message` remains for logs and tests); ability-score validation returns
+  `AbilityScoreProblem`; stat breakdown lines made by the engine carry a `StatTerm` (+ `arg`), content lines their name.
+- **Platform text:** Android `res/values/strings.xml` + `values-ru` (`plurals` for counts). iOS `tr("English text",
+  args...)` reads `ru.lproj/Localizable.strings`, keys are the English text with `%1$@` placeholders; the English text is
+  the fallback, so there is no `en.lproj`.
+- Russian terminology follows the established Russian 5e translation (Сила, Ловкость, Внимательность, Сбитый с ног, КД,
+  Сл, к20). Not translated: the app name, dice notation inside content (`8d6`), spell components (V, S, M).
+

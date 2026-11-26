@@ -3,6 +3,7 @@ package com.herosheet.presentation.sheet
 import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.AbilityScoreGrant
 import com.herosheet.domain.model.ModifierGrant
+import com.herosheet.presentation.i18n.EnStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -48,15 +49,15 @@ class CustomItemTest {
     @Test
     fun summaryIsReadable() {
         val grants = customItemGrants(mapOf("ac" to 1, "saves" to 1, "str" to 2, "initiative" to -1))
-        assertEquals("All saves +1, Armor Class +1, Initiative -1, STR +2", customItemSummary(grants))
-        assertEquals("", customItemSummary(emptyList()))
+        assertEquals("All saves +1, Armor Class +1, Initiative -1, STR +2", customItemSummary(grants, EnStrings))
+        assertEquals("", customItemSummary(emptyList(), EnStrings))
     }
 
     @Test
     fun skillBonusesUseTheEngineSkillTargets() {
         val grants = customItemGrants(mapOf("skill:stealth" to 2, "skill:sleight-of-hand" to -1))
         assertEquals(listOf(ModifierGrant("skill:sleight-of-hand", "-1"), ModifierGrant("skill:stealth", "2")), grants)
-        assertEquals("Sleight of Hand (DEX) -1, Stealth (DEX) +2", customItemSummary(grants))
+        assertEquals("Sleight of Hand (DEX) -1, Stealth (DEX) +2", customItemSummary(grants, EnStrings))
     }
 
     @Test

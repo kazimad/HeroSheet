@@ -19,7 +19,7 @@ struct CharactersView: View {
         NavigationStack(path: $path) {
             List {
                 if box.state.items.isEmpty {
-                    Text("No characters yet. Create your first one.")
+                    Text(tr("No characters yet. Create your first one."))
                 }
                 ForEach(box.state.items, id: \.id) { item in
                     Button { path.append(item.id) } label: {
@@ -29,19 +29,19 @@ struct CharactersView: View {
                         }
                     }
                     .contextMenu {
-                        Button("Duplicate") { viewModel.duplicate(id: item.id) }
-                        Button("Delete", role: .destructive) { toDelete = item }
+                        Button(tr("Duplicate")) { viewModel.duplicate(id: item.id) }
+                        Button(tr("Delete"), role: .destructive) { toDelete = item }
                     }
                     .swipeActions {
-                        Button("Delete", role: .destructive) { toDelete = item }
+                        Button(tr("Delete"), role: .destructive) { toDelete = item }
                     }
                 }
             }
-            .navigationTitle("Characters")
+            .navigationTitle(tr("Characters"))
             .onChange(of: start) { state in applyStart(state.destination) }
             .onAppear { applyStart(start.destination) }
             .onChange(of: path) { newPath in if let id = newPath.last { onOpened(id) } }
-            .toolbar { Button("New") { building = true } }
+            .toolbar { Button(tr("New")) { building = true } }
             .navigationDestination(for: String.self) { id in SheetView(characterId: id) }
             .fullScreenCover(isPresented: $building) {
                 BuilderView(onClose: { building = false }, onCreated: { id in
@@ -49,14 +49,14 @@ struct CharactersView: View {
                     path.append(id)
                 })
             }
-            .alert("Delete character?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } })) {
-                Button("Delete", role: .destructive) {
+            .alert(tr("Delete character?"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } })) {
+                Button(tr("Delete"), role: .destructive) {
                     if let item = toDelete { viewModel.delete(id: item.id) }
                     toDelete = nil
                 }
-                Button("Cancel", role: .cancel) { toDelete = nil }
+                Button(tr("Cancel"), role: .cancel) { toDelete = nil }
             } message: {
-                Text("\(toDelete?.name ?? "") will be removed. This cannot be undone.")
+                Text(tr("%1$@ will be removed. This cannot be undone.", toDelete?.name ?? ""))
             }
         }
     }

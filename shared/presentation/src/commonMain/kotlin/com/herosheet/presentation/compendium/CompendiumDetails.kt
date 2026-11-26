@@ -11,6 +11,8 @@ import com.herosheet.domain.model.SpeciesDef
 import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SpellListDef
 import com.herosheet.domain.model.SubclassDef
+import com.herosheet.presentation.i18n.Strings
+import com.herosheet.presentation.sheet.rangeLabel
 
 data class DetailSection(
     val title: String,
@@ -26,15 +28,15 @@ data class CompendiumDetail(
 )
 
 object CompendiumDetails {
-    fun of(e: Entity, index: ContentIndex): CompendiumDetail =
+    fun of(e: Entity, index: ContentIndex, strings: Strings): CompendiumDetail =
         when (e) {
-            is SpellDef -> spell(e, index)
-            is ClassDef -> clazz(e)
-            is SubclassDef -> subclass(e, index)
-            is SpeciesDef -> species(e)
-            is BackgroundDef -> background(e, index)
-            is FeatDef -> feat(e)
-            is ItemDef -> item(e)
+            is SpellDef -> spell(e, index, strings)
+            is ClassDef -> clazz(e, strings)
+            is SubclassDef -> subclass(e, index, strings)
+            is SpeciesDef -> species(e, strings)
+            is BackgroundDef -> background(e, index, strings)
+            is FeatDef -> feat(e, strings)
+            is ItemDef -> item(e, strings)
             else ->
                 CompendiumDetail(
                     e.name,
@@ -42,13 +44,13 @@ object CompendiumDetails {
                     emptyList(),
                     listOfNotNull(
                         e.description?.let {
-                            DetailSection("Description", it)
+                            DetailSection(strings.description, it)
                         },
                     ),
                 )
         }
 
-    private fun spell(s: SpellDef, index: ContentIndex): CompendiumDetail {
+    private fun spell(s: SpellDef, index: ContentIndex, strings: Strings): CompendiumDetail {
         val classes =
             index
                 .all<SpellListDef>()
@@ -63,81 +65,82 @@ object CompendiumDetails {
             ).joinToString(", ")
         return CompendiumDetail(
             title = s.name,
-            subtitle =
-                (if (s.level == 0) "Cantrip" else "Level ${s.level}") + " " +
-                    s.school.replaceFirstChar { it.uppercase() },
+            subtitle = strings.spellLevel(s.level) + " · " + strings.school(s.school),
             facts =
                 listOfNotNull(
                     s.castingTime?.let {
-                        "Casting time: ${it.amount} ${it.unit}${it.condition?.let { c ->
-                            " ($c)"
-                        }.orEmpty()}"
+                        "${strings.castingTimeLabel}: ${strings.castingTime(it.amount, it.unit)}" +
+                            it.condition?.let { c -> " ($c)" }.orEmpty()
                     },
-                    s.range?.let { r -> "Range: " + (r.distance?.let { "$it ft" } ?: r.type) },
-                    components.ifEmpty { null }?.let { "Components: $it" },
-                    s.duration?.let { d ->
-                        "Duration: " +
-                            (d.amount?.let { "$it ${d.unit}" } ?: d.type.replace('_', ' '))
-                    },
-                    listOfNotNull(if (s.concentration) "Concentration" else null, if (s.ritual) "Ritual" else null)
-                        .joinToString(" · ")
+                    s.rangeLabel(strings)?.let { "${strings.rangeLabel}: $it" },
+                    components.ifEmpty { null }?.let { "${strings.componentsLabel}: $it" },
+                    s.duration?.let { d -> "${strings.durationLabel}: ${strings.duration(d.amount, d.unit, d.type)}" },
+                    listOfNotNull(
+                        if (s.concentration) strings.concentration else null,
+                        if (s.ritual) strings.ritual else null,
+                    ).joinToString(" · ")
                         .ifEmpty { null },
-                    classes.ifEmpty { null }?.let { "Classes: ${it.joinToString()}" },
+                    classes.ifEmpty { null }?.let { "${strings.classesLabel}: ${it.joinToString()}" },
                 ),
             sections =
                 listOfNotNull(
-                    s.description?.let { DetailSection("Description", it) },
-                    s.higherLevels?.let { DetailSection("Using a higher-level slot", it) },
+                    s.description?.let { DetailSection(strings.description, it) },
+                    s.higherLevels?.let { DetailSection(strings.higherLevelSlot, it) },
                 ),
         )
     }
 
-    private fun features(list: List<Feature>) =
+    private fun features(list: List<Feature>, strings: Strings) =
         list.sortedBy { it.level ?: 0 }.map { f ->
-            DetailSection("${f.name}${f.level?.let { " · level $it" }.orEmpty()}", f.description)
+            DetailSection(f.level?.let { strings.featureAtLevel(f.name, it) } ?: f.name, f.description)
         }
 
-    private fun clazz(c: ClassDef): CompendiumDetail =
+    private fun clazz(c: ClassDef, strings: Strings): CompendiumDetail =
         CompendiumDetail(
             title = c.name,
-            subtitle = "Hit die d${c.hitDie}",
+            subtitle = strings.hitDie(c.hitDie),
             facts =
                 listOfNotNull(
-                    "Primary ability: ${c.primaryAbility.joinToString(
-                        " & ",
-                    ) { it.name }}".takeIf { c.primaryAbility.isNotEmpty() },
-                    "Saving throws: ${c.savingThrows.joinToString(
-                        ", ",
-                    ) { it.name }}".takeIf { c.savingThrows.isNotEmpty() },
+                    "${strings.primaryAbilityLabel}: ${c.primaryAbility.joinToString(" & ") { strings.ability(it) }}"
+                        .takeIf { c.primaryAbility.isNotEmpty() },
+                    "${strings.savingThrowsLabel}: ${c.savingThrows.joinToString(", ") { strings.ability(it) }}"
+                        .takeIf { c.savingThrows.isNotEmpty() },
                     c.spellcasting?.let {
-                        "Spellcasting: ${it.ability.name}, ${it.progression.name.lowercase()} caster"
+                        "${strings.spellcastingLabel}: ${strings.ability(it.ability)}, " +
+                            strings.casterProgression(it.progression.name.lowercase())
                     },
-                    "Subclass at level ${c.subclassLevel}",
+                    strings.subclassAtLevel(c.subclassLevel),
                 ),
-            sections = features(c.features),
+            sections = features(c.features, strings),
         )
 
-    private fun subclass(s: SubclassDef, index: ContentIndex): CompendiumDetail =
+    private fun subclass(s: SubclassDef, index: ContentIndex, strings: Strings): CompendiumDetail =
         CompendiumDetail(
             title = s.name,
-            subtitle = "${index[s.classId]?.name ?: s.classId} subclass",
+            subtitle = strings.subclassOf(index[s.classId]?.name ?: s.classId),
             facts = emptyList(),
-            sections = listOfNotNull(s.description?.let { DetailSection("Description", it) }) + features(s.features),
+            sections =
+                listOfNotNull(s.description?.let { DetailSection(strings.description, it) }) +
+                    features(s.features, strings),
         )
 
-    private fun species(s: SpeciesDef): CompendiumDetail =
+    private fun species(s: SpeciesDef, strings: Strings): CompendiumDetail =
         CompendiumDetail(
             title = s.name,
-            subtitle = s.creatureType.replaceFirstChar { it.uppercase() },
-            facts = listOf("Size: ${s.size.joinToString(" or ")}", "Speed: ${s.speed} ft"),
+            subtitle = strings.creatureType(s.creatureType),
+            facts =
+                listOf(
+                    "${strings.sizeLabel}: ${s.size.joinToString(strings.or) { strings.size(it) }}",
+                    "${strings.speedLabel}: ${strings.feet(s.speed)}",
+                ),
             sections =
-                features(s.features) +
+                features(s.features, strings) +
                     if (s.variants.isEmpty()) {
                         emptyList()
                     } else {
                         listOf(
                             DetailSection(
-                                "Options",
+                                strings.options,
                                 s.variants.joinToString(
                                     "\n\n",
                                 ) {
@@ -148,7 +151,7 @@ object CompendiumDetails {
                     },
         )
 
-    private fun background(b: BackgroundDef, index: ContentIndex): CompendiumDetail {
+    private fun background(b: BackgroundDef, index: ContentIndex, strings: Strings): CompendiumDetail {
         val feat =
             b.grants
                 .filterIsInstance<com.herosheet.domain.model.FeatGrant>()
@@ -157,69 +160,57 @@ object CompendiumDetails {
         val skills = b.grants.filterIsInstance<com.herosheet.domain.model.ProficiencyGrant>().flatMap { it.ids }
         return CompendiumDetail(
             title = b.name,
-            subtitle = "Background",
+            subtitle = strings.background,
             facts =
                 listOfNotNull(
-                    feat?.let { "Origin feat: $it" },
+                    feat?.let { "${strings.originFeatLabel}: $it" },
                     skills.ifEmpty { null }?.let {
-                        "Proficiencies: ${it.joinToString { id ->
-                            id.substringAfterLast('/').replace('-', ' ')
+                        "${strings.proficienciesLabel}: ${it.joinToString { id ->
+                            val slug = id.substringAfterLast('/')
+                            strings.skill(slug) ?: slug.replace('-', ' ')
                         }}"
                     },
                 ),
-            sections = listOfNotNull(b.description?.let { DetailSection("Description", it) }),
+            sections = listOfNotNull(b.description?.let { DetailSection(strings.description, it) }),
         )
     }
 
-    private fun feat(f: FeatDef): CompendiumDetail =
+    private fun feat(f: FeatDef, strings: Strings): CompendiumDetail =
         CompendiumDetail(
             title = f.name,
-            subtitle =
-                f.category.replace('_', ' ').replaceFirstChar { it.uppercase() } +
-                    if (f.repeatable) " · repeatable" else "",
+            subtitle = strings.featCategory(f.category) + if (f.repeatable) " · ${strings.repeatable}" else "",
             facts =
                 f.prerequisites.map {
-                    "Prerequisite: " +
+                    "${strings.prerequisiteLabel}: " +
                         when (it.type) {
-                            "level" -> "level ${it.min}"
-                            "spellcasting" -> "spellcasting"
+                            "level" -> strings.prerequisiteLevel(it.min ?: 0)
+                            "spellcasting" -> strings.prerequisiteSpellcasting
                             else -> it.text ?: it.type
                         }
                 },
-            sections = listOfNotNull(f.description?.let { DetailSection("Description", it) }),
+            sections = listOfNotNull(f.description?.let { DetailSection(strings.description, it) }),
         )
 
-    private fun item(i: ItemDef): CompendiumDetail =
+    private fun item(i: ItemDef, strings: Strings): CompendiumDetail =
         CompendiumDetail(
             title = i.name,
-            subtitle = i.category.replaceFirstChar { it.uppercase() },
+            subtitle = strings.itemCategory(i.category),
             facts =
                 listOfNotNull(
-                    i.cost?.let { "Cost: ${it.amount} ${it.unit}" },
-                    i.weight?.let { "Weight: $it lb" },
+                    i.cost?.let { "${strings.costLabel}: ${it.amount} ${strings.coinAbbr(it.unit)}" },
+                    i.weight?.let { "${strings.weightLabel}: ${strings.pounds(it.toString())}" },
                     i.weapon?.let { w ->
-                        "${w.kind.replaceFirstChar { c -> c.uppercase() }} ${w.range} weapon" +
-                            (w.damage?.let { d -> ", ${d.dice} ${d.type.substringAfterLast('/')}" }.orEmpty()) +
-                            (w.versatile?.let { v -> " (versatile $v)" }.orEmpty())
+                        strings.weaponLine(w.kind, w.range) +
+                            (w.damage?.let { d -> ", ${d.dice} ${strings.damageType(d.type)}" }.orEmpty()) +
+                            (w.versatile?.let { v -> " (${strings.versatileLower(v)})" }.orEmpty())
                     },
                     i.weapon
                         ?.properties
                         ?.takeIf { it.isNotEmpty() }
-                        ?.let { "Properties: ${it.joinToString()}" },
-                    i.weapon?.mastery?.let { "Mastery: $it" },
-                    i.armor?.let { a ->
-                        "AC ${a.baseAc}" +
-                            (
-                                when (a.dexCap) {
-                                    null -> " + Dex"
-                                    0 -> ""
-                                    else -> " + Dex (max ${a.dexCap})"
-                                }
-                            ) +
-                            (a.strengthReq?.let { s -> ", Str $s" }.orEmpty()) +
-                            (if (a.stealthDisadvantage) ", Stealth disadvantage" else "")
-                    },
+                        ?.let { "${strings.propertiesLabel}: ${it.joinToString { p -> strings.weaponProperty(p) }}" },
+                    i.weapon?.mastery?.let { "${strings.masteryLabel}: ${strings.weaponMastery(it)}" },
+                    i.armor?.let { a -> strings.armorLine(a.baseAc, a.dexCap, a.strengthReq, a.stealthDisadvantage) },
                 ),
-            sections = listOfNotNull(i.description?.let { DetailSection("Description", it) }),
+            sections = listOfNotNull(i.description?.let { DetailSection(strings.description, it) }),
         )
 }

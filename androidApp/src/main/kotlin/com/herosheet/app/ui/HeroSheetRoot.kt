@@ -1,5 +1,8 @@
 package com.herosheet.app.ui
 
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRail
@@ -45,12 +48,12 @@ import com.herosheet.presentation.startup.StartupViewModel
 private const val NAV_MAX_FONT_SCALE = 1.3f
 
 private enum class Tab(
-    val label: String,
+    @StringRes val label: Int,
     val icon: ImageVector,
 ) {
-    Characters("Characters", Icons.Filled.Person),
-    Compendium("Compendium", BookIcon),
-    Settings("Settings", Icons.Filled.Settings),
+    Characters(R.string.characters_title, Icons.Filled.Person),
+    Compendium(R.string.tab_compendium, BookIcon),
+    Settings(R.string.settings_title, Icons.Filled.Settings),
 }
 
 @Composable
@@ -62,6 +65,7 @@ fun HeroSheetRoot(
     val settings by settingsViewModel.state.collectAsStateWithLifecycle()
     val layout = rememberWindowLayout()
     HeroSheetTheme(settings.themeMode) {
+        ProvideAppLanguage(settings.language) {
         CompositionLocalProvider(LocalWindowLayout provides layout) {
             var selected by rememberSaveable { mutableIntStateOf(0) }
             // Full-screen flows: "builder" or "sheet:<id>"; null = the tabs.
@@ -102,6 +106,7 @@ fun HeroSheetRoot(
                 }
             }
         }
+        }
     }
 }
 
@@ -123,7 +128,7 @@ private fun TabContent(
                     second = {
                         if (openCharacter == null) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Select a character", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.select_character), style = MaterialTheme.typography.titleMedium)
                             }
                         } else {
                             SheetScreen(openCharacter, onBack = null)
@@ -157,7 +162,7 @@ private fun CompactTabs(
                             selected = selected == index,
                             onClick = { onSelect(index) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label, maxLines = 1) },
+                            label = { Text(stringResource(tab.label), maxLines = 1) },
                             // Selection in the accent colour; secondaryContainer (the default) is the "magic" role.
                             colors =
                                 NavigationBarItemDefaults.colors(
@@ -192,7 +197,7 @@ private fun WideTabs(
                             selected = selected == index,
                             onClick = { onSelect(index) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label, maxLines = 1) },
+                            label = { Text(stringResource(tab.label), maxLines = 1) },
                             colors =
                                 NavigationRailItemDefaults.colors(
                                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
@@ -213,12 +218,12 @@ private fun ContentGate(state: ContentState) {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         when (state) {
             is ContentState.Failed -> {
-                Text("Could not load game content", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.content_failed), style = MaterialTheme.typography.titleLarge)
                 Text(state.message, style = MaterialTheme.typography.bodyMedium)
             }
             else -> {
                 CircularProgressIndicator()
-                Text("Preparing game content…", Modifier.padding(top = 16.dp))
+                Text(stringResource(R.string.content_preparing), Modifier.padding(top = 16.dp))
             }
         }
     }

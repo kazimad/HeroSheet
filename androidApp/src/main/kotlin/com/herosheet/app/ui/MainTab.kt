@@ -1,5 +1,8 @@
 package com.herosheet.app.ui
 
+import com.herosheet.presentation.i18n.refName
+import com.herosheet.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +48,7 @@ fun MainTab(
     val s = state.sheet ?: return
     val classLine = classLine(c, state.index)
     Text(classLine, style = MaterialTheme.typography.titleLarge)
-    Text(state.originLine(), style = MaterialTheme.typography.bodyMedium)
+    Text(state.originLine(strings), style = MaterialTheme.typography.bodyMedium)
 
     // HP, AC, initiative, speed, proficiency, conditions and inspiration live in the pinned CombatStrip.
     DeathSaves(state, vm)
@@ -55,24 +58,14 @@ fun MainTab(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BigButton("Short Rest", vm::startShortRest)
-        BigButton("Long Rest", onLongRest)
-        BigButton("Level Up", onLevelUp)
+        BigButton(stringResource(R.string.short_rest), vm::startShortRest)
+        BigButton(stringResource(R.string.long_rest), onLongRest)
+        BigButton(stringResource(R.string.level_up), onLevelUp)
     }
 
     AbilityGrid(s.abilityScores, s.abilityMods, s.saves, s.proficiencies["save"].orEmpty())
     SkillColumns(s.skills.values.toList())
 }
-
-private val ABILITY_NAMES =
-    mapOf(
-        Ability.STR to "Strength",
-        Ability.DEX to "Dexterity",
-        Ability.CON to "Constitution",
-        Ability.INT to "Intelligence",
-        Ability.WIS to "Wisdom",
-        Ability.CHA to "Charisma",
-    )
 
 /** Six tiles, three per row: modifier big, score small, saving throw underneath (amber with a dot when proficient). */
 @Composable
@@ -83,7 +76,7 @@ private fun AbilityGrid(
     saveProficiencies: Collection<String>,
 ) {
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("ABILITIES · SAVES", Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.abilities_saves_heading), Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Ability.entries.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { ab ->
@@ -105,24 +98,28 @@ private fun AbilityTile(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
+    val spoken =
+        stringResource(
+            if (saveProficient) R.string.ability_spoken_proficient else R.string.ability_spoken,
+            strings.ability(ability),
+            score,
+            signed(mod),
+            signed(save),
+        )
     Column(
         modifier
             .background(cs.surfaceContainer, MaterialTheme.shapes.medium)
             .border(1.dp, cs.outlineVariant, MaterialTheme.shapes.medium)
             .padding(vertical = 10.dp, horizontal = 4.dp)
-            .clearAndSetSemantics {
-                contentDescription =
-                    "${ABILITY_NAMES.getValue(ability)} $score, modifier ${signed(mod)}, saving throw ${signed(save)}" +
-                    if (saveProficient) ", proficient" else ""
-            },
+            .clearAndSetSemantics { contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(ability.name, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+        Text(strings.abilityAbbr(ability), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
         Text(signed(mod), style = MaterialTheme.typography.headlineMedium)
-        Text("score $score", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        Text(stringResource(R.string.score_value, score), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             ProfDot(saveProficient)
-            Text("Save ${signed(save)}", style = MaterialTheme.typography.labelLarge, color = if (saveProficient) cs.primary else cs.onSurfaceVariant)
+            Text(stringResource(R.string.save_value, signed(save)), style = MaterialTheme.typography.labelLarge, color = if (saveProficient) cs.primary else cs.onSurfaceVariant)
         }
     }
 }
@@ -150,14 +147,15 @@ private fun ProfDot(
  */
 @Composable
 private fun SkillColumns(skills: List<SkillBonus>) {
+    val strings = strings
     val groups =
         Ability.entries.mapNotNull { ab ->
-            skills.filter { it.ability == ab }.sortedBy { prettyId(it.id) }.takeIf { it.isNotEmpty() }?.let { ab to it }
+            skills.filter { it.ability == ab }.sortedBy { strings.refName(it.id, prettyId(it.id)) }.takeIf { it.isNotEmpty() }?.let { ab to it }
         }
     Column(Modifier.padding(top = 16.dp)) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("SKILLS", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("● proficient  ◉ expertise", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.skills_heading), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.skills_legend), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val twoColumns = maxWidth >= TWO_COLUMN_MIN && LocalDensity.current.fontScale < TWO_COLUMN_MAX_FONT_SCALE
@@ -187,12 +185,12 @@ private fun SkillGroup(
     skills: List<SkillBonus>,
 ) {
     Text(
-        ability.name,
+        strings.abilityAbbr(ability),
         Modifier.padding(start = 4.dp, top = 10.dp, bottom = 2.dp).semantics { heading() },
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
     )
-    skills.forEach { sk -> SkillRow(prettyId(sk.id), sk.bonus, sk.proficient, sk.expertise) }
+    skills.forEach { sk -> SkillRow(termName(sk.id), sk.bonus, sk.proficient, sk.expertise) }
 }
 
 @Composable
@@ -202,7 +200,7 @@ private fun SkillRow(
     proficient: Boolean,
     expertise: Boolean,
 ) {
-    val status = if (expertise) "expertise" else if (proficient) "proficient" else "not proficient"
+    val status = stringResource(if (expertise) R.string.expertise else if (proficient) R.string.proficient else R.string.not_proficient)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(horizontal = 4.dp).clearAndSetSemantics { contentDescription = "$label ${signed(bonus)}, $status" },
         verticalAlignment = Alignment.CenterVertically,
@@ -226,17 +224,19 @@ private fun DeathSaves(
     val c = state.character ?: return
     if (c.state.hp.current != 0) return
     val ds = c.state.deathSaves
-    Section("Death saves") {
+    Section(stringResource(R.string.death_saves)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Successes", Modifier.weight(1f))
+            Text(stringResource(R.string.successes), Modifier.weight(1f))
             (0 until 3).forEach { i ->
-                Checkbox(i < ds.success, { vm.setDeathSaves(if (it) i + 1 else i, ds.failure) }, Modifier.semantics { contentDescription = "Death save success ${i + 1}" })
+                val label = stringResource(R.string.death_save_success, i + 1)
+                Checkbox(i < ds.success, { vm.setDeathSaves(if (it) i + 1 else i, ds.failure) }, Modifier.semantics { contentDescription = label })
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Failures", Modifier.weight(1f))
+            Text(stringResource(R.string.failures), Modifier.weight(1f))
             (0 until 3).forEach { i ->
-                Checkbox(i < ds.failure, { vm.setDeathSaves(ds.success, if (it) i + 1 else i) }, Modifier.semantics { contentDescription = "Death save failure ${i + 1}" })
+                val label = stringResource(R.string.death_save_failure, i + 1)
+                Checkbox(i < ds.failure, { vm.setDeathSaves(ds.success, if (it) i + 1 else i) }, Modifier.semantics { contentDescription = label })
             }
         }
     }
