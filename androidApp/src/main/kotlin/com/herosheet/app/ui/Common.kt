@@ -156,6 +156,8 @@ fun SelectRow(
     }
 }
 
+private const val MAX_ABILITY_INCREASE = 2
+
 /** Picker for one choice: radio for one pick, checkboxes for several, counters for repeatable (ability scores). */
 @Composable
 fun ChoicePicker(
@@ -173,7 +175,14 @@ fun ChoicePicker(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BigButton("−", { onChange(info.picked.removeOne(option.id)) }, enabled = count > 0, description = "Decrease ${option.name}")
                         Text("+$count", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
-                        BigButton("+", { onChange(info.picked + option.id) }, enabled = info.picked.size < info.choose, description = "Increase ${option.name}")
+                        // Ability score increases: at most +2 to one score (2024 backgrounds: +2/+1 or +1/+1/+1; ASI feat: +2 or +1/+1).
+                        val perOptionMax = if (info.kind == "ability_score") MAX_ABILITY_INCREASE else info.choose
+                        BigButton(
+                            "+",
+                            { onChange(info.picked + option.id) },
+                            enabled = info.picked.size < info.choose && count < perOptionMax,
+                            description = "Increase ${option.name}",
+                        )
                     }
                 }
             }

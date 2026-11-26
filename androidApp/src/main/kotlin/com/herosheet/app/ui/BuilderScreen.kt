@@ -1,5 +1,10 @@
 package com.herosheet.app.ui
 
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
@@ -43,7 +48,7 @@ import com.herosheet.presentation.builder.BuilderStep
 import com.herosheet.presentation.builder.BuilderUiState
 import com.herosheet.presentation.builder.BuilderViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun BuilderScreen(
     onClose: () -> Unit,
@@ -93,8 +98,30 @@ fun BuilderScreen(
                     BuilderStep.CLASS -> PickOne("Choose a class", state.classes, state.draft.classId, viewModel::selectClass)
                     BuilderStep.SPECIES -> PickOne("Choose a species", state.species, state.draft.speciesId, viewModel::selectSpecies)
                     BuilderStep.BACKGROUND -> {
-                        PickOne("Choose a background", state.backgrounds, state.draft.backgroundId, viewModel::selectBackground)
-                        state.backgroundChoices.forEach { c -> ChoicePicker(c) { viewModel.setChoice(c.key, it) } }
+                        // The background's own decisions (ability scores, tools) appear right under the selected row and
+                        // scroll into view: with a long background list they used to sit at the very bottom, out of sight.
+                        val choicesView = remember { BringIntoViewRequester() }
+                        val pendingKeys = state.backgroundChoices.map { it.key }
+                        LaunchedEffect(state.draft.backgroundId, pendingKeys) {
+                            if (pendingKeys.isNotEmpty()) choicesView.bringIntoView()
+                        }
+                        LaunchedEffect(state.message) {
+                            if (state.message != null && state.backgroundChoices.isNotEmpty()) choicesView.bringIntoView()
+                        }
+                        PickOne("Choose a background", state.backgrounds, state.draft.backgroundId, viewModel::selectBackground) {
+                            if (state.backgroundChoices.isNotEmpty()) {
+                                Surface(
+                                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, bottom = 8.dp).bringIntoViewRequester(choicesView),
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                                ) {
+                                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                        state.backgroundChoices.forEach { c -> ChoicePicker(c) { viewModel.setChoice(c.key, it) } }
+                                    }
+                                }
+                            }
+                        }
                     }
                     BuilderStep.ABILITIES -> AbilityStep(state, viewModel)
                     BuilderStep.CHOICES -> {
@@ -134,10 +161,15 @@ private fun PickOne(
     options: List<ChoiceOption>,
     selected: String?,
     onSelect: (String) -> Unit,
+    /** Shown directly under the selected option (its follow-up decisions). */
+    underSelected: @Composable () -> Unit = {},
 ) {
     Text(title, style = MaterialTheme.typography.titleMedium)
     if (options.isEmpty()) Text("No content loaded yet.")
-    options.forEach { SelectRow(it.name, it.id == selected, { onSelect(it.id) }) }
+    options.forEach {
+        SelectRow(it.name, it.id == selected, { onSelect(it.id) })
+        if (it.id == selected) underSelected()
+    }
 }
 
 @Composable
