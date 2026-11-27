@@ -76,16 +76,29 @@ data class SheetUiState(
         val str = s.abilityMods.getValue(Ability.STR)
         val dex = s.abilityMods.getValue(Ability.DEX)
         val weaponProfs = s.proficiencies["weapon"].orEmpty()
-        val lines =
-            mutableListOf(
+
+        fun typed(type: String) = strings.damageType(type).replaceFirstChar { it.uppercase() }
+        // Natural weapons and other attacks from features; a form of Unarmed Strike replaces the plain one.
+        val lines = mutableListOf<AttackLine>()
+        if (s.attacks.none { it.unarmed }) {
+            lines +=
                 AttackLine(
                     strings.unarmedStrike,
                     str + s.proficiencyBonus + s.attackModifier,
-                    "${1 + str + s.damageModifier} ${strings.damageType(
-                        "bludgeoning",
-                    ).replaceFirstChar { it.uppercase() }}",
-                ),
-            )
+                    "${maxOf(0, 1 + str + s.damageModifier)} ${typed("bludgeoning")}",
+                )
+        }
+        s.attacks.forEach { a ->
+            lines +=
+                AttackLine(
+                    name = a.name,
+                    toHit = a.toHit,
+                    damage = "${strings.dice(
+                        "${a.count}d${a.die}",
+                    )}${signedBonus(a.damageBonus)} ${typed(a.damageType)}",
+                    note = if (a.unarmed) strings.unarmedStrike else null,
+                )
+        }
         for (entry in c.state.inventory) {
             val item = entry.id?.let { index[it] as? ItemDef } ?: continue
             val w = item.weapon ?: continue
@@ -95,17 +108,9 @@ data class SheetUiState(
                     "finesse" in w.properties -> maxOf(str, dex)
                     else -> str
                 }
-            val proficient = "ref:weapon/${w.kind}" in weaponProfs
+            val proficient = index.isProficientWith(weaponProfs, item)
             val dmg = w.damage
             val bonus = mod + s.damageModifier
-            val bonusText =
-                if (bonus > 0) {
-                    " + $bonus"
-                } else if (bonus < 0) {
-                    " - ${-bonus}"
-                } else {
-                    ""
-                }
             val typeName =
                 dmg
                     ?.type
@@ -115,20 +120,29 @@ data class SheetUiState(
             lines +=
                 AttackLine(
                     name = item.name,
-                    toHit = mod + (if (proficient) s.proficiencyBonus else 0) + s.attackModifier,
+                    toHit =
+                        mod + (if (proficient) s.proficiencyBonus else 0) + s.attackModifier +
+                            if (w.range == "ranged") s.rangedAttackModifier else 0,
                     damage =
                         if (dmg ==
                             null
                         ) {
                             ""
                         } else {
-                            "${strings.dice(dmg.dice)}$bonusText $typeName"
+                            "${strings.dice(dmg.dice)}${signedBonus(bonus)} $typeName"
                         },
                     note = w.versatile?.let { strings.versatile(strings.dice(it)) },
                 )
         }
         return lines
     }
+
+    private fun signedBonus(bonus: Int) =
+        when {
+            bonus > 0 -> " + $bonus"
+            bonus < 0 -> " - ${-bonus}"
+            else -> ""
+        }
 
     fun nameOf(id: String): String = index[id]?.name ?: id.substringAfterLast('/').replace('-', ' ')
 }

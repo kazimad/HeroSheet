@@ -74,14 +74,26 @@ object ContentLoader {
             }
         }
 
+        val featureOwners: Map<String, String> by lazy {
+            buildMap {
+                raw.forEach { (id, obj) -> PatchApplier.featureIds(obj).forEach { put(it, id) } }
+            }
+        }
+
         for ((packId, patch) in patches) {
             val target = raw[patch.target]
-            if (target == null) {
+            // The target is an entity, or a feature or variant declared inside one.
+            val owner = if (target == null) featureOwners[patch.target] else null
+            if (target == null && owner == null) {
                 problems += "$packId: patch target not found: ${patch.target}"
                 continue
             }
             try {
-                raw[patch.target] = PatchApplier.apply(target, patch)
+                if (target != null) {
+                    raw[patch.target] = PatchApplier.apply(target, patch)
+                } else {
+                    raw[owner!!] = PatchApplier.applyToFeature(raw.getValue(owner), patch)
+                }
             } catch (e: Exception) {
                 problems += "$packId: patch on ${patch.target} failed: ${e.message}"
             }

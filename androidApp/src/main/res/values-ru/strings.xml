@@ -143,6 +143,7 @@
     <string name="nothing_to_choose">Здесь нечего выбирать.</string>
     <string name="ok">OK</string>
     <string name="open_sheet">Открыть лист</string>
+    <string name="already_proficient">Уже есть владение: %1$s</string>
     <string name="other_speed">%1$s: скорость %2$d фт.</string>
     <string name="override_note">Значение, заданное вручную, заменяет расчётное.</string>
     <string name="owner_equipment">Снаряжение: %1$s</string>

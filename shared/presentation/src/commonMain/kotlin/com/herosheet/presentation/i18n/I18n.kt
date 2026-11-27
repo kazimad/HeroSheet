@@ -42,7 +42,7 @@ fun Strings.refName(id: String, fallback: String): String {
             "ability", "save" -> Ability.fromId(slug)?.let { ability(it) }
             "damage" -> damageType(slug).replaceFirstChar { it.uppercase() }
             "size" -> size(slug)
-            "armor", "weapon" -> proficiencyTerm(id.removePrefix("ref:").substringBefore('/'), slug)
+            "armor", "weapon", "language" -> proficiencyTerm(id.removePrefix("ref:").substringBefore('/'), slug)
             "condition" -> condition(readable(slug))
             else -> null
         }

@@ -316,7 +316,12 @@ private fun StatDetailsDialog(
                 }
                 if (key == StatKeys.SPEED) {
                     s.speeds.filterKeys { it != "walk" }.forEach { (mode, ft) ->
-                        Text(stringResource(R.string.other_speed, strings.movementOrSense(mode).replaceFirstChar { it.uppercase() }, ft), style = MaterialTheme.typography.bodyMedium)
+                        Column(Modifier.semantics(mergeDescendants = true) {}) {
+                            Text(stringResource(R.string.other_speed, strings.movementOrSense(mode).replaceFirstChar { it.uppercase() }, ft), style = MaterialTheme.typography.bodyMedium)
+                            s.breakdown[StatKeys.movement(mode)]?.forEach { p ->
+                                Text(strings.statPart(p), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
                 if (key == StatKeys.AC && s.unresolvedInventory.isNotEmpty()) {

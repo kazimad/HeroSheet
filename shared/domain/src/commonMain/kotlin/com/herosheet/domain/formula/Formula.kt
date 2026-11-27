@@ -15,7 +15,9 @@ class FormulaContext(
     val variables: Map<String, Double>,
     /** Column name -> value at the relevant class level (null cell = 0). Null map = no class context. */
     val columns: Map<String, Double?>? = null,
-)
+) {
+    fun withVariable(name: String, value: Double) = FormulaContext(variables + (name to value), columns)
+}
 
 /**
  * Safe formula language (docs/data-model/README.md §6): numbers, variables, `col:name`,

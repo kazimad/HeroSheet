@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.animateContentSize
 import com.herosheet.app.R
 import com.herosheet.domain.engine.ContentIndex
 import androidx.compose.foundation.layout.heightIn
@@ -102,11 +104,21 @@ fun ActionsTab(
     }
     Section(stringResource(R.string.tab_actions)) {
         if (s.actions.isEmpty()) Text(stringResource(R.string.no_actions))
-        s.actions.forEach { a ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Column(Modifier.padding(12.dp)) {
+        s.actions.sortedBy { ACTION_ORDER.indexOf(it.actionType) }.forEach { a ->
+            var open by rememberSaveable(a.sourceId, a.name) { mutableStateOf(false) }
+            val toggle = stringResource(if (open) R.string.collapse else R.string.expand)
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(onClickLabel = toggle) { open = !open }) {
+                Column(Modifier.padding(12.dp).animateContentSize()) {
                     Text("${a.name} · ${actionTypeLabel(a.actionType)}", style = MaterialTheme.typography.titleSmall)
-                    if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.bodyMedium)
+                    if (a.description.isNotBlank()) {
+                        // Feature texts can be long; the card shows the start until it is opened.
+                        Text(
+                            a.description.replace("**", ""),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = if (open) Int.MAX_VALUE else ACTION_PREVIEW_LINES,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     a.resourceId?.let { id ->
                         val max = s.resourcesMax[id] ?: 0
                         val used = c.state.resourcesUsed[id] ?: 0
@@ -120,6 +132,10 @@ fun ActionsTab(
         }
     }
 }
+
+private val ACTION_ORDER = listOf("action", "bonus", "reaction", "free")
+
+private const val ACTION_PREVIEW_LINES = 3
 
 @Composable
 private fun actionTypeLabel(type: String) = strings.actionType(type)

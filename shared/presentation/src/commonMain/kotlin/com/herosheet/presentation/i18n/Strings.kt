@@ -53,7 +53,7 @@ interface Strings {
     /** "Simple melee weapon". */
     fun weaponLine(kind: String, range: String): String
 
-    /** Armor training and weapon categories ("ref:armor/light", "ref:weapon/martial"); null when not a term. */
+    /** Armor training, weapon categories and languages ("ref:armor/light", "ref:language/druidic"); null when not a term. */
     fun proficiencyTerm(type: String, slug: String): String?
 
     /** Activation of an action ("action", "bonus", "reaction", "free"). */

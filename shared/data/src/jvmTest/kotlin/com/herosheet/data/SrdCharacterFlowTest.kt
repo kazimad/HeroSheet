@@ -57,8 +57,8 @@ class SrdCharacterFlowTest {
                         ),
                 )
             var c: Character = (CreateCharacter(content)(draft, packs) as AppResult.Success).value
-            // d10 + CON 14 (+2)
-            assertEquals(12, c.state.hp.current)
+            // d10 + CON 14 (+2) + Dwarven Toughness
+            assertEquals(13, c.state.hp.current)
             assertTrue(c.state.inventory.any { it.id == "srd-2024:item/chain-mail" && it.equipped })
 
             val levelUp = LevelUp(content)
@@ -69,8 +69,8 @@ class SrdCharacterFlowTest {
                     .single()
                     .level,
             )
-            // 3 levels at the average (6) + CON 2 each
-            assertEquals(12 + 3 * 8, c.state.hp.current)
+            // 3 levels at the average (6) + CON 2 + Dwarven Toughness 1 each
+            assertEquals(13 + 3 * 9, c.state.hp.current)
 
             val before = engine.compute(c)
             val keys = before.pendingChoices.map { it.key }

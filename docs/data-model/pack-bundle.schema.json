@@ -41,18 +41,20 @@
     },
     "grant": {
       "type": "object", "required": ["type"],
-      "properties": { "type": { "enum": ["proficiency", "choice", "ability_score", "spell", "resource", "modifier", "sense", "speed", "resistance", "feat", "action"] } },
+      "properties": { "type": { "enum": ["proficiency", "choice", "ability_score", "spell", "resource", "modifier", "sense", "speed", "resistance", "feat", "action", "attack", "armor_class"] } },
       "allOf": [
         { "if": { "properties": { "type": { "const": "proficiency" } } }, "then": { "required": ["kind", "ids"] } },
         { "if": { "properties": { "type": { "const": "choice" } } }, "then": { "required": ["id", "prompt", "choose", "from", "grant"] } },
-        { "if": { "properties": { "type": { "const": "resource" } } }, "then": { "required": ["id", "name", "max", "recharge"] } },
+        { "if": { "properties": { "type": { "const": "resource" } } }, "then": { "required": ["id", "max", "recharge"] } },
         { "if": { "properties": { "type": { "const": "modifier" } } }, "then": { "required": ["target", "value"] } },
         { "if": { "properties": { "type": { "const": "sense" } } }, "then": { "required": ["sense", "range"] } },
         { "if": { "properties": { "type": { "const": "speed" } } }, "then": { "required": ["mode", "value"] } },
         { "if": { "properties": { "type": { "const": "resistance" } } }, "then": { "required": ["damageTypes"] } },
         { "if": { "properties": { "type": { "const": "spell" } } }, "then": { "required": ["ids"] } },
         { "if": { "properties": { "type": { "const": "feat" } } }, "then": { "required": ["id"] } },
-        { "if": { "properties": { "type": { "const": "action" } } }, "then": { "required": ["name", "actionType"] } }
+        { "if": { "properties": { "type": { "const": "action" } } }, "then": { "required": ["actionType"] } },
+        { "if": { "properties": { "type": { "const": "attack" } } }, "then": { "required": ["die", "damageType"] } },
+        { "if": { "properties": { "type": { "const": "armor_class" } } }, "then": { "required": ["value"] } }
       ]
     },
     "feature": {

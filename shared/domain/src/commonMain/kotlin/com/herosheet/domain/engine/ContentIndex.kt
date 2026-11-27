@@ -3,6 +3,7 @@ package com.herosheet.domain.engine
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.domain.model.Entity
 import com.herosheet.domain.model.Feature
+import com.herosheet.domain.model.ItemDef
 import com.herosheet.domain.model.SpeciesDef
 import com.herosheet.domain.model.SubclassDef
 
@@ -40,6 +41,17 @@ class ContentIndex(
                 slug.removeSuffix("-set") + "s",
             )
         return candidates.firstNotNullOfOrNull { itemsBySlug[it] }
+    }
+
+    /**
+     * Whether weapon [proficiencies] cover [item]: its category ("simple", "martial"), category and range
+     * ("martial-ranged") or the weapon itself ("ref:weapon/shortswords").
+     */
+    fun isProficientWith(proficiencies: Set<String>, item: ItemDef): Boolean {
+        val weapon = item.weapon ?: return false
+        return "ref:weapon/${weapon.kind}" in proficiencies ||
+            "ref:weapon/${weapon.kind}-${weapon.range}" in proficiencies ||
+            proficiencies.any { refItem(it)?.id == item.id }
     }
 
     private val variantsById: Map<String, Feature> by lazy {

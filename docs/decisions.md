@@ -331,3 +331,25 @@ a bottom sheet with the pick action under it; tapping the card itself still pick
   (`captureAppLanguage`).
 - iOS pickers are unchanged (B-019).
 
+
+## ADR-032: Traits and features change the sheet
+
+Reading a trait is not enough: what it does has to show on the sheet. The mechanics are part of the content, and the
+engine knows a few more of them.
+
+- A feat granted by a feature (every 2024 background grants one) is activated like a picked feat, with its own choices.
+- New grants: `attack` (natural weapons, Martial Arts; a form of Unarmed Strike replaces the plain one) and
+  `armor_class` (Unarmored Defense; the best formula applies without body armor).
+- Modifiers know the conditions `armored`, `unarmored`, `unarmored_no_shield`, `no_heavy_armor`, and the targets
+  `attack:ranged` and `skill:unproficient`. Unknown conditions are still only shown.
+- `speed` grants may say `speed` (equal to the walking speed, bonuses included); other modes keep their source for the
+  speed breakdown.
+- `action` and `resource` grants without a name (and actions without a description) use the feature's own text, so
+  adding mechanics to content needs no new text to translate (ADR-030).
+- An Expertise choice offers only the skills the character is proficient in. Each further pick of a repeatable feat
+  has its own choices. Increases above 20 (Primal Champion) apply after the picks capped at 20.
+- Pickers mark proficiencies the character already has from elsewhere, because a second one gives nothing.
+- A patch may target a feature or variant id, so curated mechanics can sit beside generated content: SRD mechanics are
+  in `shared/data/content/srd-2024/mechanics.json` (hand-written; the pipeline keeps it), see ADR-016.
+- Mechanics the model cannot express (triggers, advantage, conditional bonuses during Rage, ...) stay in the
+  description.

@@ -14,7 +14,7 @@ import com.herosheet.domain.model.Ruleset
 
 /** Small synthetic content set for engine tests (no book text, only mechanics). */
 object TestContent {
-    private const val HEADER = """"ruleset":"5e-2024","source":{"pack":"t"}"""
+    const val HEADER = """"ruleset":"5e-2024","source":{"pack":"t"}"""
 
     val fighter =
         """
@@ -125,7 +125,7 @@ object TestContent {
           {"type":"choice","id":"asi","prompt":"ASI","choose":3,
            "from":{"options":["ref:ability/str","ref:ability/dex","ref:ability/cha"]},
            "grant":{"type":"ability_score","amount":1}},
-          {"type":"feat","id":"t:lucky"},
+          {"type":"feat","id":"t:polyglot"},
           {"type":"proficiency","kind":"skill","ids":["ref:skill/persuasion"]}]}
         """.trimIndent()
 
@@ -147,6 +147,9 @@ object TestContent {
           {"type":"choice","id":"item","prompt":"Item","choose":1,
            "from":{"filter":{"type":"item","category":"weapon","tags":["martial"]}},"grant":{"type":"item"}}]}
         """.trimIndent()
+
+    val polyglot = """{"id":"t:polyglot","type":"feat","name":"Polyglot",$HEADER,"category":"origin",
+        "grants":[{"type":"proficiency","kind":"language","ids":["ref:language/cant"]}]}"""
 
     val style = """{"id":"t:defense","type":"feat","name":"Defense",$HEADER,"category":"fighting_style",
         "grants":[{"type":"modifier","target":"ac","value":"1"}]}"""
@@ -173,7 +176,21 @@ object TestContent {
         )
 
     val all: List<String> =
-        listOf(fighter, wizard, paladin, warlock, brokenWarlock, subclass, knight, dwarf, folk, noble, lucky, style) +
+        listOf(
+            fighter,
+            wizard,
+            paladin,
+            warlock,
+            brokenWarlock,
+            subclass,
+            knight,
+            dwarf,
+            folk,
+            noble,
+            lucky,
+            polyglot,
+            style,
+        ) +
             spells +
             items
 

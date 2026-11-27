@@ -131,7 +131,12 @@ type Grant =
   | { type: "resistance"; damageTypes: Id[] }
   | { type: "feat"; id: Id }
   | { type: "action"; name: string; actionType: "action" | "bonus" | "reaction" | "free";
-      description: Markdown; uses?: Uses };   // для вкладки «Действия» на листе
+      description: Markdown; uses?: Uses }    // для вкладки «Действия» на листе
+  | { type: "attack"; name?: string; die: Formula; count?: number; damageType: string;
+      ability?: "str" | "dex" | "finesse"; unarmed?: boolean }   // когти, укус, Martial Arts
+  | { type: "armor_class"; value: Formula; shield?: boolean };   // «КД без доспехов», берётся лучшая
+
+// В resource и action поле name (и description у action) можно не указывать: берётся из способности.
 
 interface Uses { max: Formula; recharge: Recharge; resourceId?: string }
 
@@ -154,7 +159,11 @@ type GrantTemplate =
 
 type ModTarget =
   | "ac" | "hp_max" | "initiative" | "speed" | "spell_attack" | "spell_dc"
-  | `save:${Ability}` | `skill:${string}` | "attack" | "damage";
+  | `save:${Ability}` | `skill:${string}` | "attack" | "attack:ranged" | "damage"
+  | "skill:unproficient";   // все навыки без владения (Jack of All Trades)
+
+// Условия `when`, которые движок проверяет сам: "aura", "armored", "unarmored" (без доспеха),
+// "unarmored_no_shield", "no_heavy_armor". Модификатор с другим условием только показывается.
 ```
 
 **Почему так:** у 5e-bits и Open5e выбор описан по-разному (`proficiency_choices`, `option_set`…). Один универсальный `choice` покрывает всё: навыки класса, Fighting Style, выбор подкласса, ASI или черту, заклинания Magic Initiate.
@@ -173,6 +182,7 @@ type ModTarget =
 | `str`, `dex`… | значение характеристики |
 | `str_mod`, `dex_mod`… | модификатор |
 | `spell_mod` | модификатор заклинательной характеристики класса |
+| `speed` | скорость ходьбы со всеми бонусами (только в grant `speed` для других режимов) |
 
 Функции: `max`, `min`, `floor`, `ceil`. Операторы: `+ - * /`.
 
@@ -335,6 +345,7 @@ interface Item extends Entity {
 interface Patch {
   type: "patch";
   target: Id;                              // "srd-2024:spell-list/paladin"
+                                           // или id способности/варианта: "srd-2024:orc/adrenaline-rush"
   op: "append" | "replace" | "remove";
   path: string;                            // "spells"
   value: unknown;

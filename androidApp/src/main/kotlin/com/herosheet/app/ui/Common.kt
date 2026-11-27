@@ -195,15 +195,20 @@ fun ChoicePicker(
                 }
             }
         } else {
+            // A second proficiency gives nothing: say so, and keep it out of reach while there is anything else to take.
+            val enoughFree = info.options.count { it.id !in info.alreadyHas } >= info.choose
             info.options.forEach { option ->
                 val selected = option.id in info.picked
+                val takenFrom = info.alreadyHas[option.id]
+                val open = selected || takenFrom == null || !enoughFree
                 OptionRow(
                     name = strings.refName(option.id, option.name),
                     detail = rememberOptionDetail(option.id, index),
                     selected = selected,
                     radio = info.choose == 1,
                     // A full multiple choice: the others can't be added until one is removed.
-                    enabled = selected || info.choose == 1 || info.picked.size < info.choose,
+                    enabled = open && (selected || info.choose == 1 || info.picked.size < info.choose),
+                    note = takenFrom?.let { stringResource(R.string.already_proficient, strings.engineText(it)) },
                     onClick = {
                         onChange(
                             when {

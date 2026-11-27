@@ -6,6 +6,8 @@ import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.AbilityScoreGrant
 import com.herosheet.domain.model.AbilityScoreTemplate
 import com.herosheet.domain.model.ActionGrant
+import com.herosheet.domain.model.ArmorClassGrant
+import com.herosheet.domain.model.AttackGrant
 import com.herosheet.domain.model.BackgroundDef
 import com.herosheet.domain.model.CastingProgression
 import com.herosheet.domain.model.Character
@@ -74,6 +76,7 @@ class CharacterEngine(
         val sourceId: String,
         /** Feature or item name, shown in stat breakdowns. */
         val sourceName: String = sourceId,
+        val sourceText: String = "",
     )
 
     fun compute(character: Character): CharacterSheet {
@@ -115,8 +118,10 @@ class CharacterEngine(
             level: Int,
             cls: ClassDef?,
             listed: Boolean = true,
+            description: String? = null,
         ) {
-            active += Active(id, Feature(id = id, name = name, grants = grants), level, cls, id, listed)
+            val feature = Feature(id = id, name = name, description = description.orEmpty(), grants = grants)
+            active += Active(id, feature, level, cls, id, listed)
         }
 
         val species = lookupAs(b.speciesId) { it as? SpeciesDef }
@@ -145,7 +150,7 @@ class CharacterEngine(
         }
         for (ft in b.feats) {
             val feat = lookupAs(ft.id) { it as? FeatDef } ?: continue
-            addOwner(feat.id, feat.name, feat.grants, totalLevel, null)
+            addOwner(feat.id, feat.name, feat.grants, totalLevel, null, description = feat.description)
         }
         // Equipped items give their grants: magic items from content, and the effects of custom items. "Equipped" stands
         // for worn and, where the item needs it, attuned (attunement slots are not tracked).
@@ -172,8 +177,22 @@ class CharacterEngine(
         }
         val activated = active.map { it.key }.toMutableSet()
         var scan = 0
+
+        fun activateFeat(id: String, via: String) {
+            val feat = lookupAs(id) { it as? FeatDef } ?: return
+            // A feat picked or granted and also listed in build.feats counts once; repeatable ones may repeat.
+            if (!feat.repeatable && b.feats.any { it.id == id }) return
+            if (!activated.add(if (feat.repeatable) "${feat.id}@$via" else "${feat.id}@feat")) return
+            // Every further pick of a repeatable feat has choices of its own; the first keeps the plain key.
+            val key = if (active.any { it.key == feat.id }) "${feat.id}@$via" else feat.id
+            val feature = Feature(feat.id, feat.name, description = feat.description.orEmpty(), grants = feat.grants)
+            active += Active(key, feature, totalLevel, null, feat.id)
+        }
         while (scan < active.size) {
             val a = active[scan++]
+            a.feature.grants
+                .filterIsInstance<FeatGrant>()
+                .forEach { activateFeat(it.id, a.key) }
             for (g in a.feature.grants.filterIsInstance<ChoiceGrant>()) {
                 val picks = b.choices["${a.key}#${g.id}"].orEmpty()
                 when (g.grant) {
@@ -183,23 +202,7 @@ class CharacterEngine(
                                 active += Active(v.feature.id, v.feature, v.classLevel, v.cls, v.sourceId)
                             }
                         }
-                    FeatTemplate ->
-                        picks.forEach { id ->
-                            val feat = lookupAs(id) { it as? FeatDef } ?: return@forEach
-                            // A feat picked here and also listed in build.feats counts once; repeatable ones may repeat.
-                            if (feat.repeatable || b.feats.none { it.id == id }) {
-                                if (activated.add("${feat.id}@${a.key}")) {
-                                    active +=
-                                        Active(
-                                            feat.id,
-                                            Feature(feat.id, feat.name, grants = feat.grants),
-                                            totalLevel,
-                                            null,
-                                            feat.id,
-                                        )
-                                }
-                            }
-                        }
+                    FeatTemplate -> picks.forEach { activateFeat(it, a.key) }
                     SubclassTemplate ->
                         picks.firstOrNull()?.let { id ->
                             val ci = classDefs.indexOfFirst { it?.id == a.cls?.id }
@@ -235,20 +238,45 @@ class CharacterEngine(
         val modifiers = mutableListOf<Pending<ModifierGrant>>()
         val actions = mutableListOf<Pending<ActionGrant>>()
         val speedGrants = mutableListOf<Pending<SpeedGrant>>()
+        val attackGrants = mutableListOf<Pending<AttackGrant>>()
+        val acGrants = mutableListOf<Pending<ArmorClassGrant>>()
+
+        /** Proficiency id to where it comes from: choice key (null for fixed grants) and source name. */
+        val profSources = mutableMapOf<String, MutableList<Pair<String?, String>>>()
+
+        fun sourceName(a: Active) =
+            if (a.listed) {
+                a.feature.name
+            } else {
+                index[a.sourceId]?.name ?: a.feature.name
+            }
         val alwaysPrepared = mutableSetOf<String>()
         val granted = mutableSetOf<String>()
         val senses = mutableMapOf<String, Int>()
         val resist = mutableSetOf<String>()
 
+        /** Increases that go above 20 (Primal Champion), applied after every pick that stops at 20. */
+        val beyondCap = mutableListOf<AbilityScoreGrant>()
+
+        fun raise(g: AbilityScoreGrant) {
+            for ((ab, amount) in g.bonus) {
+                val raised = scores.getValue(ab) + amount
+                scores[ab] = if (g.max != null) min(raised, maxOf(g.max, scores.getValue(ab))) else raised
+            }
+        }
+
+        val expertiseKeys = mutableSetOf<String>()
         for (a in effective) {
             for (g in a.feature.grants) {
                 when (g) {
                     is ProficiencyGrant -> {
                         profs.getOrPut(g.kind) { mutableSetOf() }.addAll(g.ids)
+                        g.ids.forEach { profSources.getOrPut(it) { mutableListOf() } += null to sourceName(a) }
                         if (g.expertise) expertise.addAll(g.ids)
                     }
                     is ChoiceGrant -> {
                         val key = "${a.key}#${g.id}"
+                        if ((g.grant as? ProficiencyTemplate)?.expertise == true) expertiseKeys += key
                         val picked = b.choices[key].orEmpty()
                         choiceInfos +=
                             ChoiceInfo(
@@ -297,6 +325,9 @@ class CharacterEngine(
                         when (val t = g.grant) {
                             is ProficiencyTemplate -> {
                                 profs.getOrPut(t.kind) { mutableSetOf() }.addAll(picked)
+                                picked.forEach {
+                                    profSources.getOrPut(it) { mutableListOf() } += key to a.feature.name
+                                }
                                 if (t.expertise) expertise.addAll(picked)
                             }
                             is AbilityScoreTemplate -> {
@@ -329,24 +360,29 @@ class CharacterEngine(
                             FeatTemplate, SubclassTemplate, ItemTemplate -> picked.forEach(::noteRef)
                         }
                     }
-                    is AbilityScoreGrant -> for ((ab, amount) in g.bonus) {
-                        val raised = scores.getValue(ab) + amount
-                        scores[ab] = if (g.max != null) min(raised, maxOf(g.max, scores.getValue(ab))) else raised
-                    }
+                    is AbilityScoreGrant ->
+                        if ((g.max ?: 0) > ABILITY_CAP) beyondCap += g else raise(g)
                     is SpellGrant -> {
                         g.ids.forEach { lookup(it) }
                         if (g.alwaysPrepared) alwaysPrepared += g.ids else granted += g.ids
                     }
-                    is ResourceGrant -> resources += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is ResourceGrant ->
+                        resources += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
                     is ModifierGrant -> modifiers += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
                     is SenseGrant -> senses[g.sense] = maxOf(senses[g.sense] ?: 0, g.range)
                     is SpeedGrant -> speedGrants += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
                     is ResistanceGrant -> resist += g.damageTypes
-                    is FeatGrant -> lookup(g.id)
-                    is ActionGrant -> actions += Pending(g, a.classLevel, a.cls, a.feature.id)
+                    is FeatGrant -> Unit // activated while collecting features
+                    is ActionGrant ->
+                        actions +=
+                            Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name, a.feature.description)
+                    is AttackGrant -> attackGrants += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
+                    is ArmorClassGrant -> acGrants += Pending(g, a.classLevel, a.cls, a.feature.id, a.feature.name)
                 }
             }
         }
+
+        beyondCap.forEach(::raise)
 
         fun ctx(classLevel: Int, cls: ClassDef?): FormulaContext {
             val vars =
@@ -373,6 +409,41 @@ class CharacterEngine(
         fun eval(formula: String, classLevel: Int, cls: ClassDef?, entityId: String): Int =
             Formulas.evaluateInt(formula, ctx(classLevel, cls), entityId)
 
+        // Worn armor and Shield: some modifiers and AC formulas depend on them.
+        val unresolvedInventory = mutableListOf<String>()
+        var armor: ItemDef? = null
+        var shieldBonus = 0
+        val shieldParts = mutableListOf<StatPart>()
+        for (entry in character.state.inventory.filter { it.equipped && it.id != null }) {
+            val item = index.find<ItemDef>(entry.id!!)
+            if (item == null) {
+                unresolvedInventory += entry.id
+                continue
+            }
+            when {
+                item.category == "armor" && item.armor != null -> armor = item
+                item.category == "shield" -> {
+                    val bonus = item.armor?.baseAc ?: 2
+                    shieldBonus += bonus
+                    shieldParts += StatPart(item.name, bonus)
+                }
+            }
+        }
+        val heavyArmor = armor?.armor?.dexCap == 0
+        val holdsShield = shieldParts.isNotEmpty()
+
+        /** Whether a `when` condition holds; null for one the engine does not know. */
+        fun holds(condition: String): Boolean? =
+            when (condition) {
+                // Auras apply only to the character itself in the MVP (ADR-008).
+                "aura" -> true
+                "armored" -> armor != null
+                "unarmored" -> armor == null
+                "unarmored_no_shield" -> armor == null && !holdsShield
+                "no_heavy_armor" -> !heavyArmor
+                else -> null
+            }
+
         // 3. Derived values.
         val mods = Ability.entries.associateWith { mod(scores.getValue(it)) }
 
@@ -382,12 +453,13 @@ class CharacterEngine(
         for (m in modifiers) {
             val value = eval(m.grant.value, m.classLevel, m.cls, m.sourceId)
             val cond = m.grant.condition
-            // Auras apply only to the character itself in the MVP (ADR-008).
-            if (cond == null || cond == "aura") {
+            val applies = if (cond == null) true else holds(cond)
+            if (applies == false) continue
+            if (applies == true) {
                 modTotals[m.grant.target] = (modTotals[m.grant.target] ?: 0) + value
                 modParts.getOrPut(m.grant.target) { mutableListOf() } += StatPart(m.sourceName, value)
             } else {
-                conditional += ConditionalModifier(m.grant.target, value, cond, m.sourceId)
+                conditional += ConditionalModifier(m.grant.target, value, cond.orEmpty(), m.sourceId)
             }
         }
 
@@ -449,7 +521,8 @@ class CharacterEngine(
                             0
                         }
                     ) +
-                        modOf("skill:$short") + modOf("skill:$id")
+                        modOf("skill:$short") + modOf("skill:$id") +
+                        if (proficient || expert) 0 else modOf("skill:unproficient")
                 id to SkillBonus(id, ab, ov("skill:$short", bonus), proficient || expert, expert)
             }
 
@@ -510,7 +583,7 @@ class CharacterEngine(
             resources.map { r ->
                 ResourceInfo(
                     id = r.grant.id,
-                    name = r.grant.name,
+                    name = r.grant.name.ifEmpty { r.sourceName },
                     max = eval(r.grant.max, r.classLevel, r.cls, r.sourceId),
                     recharge = r.grant.recharge,
                     die = r.grant.die,
@@ -520,9 +593,9 @@ class CharacterEngine(
         val actionInfos =
             actions.map { a ->
                 ActionInfo(
-                    name = a.grant.name,
+                    name = a.grant.name.ifEmpty { a.sourceName },
                     actionType = a.grant.actionType,
-                    description = a.grant.description,
+                    description = a.grant.description.ifEmpty { a.sourceText },
                     maxUses = a.grant.uses?.let { eval(it.max, a.classLevel, a.cls, a.sourceId) },
                     recharge = a.grant.uses?.recharge,
                     resourceId = a.grant.uses?.resourceId,
@@ -538,35 +611,42 @@ class CharacterEngine(
                 if (species != null) StatTerm.SPECIES else StatTerm.DEFAULT_SPEED,
                 species?.name,
             )
-        for (s in speedGrants) {
-            speeds[s.grant.mode] = eval(s.grant.value, s.classLevel, s.cls, s.sourceId)
-            if (s.grant.mode == "walk") walkBase = StatPart(s.sourceName, speeds.getValue("walk"), StatPartKind.BASE)
+        for (s in speedGrants.filter { it.grant.mode == "walk" }) {
+            speeds["walk"] = eval(s.grant.value, s.classLevel, s.cls, s.sourceId)
+            walkBase = StatPart(s.sourceName, speeds.getValue("walk"), StatPartKind.BASE)
         }
         speeds["walk"] = ov("speed", speeds.getValue("walk") + modOf("speed"))
-
-        // Armor class from equipped inventory.
-        val unresolvedInventory = mutableListOf<String>()
-        var armor: ItemDef? = null
-        var shieldBonus = 0
-        val shieldParts = mutableListOf<StatPart>()
-        for (entry in character.state.inventory.filter { it.equipped && it.id != null }) {
-            val item = index.find<ItemDef>(entry.id!!)
-            if (item == null) {
-                unresolvedInventory += entry.id
-                continue
-            }
-            when {
-                item.category == "armor" && item.armor != null -> armor = item
-                item.category == "shield" -> {
-                    val bonus = item.armor?.baseAc ?: 2
-                    shieldBonus += bonus
-                    shieldParts += StatPart(item.name, bonus)
-                }
+        // Other modes come after walking, so "equal to your Speed" includes every bonus to it.
+        val movementParts = mutableMapOf<String, StatPart>()
+        for (s in speedGrants.filter { it.grant.mode != "walk" }) {
+            val value =
+                Formulas.evaluateInt(
+                    s.grant.value,
+                    ctx(s.classLevel, s.cls).withVariable("speed", speeds.getValue("walk").toDouble()),
+                    s.sourceId,
+                )
+            if (value > (speeds[s.grant.mode] ?: 0)) {
+                speeds[s.grant.mode] = value
+                movementParts[StatKeys.movement(s.grant.mode)] = StatPart(s.sourceName, value, StatPartKind.BASE)
             }
         }
+
+        // Armor class from equipped inventory.
         val dex = mods.getValue(Ability.DEX)
+        // The best Unarmored Defense style formula that beats the plain 10 + Dexterity.
+        val acFormula =
+            if (armor != null) {
+                null
+            } else {
+                acGrants
+                    .filter { it.grant.shield || !holdsShield }
+                    .map { it.sourceName to eval(it.grant.value, it.classLevel, it.cls, it.sourceId) }
+                    .filter { it.second > 10 + dex }
+                    .maxByOrNull { it.second }
+            }
         val baseAc =
             armor?.armor?.let { a -> a.baseAc + (a.dexCap?.let { if (it == 0) 0 else min(dex, it) } ?: dex) }
+                ?: acFormula?.second
                 ?: (10 + dex)
         val ac = ov("ac", baseAc + shieldBonus + modOf("ac"))
         val acBase =
@@ -591,10 +671,12 @@ class CharacterEngine(
                         }
                     }
                 listOfNotNull(StatPart(armor!!.name, a.baseAc, StatPartKind.BASE), dexPart)
-            } ?: listOf(
-                StatPart("Unarmored", 10, StatPartKind.BASE, StatTerm.UNARMORED),
-                StatPart("Dexterity modifier", dex, term = StatTerm.DEX_MODIFIER),
-            )
+            }
+                ?: acFormula?.let { listOf(StatPart(it.first, it.second, StatPartKind.BASE)) }
+                ?: listOf(
+                    StatPart("Unarmored", 10, StatPartKind.BASE, StatTerm.UNARMORED),
+                    StatPart("Dexterity modifier", dex, term = StatTerm.DEX_MODIFIER),
+                )
         val breakdown =
             mapOf(
                 StatKeys.AC to parts("ac", acBase + shieldParts),
@@ -621,7 +703,51 @@ class CharacterEngine(
                             "$totalLevel",
                         ),
                     ),
-            )
+            ) + movementParts.mapValues { listOf(it.value) }
+
+        val attacks =
+            attackGrants.filter { a -> a.grant.condition?.let { holds(it) } != false }.map { a ->
+                val ability =
+                    when (a.grant.ability) {
+                        "dex" -> dex
+                        "finesse" -> maxOf(dex, mods.getValue(Ability.STR))
+                        else -> mods.getValue(Ability.STR)
+                    }
+                AttackInfo(
+                    name = a.grant.name.ifEmpty { a.sourceName },
+                    toHit = ability + prof + modOf("attack"),
+                    count = a.grant.count,
+                    die = eval(a.grant.die, a.classLevel, a.cls, a.sourceId),
+                    damageBonus = ability + modOf("damage"),
+                    damageType = a.grant.damageType,
+                    unarmed = a.grant.unarmed,
+                    sourceId = a.sourceId,
+                )
+            }
+
+        // A proficiency the character already has is wasted when picked again; the pickers say so.
+        val choicesWithSources =
+            choiceInfos.map { info ->
+                if (info.kind != "proficiency") return@map info
+                if (info.key in expertiseKeys) {
+                    // Expertise goes on top of a proficiency, so only skills the character has are offered.
+                    val skills = profs["skill"].orEmpty()
+                    return@map info.copy(
+                        options =
+                            info.options.filter { o ->
+                                !o.id.startsWith("ref:skill/") ||
+                                    o.id in info.picked ||
+                                    (o.id in skills && o.id !in expertise)
+                            },
+                    )
+                }
+                val taken =
+                    info.options
+                        .mapNotNull { o ->
+                            profSources[o.id]?.firstOrNull { it.first != info.key }?.let { o.id to it.second }
+                        }.toMap()
+                if (taken.isEmpty()) info else info.copy(alreadyHas = taken)
+            }
 
         val features =
             effective
@@ -666,7 +792,9 @@ class CharacterEngine(
             damageModifier = modOf("damage"),
             conditionalModifiers = conditional,
             pendingChoices = pending,
-            choices = choiceInfos,
+            choices = choicesWithSources,
+            attacks = attacks,
+            rangedAttackModifier = modOf("attack:ranged"),
             unresolved = unresolved.sorted(),
             unresolvedInventory = unresolvedInventory.distinct(),
             warnings = warnings,
@@ -736,6 +864,7 @@ class CharacterEngine(
         const val CLASS_PROFICIENCIES = "Class proficiencies"
         const val SIZE_CHOICE = "size"
         const val SIZE_REF = "ref:size/"
+        private const val ABILITY_CAP = 20
 
         /** Ability modifier: floor((score - 10) / 2). */
         fun mod(score: Int): Int = (score - 10).floorDiv(2)

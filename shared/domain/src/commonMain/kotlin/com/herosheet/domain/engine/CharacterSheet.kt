@@ -30,6 +30,18 @@ data class ActionInfo(
     val sourceId: String,
 )
 
+/** An attack granted by a feature ([com.herosheet.domain.model.AttackGrant]). */
+data class AttackInfo(
+    val name: String,
+    val toHit: Int,
+    val count: Int,
+    val die: Int,
+    val damageBonus: Int,
+    val damageType: String,
+    val unarmed: Boolean,
+    val sourceId: String,
+)
+
 data class ActiveFeature(
     val id: String,
     val name: String,
@@ -79,6 +91,8 @@ data class ChoiceInfo(
     /** `proficiency`, `ability_score`, `spell`, `feat`, `feature`, `subclass`, `item`. */
     val kind: String,
     val sourceName: String,
+    /** Proficiency options the character already has from elsewhere: option id to the name of that source. */
+    val alreadyHas: Map<String, String> = emptyMap(),
 )
 
 /** A modifier with an unrecognised `when` condition; shown but not applied automatically. */
@@ -135,6 +149,8 @@ object StatKeys {
     const val INITIATIVE = "initiative"
     const val SPEED = "speed"
     const val PROFICIENCY = "proficiency"
+
+    fun movement(mode: String) = "$SPEED:$mode"
 }
 
 /** Everything derived from a [com.herosheet.domain.model.Character] plus content. Never stored. */
@@ -172,9 +188,16 @@ data class CharacterSheet(
     /** Equipped inventory IDs that are not in the content (AC may be inaccurate). */
     val unresolvedInventory: List<String>,
     val warnings: List<String>,
+    /** Natural weapons and other attacks granted by features. */
+    val attacks: List<AttackInfo> = emptyList(),
+    /** Added to attack rolls with ranged weapons on top of [attackModifier]. */
+    val rangedAttackModifier: Int = 0,
     /** "small", "medium", ...; null while a species with several sizes has no size chosen yet. */
     val size: String? = null,
-    /** How AC, initiative, walking speed and proficiency bonus are built ([StatKeys]); parts add up to the value. */
+    /**
+     * How AC, initiative, walking speed and proficiency bonus are built ([StatKeys]); parts add up to the value.
+     * Other movement modes are under [StatKeys.movement] and name their source.
+     */
     val breakdown: Map<String, List<StatPart>> = emptyMap(),
 ) {
     val resourcesMax: Map<String, Int> get() = resources.associate { it.id to it.max }

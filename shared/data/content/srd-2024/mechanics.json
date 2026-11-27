@@ -1,0 +1,3229 @@
+[
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-black",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-blue",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-brass",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-bronze",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-copper",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-gold",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-green",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-red",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-silver",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dragonborn/draconic-ancestor-white",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "breath-weapon",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "breath-weapon"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dwarf/dwarven-resilience",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resistance",
+                "damageTypes": [
+                    "ref:damage/poison"
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dwarf/dwarven-toughness",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "hp_max",
+                "value": "level"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:dwarf/stonecunning",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "stonecunning",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "stonecunning"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:elf/elven-lineage-wood-elf",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "speed",
+                "mode": "walk",
+                "value": "35"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:gnome/gnomish-lineage-forest-gnome",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "forest-gnome-speak-with-animals",
+                "max": "prof",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:goliath/giant-ancestry-clouds-jaunt",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "giant-ancestry",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "giant-ancestry"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:goliath/giant-ancestry-fires-burn",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "giant-ancestry",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "giant-ancestry"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:goliath/giant-ancestry-frosts-chill",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "giant-ancestry",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "giant-ancestry"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:goliath/giant-ancestry-hills-tumble",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "giant-ancestry",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "giant-ancestry"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:goliath/giant-ancestry-stones-endurance",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "giant-ancestry",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "reaction",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "giant-ancestry"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:goliath/giant-ancestry-storms-thunder",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "giant-ancestry",
+                "max": "prof",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "reaction",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "long_rest",
+                    "resourceId": "giant-ancestry"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:human/versatile",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "feat-origin",
+                "prompt": "Choose an origin feat",
+                "choose": 1,
+                "from": {
+                    "filter": {
+                        "type": "feat",
+                        "category": "origin"
+                    }
+                },
+                "grant": {
+                    "type": "feat"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:orc/adrenaline-rush",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "adrenaline-rush",
+                "max": "prof",
+                "recharge": "short_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "prof",
+                    "recharge": "short_rest",
+                    "resourceId": "adrenaline-rush"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:orc/relentless-endurance",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "relentless-endurance",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "relentless-endurance"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:tiefling/otherworldly-presence",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:thaumaturgy"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:alert",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "initiative",
+                "value": "prof"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:skilled",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "skills",
+                "prompt": "Choose 3 skills",
+                "choose": 3,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/animal-handling",
+                        "ref:skill/arcana",
+                        "ref:skill/athletics",
+                        "ref:skill/deception",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/performance",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion",
+                        "ref:skill/sleight-of-hand",
+                        "ref:skill/stealth",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:grappler",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase Strength or Dexterity by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:archery",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "attack:ranged",
+                "value": "2"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:defense",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "ac",
+                "value": "1",
+                "when": "armored"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-combat-prowess",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            },
+            {
+                "type": "resource",
+                "id": "peerless-aim",
+                "max": "1",
+                "recharge": "turn"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "turn",
+                    "resourceId": "peerless-aim"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-dimensional-travel",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            },
+            {
+                "type": "action",
+                "actionType": "free"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-fate",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            },
+            {
+                "type": "resource",
+                "id": "improve-fate",
+                "max": "1",
+                "recharge": "short_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "short_rest",
+                    "resourceId": "improve-fate"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-irresistible-offense",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-spell-recall",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-the-night-spirit",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            },
+            {
+                "type": "action",
+                "actionType": "bonus"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:boon-of-truesight",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "ability",
+                "prompt": "Increase one ability score by 1",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:ability/str",
+                        "ref:ability/dex",
+                        "ref:ability/con",
+                        "ref:ability/int",
+                        "ref:ability/wis",
+                        "ref:ability/cha"
+                    ]
+                },
+                "grant": {
+                    "type": "ability_score",
+                    "amount": 1,
+                    "max": 30
+                }
+            },
+            {
+                "type": "sense",
+                "sense": "truesight",
+                "range": 60
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/rage",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "rage",
+                "max": "col:rage_count",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:rage_count",
+                    "recharge": "long_rest",
+                    "resourceId": "rage"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/unarmored-defense",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "armor_class",
+                "value": "10 + dex_mod + con_mod"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/reckless-attack",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/primal-knowledge",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "skill",
+                "prompt": "Choose 1 skill",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:skill/animal-handling",
+                        "ref:skill/athletics",
+                        "ref:skill/intimidation",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/fast-movement",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "speed",
+                "value": "10",
+                "when": "no_heavy_armor"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/persistent-rage",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "persistent-rage",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "persistent-rage"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:barbarian/primal-champion",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "ability_score",
+                "bonus": {
+                    "str": 4,
+                    "con": 4
+                },
+                "max": 25
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:path-of-the-berserker/berserker-retaliation",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:path-of-the-berserker/berserker-intimidating-presence",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "intimidating-presence",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "intimidating-presence"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:bard/bardic-inspiration-uses",
+                "name": "Bardic Inspiration",
+                "level": 1,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "resource",
+                        "id": "bardic-inspiration",
+                        "max": "max(1, cha_mod)",
+                        "recharge": "long_rest"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/bardic-inspiration",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "max(1, cha_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "bardic-inspiration"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/font-of-inspiration",
+        "op": "replace",
+        "path": "replaces",
+        "value": "srd-2024:bard/bardic-inspiration-uses"
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/font-of-inspiration",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "bardic-inspiration",
+                "name": "Bardic Inspiration",
+                "max": "max(1, cha_mod)",
+                "recharge": "short_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/jack-of-all-trades",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "skill:unproficient",
+                "value": "floor(prof / 2)"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/countercharm",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/words-of-creation",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:power-word-heal",
+                    "srd-2024:power-word-kill"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:college-of-lore/lore-bonus-proficiencies",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "skills",
+                "prompt": "Choose 3 skills",
+                "choose": 3,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/animal-handling",
+                        "ref:skill/arcana",
+                        "ref:skill/athletics",
+                        "ref:skill/deception",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/performance",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion",
+                        "ref:skill/sleight-of-hand",
+                        "ref:skill/stealth",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:college-of-lore/lore-cutting-words",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction",
+                "uses": {
+                    "max": "max(1, cha_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "bardic-inspiration"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:college-of-lore/lore-peerless-skill",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "max(1, cha_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "bardic-inspiration"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:cleric/channel-divinity",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "cleric-channel-divinity",
+                "max": "col:channel_divinity_charges",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "col:channel_divinity_charges",
+                    "recharge": "long_rest",
+                    "resourceId": "cleric-channel-divinity"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:cleric/divine-intervention",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "divine-intervention",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "divine-intervention"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:life-domain/spells",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:aid",
+                    "srd-2024:bless",
+                    "srd-2024:cure-wounds",
+                    "srd-2024:lesser-restoration"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:life-domain",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:life-domain/spells-5",
+                "name": "Life Domain Spells",
+                "level": 5,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:mass-healing-word",
+                            "srd-2024:revivify"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:life-domain/spells-7",
+                "name": "Life Domain Spells",
+                "level": 7,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:aura-of-life",
+                            "srd-2024:death-ward"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:life-domain/spells-9",
+                "name": "Life Domain Spells",
+                "level": 9,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:greater-restoration",
+                            "srd-2024:mass-cure-wounds"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:life-domain/life-preserve-life",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "col:channel_divinity_charges",
+                    "recharge": "long_rest",
+                    "resourceId": "cleric-channel-divinity"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:druid/druidic",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:speak-with-animals"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:druid/wild-shape",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "wild-shape",
+                "max": "col:wild_shape_uses",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:wild_shape_uses",
+                    "recharge": "long_rest",
+                    "resourceId": "wild-shape"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:druid/wild-companion",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "col:wild_shape_uses",
+                    "recharge": "long_rest",
+                    "resourceId": "wild-shape"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:druid/wild-resurgence",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "wild-resurgence",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "wild-resurgence"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:druid/archdruid",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "nature-magician",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "nature-magician"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:circle-of-the-land/land-lands-aid",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "col:wild_shape_uses",
+                    "recharge": "long_rest",
+                    "resourceId": "wild-shape"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:circle-of-the-land/land-natural-recovery",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "natural-recovery-spell",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "resource",
+                "id": "natural-recovery-slots",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:circle-of-the-land/land-natures-sanctuary",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "col:wild_shape_uses",
+                    "recharge": "long_rest",
+                    "resourceId": "wild-shape"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fighter/second-wind",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "second-wind",
+                "max": "col:second_wind_uses",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:second_wind_uses",
+                    "recharge": "long_rest",
+                    "resourceId": "second-wind"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fighter/action-surge",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "action-surge",
+                "max": "min(2, 1 + floor(class_level / 17))",
+                "recharge": "short_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "min(2, 1 + floor(class_level / 17))",
+                    "recharge": "short_rest",
+                    "resourceId": "action-surge"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fighter/tactical-mind",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "col:second_wind_uses",
+                    "recharge": "long_rest",
+                    "resourceId": "second-wind"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fighter/indomitable",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "indomitable",
+                "max": "1 + floor((class_level - 9) / 4)",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1 + floor((class_level - 9) / 4)",
+                    "recharge": "long_rest",
+                    "resourceId": "indomitable"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/martial-arts",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "attack",
+                "die": "col:martial_arts_die",
+                "damageType": "bludgeoning",
+                "ability": "finesse",
+                "unarmed": true,
+                "when": "unarmored_no_shield"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/unarmored-defense",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "armor_class",
+                "value": "10 + dex_mod + wis_mod",
+                "shield": false
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/monks-focus",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "focus-points",
+                "max": "col:focus_points",
+                "recharge": "short_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:focus_points",
+                    "recharge": "short_rest",
+                    "resourceId": "focus-points"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/unarmored-movement",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "speed",
+                "value": "col:unarmored_movement_bonus",
+                "when": "unarmored_no_shield"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/uncanny-metabolism",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "uncanny-metabolism",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "uncanny-metabolism"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/deflect-attacks",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/slow-fall",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/stunning-strike",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "col:focus_points",
+                    "recharge": "short_rest",
+                    "resourceId": "focus-points"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/self-restoration",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/disciplined-survivor",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "proficiency",
+                "kind": "save",
+                "ids": [
+                    "ref:save/str",
+                    "ref:save/dex",
+                    "ref:save/con",
+                    "ref:save/int",
+                    "ref:save/wis",
+                    "ref:save/cha"
+                ]
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "col:focus_points",
+                    "recharge": "short_rest",
+                    "resourceId": "focus-points"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/superior-defense",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:monk/body-and-mind",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "ability_score",
+                "bonus": {
+                    "dex": 4,
+                    "wis": 4
+                },
+                "max": 25
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:warrior-of-the-open-hand/open-hand-wholeness-of-body",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "wholeness-of-body",
+                "max": "max(1, wis_mod)",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "max(1, wis_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "wholeness-of-body"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:warrior-of-the-open-hand/open-hand-quivering-palm",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:paladin/lay-on-hands",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "lay-on-hands",
+                "max": "5 * class_level",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "5 * class_level",
+                    "recharge": "long_rest",
+                    "resourceId": "lay-on-hands"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:paladin/paladins-smite",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:divine-smite"
+                ],
+                "alwaysPrepared": true
+            },
+            {
+                "type": "resource",
+                "id": "paladins-smite",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "paladins-smite"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:paladin/channel-divinity",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "paladin-channel-divinity",
+                "max": "col:channel_divinity_charges",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:channel_divinity_charges",
+                    "recharge": "long_rest",
+                    "resourceId": "paladin-channel-divinity"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:paladin/faithful-steed",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:find-steed"
+                ],
+                "alwaysPrepared": true
+            },
+            {
+                "type": "resource",
+                "id": "faithful-steed",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:paladin/aura-of-protection",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "save:str",
+                "value": "max(1, cha_mod)",
+                "when": "aura"
+            },
+            {
+                "type": "modifier",
+                "target": "save:dex",
+                "value": "max(1, cha_mod)",
+                "when": "aura"
+            },
+            {
+                "type": "modifier",
+                "target": "save:con",
+                "value": "max(1, cha_mod)",
+                "when": "aura"
+            },
+            {
+                "type": "modifier",
+                "target": "save:int",
+                "value": "max(1, cha_mod)",
+                "when": "aura"
+            },
+            {
+                "type": "modifier",
+                "target": "save:wis",
+                "value": "max(1, cha_mod)",
+                "when": "aura"
+            },
+            {
+                "type": "modifier",
+                "target": "save:cha",
+                "value": "max(1, cha_mod)",
+                "when": "aura"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:paladin/abjure-foes",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "col:channel_divinity_charges",
+                    "recharge": "long_rest",
+                    "resourceId": "paladin-channel-divinity"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:oath-of-devotion/devotion-oath-of-devotion-spells",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:protection-from-evil-and-good",
+                    "srd-2024:shield-of-faith"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:oath-of-devotion",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:oath-of-devotion/devotion-oath-of-devotion-spells-5",
+                "name": "Oath of Devotion Spells",
+                "level": 5,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:aid",
+                            "srd-2024:zone-of-truth"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:oath-of-devotion/devotion-oath-of-devotion-spells-9",
+                "name": "Oath of Devotion Spells",
+                "level": 9,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:beacon-of-hope",
+                            "srd-2024:dispel-magic"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:oath-of-devotion/devotion-oath-of-devotion-spells-13",
+                "name": "Oath of Devotion Spells",
+                "level": 13,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:freedom-of-movement",
+                            "srd-2024:guardian-of-faith"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:oath-of-devotion/devotion-oath-of-devotion-spells-17",
+                "name": "Oath of Devotion Spells",
+                "level": 17,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:commune",
+                            "srd-2024:flame-strike"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:oath-of-devotion/devotion-sacred-weapon",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "col:channel_divinity_charges",
+                    "recharge": "long_rest",
+                    "resourceId": "paladin-channel-divinity"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:oath-of-devotion/devotion-holy-nimbus",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "holy-nimbus",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "holy-nimbus"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/favored-enemy",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:hunters-mark"
+                ],
+                "alwaysPrepared": true
+            },
+            {
+                "type": "resource",
+                "id": "favored-enemy",
+                "max": "col:favored_enemies",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:favored_enemies",
+                    "recharge": "long_rest",
+                    "resourceId": "favored-enemy"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/roving",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "speed",
+                "value": "10",
+                "when": "no_heavy_armor"
+            },
+            {
+                "type": "speed",
+                "mode": "climb",
+                "value": "speed"
+            },
+            {
+                "type": "speed",
+                "mode": "swim",
+                "value": "speed"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/tireless",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "tireless",
+                "max": "max(1, wis_mod)",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "action",
+                "uses": {
+                    "max": "max(1, wis_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "tireless"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/natures-veil",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "natures-veil",
+                "max": "max(1, wis_mod)",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "max(1, wis_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "natures-veil"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/feral-senses",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "sense",
+                "sense": "blindsight",
+                "range": 30
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:hunter/superior-hunters-defense",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue/cunning-action",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "bonus"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue/steady-aim",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "bonus"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue/uncanny-dodge",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "reaction"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue/slippery-mind",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "proficiency",
+                "kind": "save",
+                "ids": [
+                    "ref:save/wis",
+                    "ref:save/cha"
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue/stroke-of-luck",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "stroke-of-luck",
+                "max": "1",
+                "recharge": "short_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "short_rest",
+                    "resourceId": "stroke-of-luck"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:thief/fast-hands",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "action",
+                "actionType": "bonus"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:thief/second-story-work",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "speed",
+                "mode": "climb",
+                "value": "speed"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:sorcerer/innate-sorcery",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "innate-sorcery",
+                "max": "2",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "2",
+                    "recharge": "long_rest",
+                    "resourceId": "innate-sorcery"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:sorcerer/font-of-magic",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "sorcery-points",
+                "max": "col:sorcery_points",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "col:sorcery_points",
+                    "recharge": "long_rest",
+                    "resourceId": "sorcery-points"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:sorcerer/sorcerous-restoration",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "sorcerous-restoration",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:draconic-sorcery/draconic-resilience",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "modifier",
+                "target": "hp_max",
+                "value": "class_level"
+            },
+            {
+                "type": "armor_class",
+                "value": "10 + dex_mod + cha_mod"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:draconic-sorcery/draconic-spells",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:alter-self",
+                    "srd-2024:chromatic-orb",
+                    "srd-2024:command",
+                    "srd-2024:dragons-breath"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:draconic-sorcery",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:draconic-sorcery/draconic-spells-5",
+                "name": "Draconic Spells",
+                "level": 5,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:fear",
+                            "srd-2024:fly"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:draconic-sorcery/draconic-spells-7",
+                "name": "Draconic Spells",
+                "level": 7,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:arcane-eye",
+                            "srd-2024:charm-monster"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:draconic-sorcery/draconic-spells-9",
+                "name": "Draconic Spells",
+                "level": 9,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:legend-lore",
+                            "srd-2024:summon-dragon"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:draconic-sorcery/dragon-wings",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "dragon-wings",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "bonus",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "dragon-wings"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:draconic-sorcery/dragon-companion",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "dragon-companion",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:warlock/magical-cunning",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "magical-cunning",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:warlock/contact-patron",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:contact-other-plane"
+                ],
+                "alwaysPrepared": true
+            },
+            {
+                "type": "resource",
+                "id": "contact-patron",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:warlock/mystic-arcanum",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "arcanum-6",
+                "prompt": "Choose a level 6 Warlock spell",
+                "choose": 1,
+                "from": {
+                    "filter": {
+                        "type": "spell",
+                        "spellList": "srd-2024:spell-list/warlock",
+                        "level": 6
+                    }
+                },
+                "grant": {
+                    "type": "spell",
+                    "alwaysPrepared": true
+                }
+            },
+            {
+                "type": "resource",
+                "id": "mystic-arcanum",
+                "max": "min(4, floor((class_level - 9) / 2))",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:warlock",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:warlock/mystic-arcanum-7",
+                "name": "Mystic Arcanum",
+                "level": 13,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "arcanum-7",
+                        "prompt": "Choose a level 7 Warlock spell",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "spell",
+                                "spellList": "srd-2024:spell-list/warlock",
+                                "level": 7
+                            }
+                        },
+                        "grant": {
+                            "type": "spell",
+                            "alwaysPrepared": true
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:warlock/mystic-arcanum-8",
+                "name": "Mystic Arcanum",
+                "level": 15,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "arcanum-8",
+                        "prompt": "Choose a level 8 Warlock spell",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "spell",
+                                "spellList": "srd-2024:spell-list/warlock",
+                                "level": 8
+                            }
+                        },
+                        "grant": {
+                            "type": "spell",
+                            "alwaysPrepared": true
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:warlock/mystic-arcanum-9",
+                "name": "Mystic Arcanum",
+                "level": 17,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "arcanum-9",
+                        "prompt": "Choose a level 9 Warlock spell",
+                        "choose": 1,
+                        "from": {
+                            "filter": {
+                                "type": "spell",
+                                "spellList": "srd-2024:spell-list/warlock",
+                                "level": 9
+                            }
+                        },
+                        "grant": {
+                            "type": "spell",
+                            "alwaysPrepared": true
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fiend-patron/fiend-spells",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "spell",
+                "ids": [
+                    "srd-2024:burning-hands",
+                    "srd-2024:command",
+                    "srd-2024:scorching-ray",
+                    "srd-2024:suggestion"
+                ],
+                "alwaysPrepared": true
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fiend-patron",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:fiend-patron/fiend-spells-5",
+                "name": "Fiend Spells",
+                "level": 5,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:fireball",
+                            "srd-2024:stinking-cloud"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:fiend-patron/fiend-spells-7",
+                "name": "Fiend Spells",
+                "level": 7,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:fire-shield",
+                            "srd-2024:wall-of-fire"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            },
+            {
+                "id": "srd-2024:fiend-patron/fiend-spells-9",
+                "name": "Fiend Spells",
+                "level": 9,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "spell",
+                        "ids": [
+                            "srd-2024:geas",
+                            "srd-2024:insect-plague"
+                        ],
+                        "alwaysPrepared": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fiend-patron/dark-ones-own-luck",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "dark-ones-own-luck",
+                "max": "max(1, cha_mod)",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "max(1, cha_mod)",
+                    "recharge": "long_rest",
+                    "resourceId": "dark-ones-own-luck"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:fiend-patron/hurl-through-hell",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "hurl-through-hell",
+                "max": "1",
+                "recharge": "long_rest"
+            },
+            {
+                "type": "action",
+                "actionType": "free",
+                "uses": {
+                    "max": "1",
+                    "recharge": "long_rest",
+                    "resourceId": "hurl-through-hell"
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:wizard/arcane-recovery",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "resource",
+                "id": "arcane-recovery",
+                "max": "1",
+                "recharge": "long_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:wizard/spell-mastery",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "level-1",
+                "prompt": "Choose a level 1 spell for Spell Mastery",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "srd-2024:burning-hands",
+                        "srd-2024:charm-person",
+                        "srd-2024:chromatic-orb",
+                        "srd-2024:color-spray",
+                        "srd-2024:comprehend-languages",
+                        "srd-2024:detect-magic",
+                        "srd-2024:disguise-self",
+                        "srd-2024:false-life",
+                        "srd-2024:floating-disk",
+                        "srd-2024:fog-cloud",
+                        "srd-2024:grease",
+                        "srd-2024:hideous-laughter",
+                        "srd-2024:ice-knife",
+                        "srd-2024:longstrider",
+                        "srd-2024:mage-armor",
+                        "srd-2024:magic-missile",
+                        "srd-2024:protection-from-evil-and-good",
+                        "srd-2024:ray-of-sickness",
+                        "srd-2024:silent-image",
+                        "srd-2024:sleep",
+                        "srd-2024:thunderwave",
+                        "srd-2024:unseen-servant"
+                    ]
+                },
+                "grant": {
+                    "type": "spell",
+                    "alwaysPrepared": true
+                }
+            },
+            {
+                "type": "choice",
+                "id": "level-2",
+                "prompt": "Choose a level 2 spell for Spell Mastery",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "srd-2024:acid-arrow",
+                        "srd-2024:alter-self",
+                        "srd-2024:arcane-lock",
+                        "srd-2024:arcanists-magic-aura",
+                        "srd-2024:blindness-deafness",
+                        "srd-2024:blur",
+                        "srd-2024:continual-flame",
+                        "srd-2024:darkness",
+                        "srd-2024:darkvision",
+                        "srd-2024:detect-thoughts",
+                        "srd-2024:enhance-ability",
+                        "srd-2024:enlarge-reduce",
+                        "srd-2024:flaming-sphere",
+                        "srd-2024:gentle-repose",
+                        "srd-2024:gust-of-wind",
+                        "srd-2024:hold-person",
+                        "srd-2024:invisibility",
+                        "srd-2024:knock",
+                        "srd-2024:levitate",
+                        "srd-2024:locate-object",
+                        "srd-2024:mind-spike",
+                        "srd-2024:mirror-image",
+                        "srd-2024:phantasmal-force",
+                        "srd-2024:ray-of-enfeeblement",
+                        "srd-2024:rope-trick",
+                        "srd-2024:scorching-ray",
+                        "srd-2024:see-invisibility",
+                        "srd-2024:shatter",
+                        "srd-2024:spider-climb",
+                        "srd-2024:suggestion",
+                        "srd-2024:web"
+                    ]
+                },
+                "grant": {
+                    "type": "spell",
+                    "alwaysPrepared": true
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:wizard/signature-spells",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "spells",
+                "prompt": "Choose 2 level 3 Wizard spells",
+                "choose": 2,
+                "from": {
+                    "filter": {
+                        "type": "spell",
+                        "spellList": "srd-2024:spell-list/wizard",
+                        "level": 3
+                    }
+                },
+                "grant": {
+                    "type": "spell",
+                    "alwaysPrepared": true
+                }
+            },
+            {
+                "type": "resource",
+                "id": "signature-spells",
+                "max": "2",
+                "recharge": "short_rest"
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard/expertise",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "expertise",
+                "prompt": "Choose 2 skills for Expertise",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/animal-handling",
+                        "ref:skill/arcana",
+                        "ref:skill/athletics",
+                        "ref:skill/deception",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/performance",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion",
+                        "ref:skill/sleight-of-hand",
+                        "ref:skill/stealth",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill",
+                    "expertise": true
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:bard",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:bard/expertise-9",
+                "name": "Expertise",
+                "level": 9,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "expertise",
+                        "prompt": "Choose 2 skills for Expertise",
+                        "choose": 2,
+                        "from": {
+                            "options": [
+                                "ref:skill/acrobatics",
+                                "ref:skill/animal-handling",
+                                "ref:skill/arcana",
+                                "ref:skill/athletics",
+                                "ref:skill/deception",
+                                "ref:skill/history",
+                                "ref:skill/insight",
+                                "ref:skill/intimidation",
+                                "ref:skill/investigation",
+                                "ref:skill/medicine",
+                                "ref:skill/nature",
+                                "ref:skill/perception",
+                                "ref:skill/performance",
+                                "ref:skill/persuasion",
+                                "ref:skill/religion",
+                                "ref:skill/sleight-of-hand",
+                                "ref:skill/stealth",
+                                "ref:skill/survival"
+                            ]
+                        },
+                        "grant": {
+                            "type": "proficiency",
+                            "kind": "skill",
+                            "expertise": true
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue/expertise",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "expertise",
+                "prompt": "Choose 2 skills for Expertise",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/animal-handling",
+                        "ref:skill/arcana",
+                        "ref:skill/athletics",
+                        "ref:skill/deception",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/performance",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion",
+                        "ref:skill/sleight-of-hand",
+                        "ref:skill/stealth",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill",
+                    "expertise": true
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:rogue",
+        "op": "append",
+        "path": "features",
+        "value": [
+            {
+                "id": "srd-2024:rogue/expertise-6",
+                "name": "Expertise",
+                "level": 6,
+                "hidden": true,
+                "grants": [
+                    {
+                        "type": "choice",
+                        "id": "expertise",
+                        "prompt": "Choose 2 skills for Expertise",
+                        "choose": 2,
+                        "from": {
+                            "options": [
+                                "ref:skill/acrobatics",
+                                "ref:skill/animal-handling",
+                                "ref:skill/arcana",
+                                "ref:skill/athletics",
+                                "ref:skill/deception",
+                                "ref:skill/history",
+                                "ref:skill/insight",
+                                "ref:skill/intimidation",
+                                "ref:skill/investigation",
+                                "ref:skill/medicine",
+                                "ref:skill/nature",
+                                "ref:skill/perception",
+                                "ref:skill/performance",
+                                "ref:skill/persuasion",
+                                "ref:skill/religion",
+                                "ref:skill/sleight-of-hand",
+                                "ref:skill/stealth",
+                                "ref:skill/survival"
+                            ]
+                        },
+                        "grant": {
+                            "type": "proficiency",
+                            "kind": "skill",
+                            "expertise": true
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/deft-explorer",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "expertise",
+                "prompt": "Choose 1 skill for Expertise",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/animal-handling",
+                        "ref:skill/arcana",
+                        "ref:skill/athletics",
+                        "ref:skill/deception",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/performance",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion",
+                        "ref:skill/sleight-of-hand",
+                        "ref:skill/stealth",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill",
+                    "expertise": true
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:ranger/expertise",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "expertise",
+                "prompt": "Choose 2 skills for Expertise",
+                "choose": 2,
+                "from": {
+                    "options": [
+                        "ref:skill/acrobatics",
+                        "ref:skill/animal-handling",
+                        "ref:skill/arcana",
+                        "ref:skill/athletics",
+                        "ref:skill/deception",
+                        "ref:skill/history",
+                        "ref:skill/insight",
+                        "ref:skill/intimidation",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/perception",
+                        "ref:skill/performance",
+                        "ref:skill/persuasion",
+                        "ref:skill/religion",
+                        "ref:skill/sleight-of-hand",
+                        "ref:skill/stealth",
+                        "ref:skill/survival"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill",
+                    "expertise": true
+                }
+            }
+        ]
+    },
+    {
+        "type": "patch",
+        "target": "srd-2024:wizard/scholar",
+        "op": "append",
+        "path": "grants",
+        "value": [
+            {
+                "type": "choice",
+                "id": "expertise",
+                "prompt": "Choose 1 skill for Expertise",
+                "choose": 1,
+                "from": {
+                    "options": [
+                        "ref:skill/arcana",
+                        "ref:skill/history",
+                        "ref:skill/investigation",
+                        "ref:skill/medicine",
+                        "ref:skill/nature",
+                        "ref:skill/religion"
+                    ]
+                },
+                "grant": {
+                    "type": "proficiency",
+                    "kind": "skill",
+                    "expertise": true
+                }
+            }
+        ]
+    }
+]

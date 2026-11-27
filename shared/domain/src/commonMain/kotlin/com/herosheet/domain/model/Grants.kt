@@ -45,7 +45,8 @@ data class SpellGrant(
 @SerialName("resource")
 data class ResourceGrant(
     val id: String,
-    val name: String,
+    /** Empty means the name of the feature that grants it. */
+    val name: String = "",
     val max: String,
     val recharge: Recharge,
     val die: String? = null,
@@ -88,10 +89,38 @@ data class FeatGrant(
 @Serializable
 @SerialName("action")
 data class ActionGrant(
-    val name: String,
+    /** Empty means the name of the feature that grants it; so does an empty [description]. */
+    val name: String = "",
     val actionType: String,
     val description: String = "",
     val uses: Uses? = null,
+) : Grant
+
+/** An attack the character has without carrying a weapon: claws, a bite, a monk's Martial Arts. */
+@Serializable
+@SerialName("attack")
+data class AttackGrant(
+    /** Empty means the name of the feature that grants it. */
+    val name: String = "",
+    /** Formula for the size of the damage die: "6", "col:martial_arts_die". */
+    val die: String,
+    val count: Int = 1,
+    val damageType: String,
+    /** "str", "dex" or "finesse" (the better of the two). */
+    val ability: String = "str",
+    /** This is a form of Unarmed Strike and is listed instead of the plain one. */
+    val unarmed: Boolean = false,
+    /** Same conditions as [ModifierGrant]: the attack is listed only while it holds. */
+    @SerialName("when") val condition: String? = null,
+) : Grant
+
+/** Another way to compute Armor Class without body armor (Unarmored Defense). The best one applies. */
+@Serializable
+@SerialName("armor_class")
+data class ArmorClassGrant(
+    val value: String,
+    /** The formula still works while a Shield is held. */
+    val shield: Boolean = true,
 ) : Grant
 
 /** Where the options of a [ChoiceGrant] come from: an explicit list or a filter over content. */

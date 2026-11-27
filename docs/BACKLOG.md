@@ -26,6 +26,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
 | [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
 | [B-024](#b-024-option-descriptions-in-pickers) | Read what an option does before picking it | P2 | done on Android |
+| [B-025](#b-025-features-change-the-sheet) | Species, class and feat features change the sheet | P1 | done on Android; limits open |
 
 ---
 
@@ -290,3 +291,19 @@ features and items), the total, other speeds, and conditional modifiers that are
   and add-item pickers; checked on the emulator in Russian.
 - [ ] iOS pickers still show names only (B-019).
 
+
+## B-025: Features change the sheet
+
+**Priority:** P1 · **Status:** done on Android; limits open. ADR-032.
+
+- [x] Engine: granted feats, natural weapons, AC formulas, conditional modifiers, movement sources, Expertise,
+  weapon proficiency by weapon name.
+- [x] Mechanics for SRD species, classes, subclasses and feats (`mechanics.json`); the same for private packs.
+- [x] Sheet: attacks from features, movement sources in the speed details, action cards open on tap, duplicate
+  proficiencies marked in pickers.
+- [ ] Active states (Rage, Bladesong...), advantage, immunities and extra dice stay in the text.
+- [ ] Spells a species gains at levels 3 and 5 are granted from level 1; `SpellGrant.uses` is ignored.
+- [ ] Choices the model cannot limit or offer (Metamagic, Invocations, Divine/Primal Order, Weapon Mastery, Skilled
+  tools).
+- [ ] A resource recovers on one kind of rest only ("regain one on a Short Rest"); resource dice do not grow.
+- [ ] iOS screens (B-019); iOS action rows are keyed by name.

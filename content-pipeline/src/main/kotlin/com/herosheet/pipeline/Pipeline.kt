@@ -19,6 +19,9 @@ const val ATTRIBUTION =
         "LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons " +
         "Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
 
+/** Hand-written patches that give features their mechanics (ADR-032). Kept, listed and hashed, never generated. */
+private const val MECHANICS_FILE = "mechanics.json"
+
 private val prettyJson = Json(HeroSheetJson) { prettyPrint = true }
 
 class Pipeline(
@@ -88,6 +91,15 @@ class Pipeline(
                 )
             }
         files["references.json"] = encode(categories + conditions)
+        val mechanics = File(outDir, MECHANICS_FILE)
+        if (mechanics.isFile) {
+            files[MECHANICS_FILE] = mechanics.readText().trimEnd('\n')
+        } else {
+            report.note(
+                "Missing hand-written files",
+                "$MECHANICS_FILE not found in the output directory: no feature mechanics",
+            )
+        }
 
         val digest = MessageDigest.getInstance("SHA-256")
         files.toSortedMap().forEach { (path, body) ->
@@ -107,11 +119,11 @@ class Pipeline(
                 files = files.keys.toList(),
             )
 
-        // Translations (i18n/, ADR-030) are written by hand, not generated: keep them.
+        // Translations (i18n/, ADR-030) and mechanics (ADR-032) are written by hand, not generated: keep them.
         outDir
             .listFiles()
             .orEmpty()
-            .filter { it.name != "i18n" }
+            .filter { it.name != "i18n" && it.name != MECHANICS_FILE }
             .forEach { it.deleteRecursively() }
         files.forEach { (path, body) ->
             File(outDir, path).apply { parentFile.mkdirs() }.writeText(body + "\n")
