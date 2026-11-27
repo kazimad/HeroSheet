@@ -26,9 +26,15 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,8 +45,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.presentation.sheet.SheetUiState
 import com.herosheet.presentation.sheet.SheetViewModel
-
-private const val STRIP_COLLAPSE_PX = 240
 
 private val TABS = listOf(R.string.tab_main, R.string.tab_actions, R.string.tab_spells, R.string.tab_features, R.string.tab_inventory, R.string.tab_notes)
 
@@ -58,17 +62,20 @@ fun SheetScreen(
     var showLevelUp by remember { mutableStateOf(false) }
     var showLongRest by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
-    // Compact layout: the combat strip is full on Main and collapses to one line on other tabs or once Main is scrolled
-    // (hysteresis so the height change does not make it flicker). Tapping the collapsed strip opens it until the tab changes.
-    val contentScroll = rememberScrollState()
-    var scrolledDown by remember { mutableStateOf(false) }
+    // The combat strip collapses to one line once the Main content under it is scrolled (StripCollapse). In the compact
+    // layout it is also collapsed on the other tabs; tapping it there opens it until the next scroll down or tab change.
     var stripOpened by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(contentScroll) {
-        snapshotFlow { contentScroll.value }.collect { v ->
-            if (v > STRIP_COLLAPSE_PX) scrolledDown = true else if (v == 0) scrolledDown = false
-        }
-    }
     LaunchedEffect(tab) { stripOpened = false }
+    val closeOpenedStrip =
+        remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (available.y < 0 && source == NestedScrollSource.UserInput) stripOpened = false
+                    return Offset.Zero
+                }
+            }
+        }
+    val scope = rememberCoroutineScope()
     BackHandler(enabled = onBack != null) { onBack?.invoke() }
     // The view model is kept per character for the whole activity; reload so a stale or deleted copy is never shown.
     LaunchedEffect(characterId) { viewModel.reload() }
@@ -114,11 +121,13 @@ fun SheetScreen(
                             // Wide: Main (abilities, HP, AC) always visible on the left, the other tabs on the right,
                             // so HP and resources stay on screen while you look at spells or actions.
                             val right = if (tab == 0) 1 else tab
+                            val mainScroll = rememberScrollState()
+                            val mainStrip = rememberStripCollapse(mainScroll)
                             TwoPane(
                                 first = {
                                     Column(Modifier.fillMaxSize()) {
-                                        CombatStrip(state, viewModel, expanded = true, onExpand = {})
-                                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(0) }
+                                        CombatStrip(state, viewModel, expanded = !mainStrip.collapsed, onExpand = { scope.launch { mainStrip.open() } })
+                                        Column(Modifier.weight(1f).nestedScroll(mainStrip.connection).verticalScroll(mainScroll).padding(16.dp)) { tabContent(0) }
                                     }
                                 },
                                 second = {
@@ -134,12 +143,21 @@ fun SheetScreen(
                                 firstFraction = 0.45f,
                             )
                         } else {
+                            // Each tab starts at the top with its own scroll position.
+                            val contentScroll = key(tab) { rememberScrollState() }
+                            val strip = key(tab) { rememberStripCollapse(contentScroll) }
                             Column(Modifier.fillMaxSize()) {
-                                CombatStrip(state, viewModel, expanded = tab == 0 && !scrolledDown || stripOpened, onExpand = { stripOpened = true })
+                                CombatStrip(
+                                    state,
+                                    viewModel,
+                                    expanded = if (tab == 0) !strip.collapsed else stripOpened,
+                                    onExpand = { if (tab == 0) scope.launch { strip.open() } else stripOpened = true },
+                                )
                                 ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
                                     TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(t)) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 }
-                                Column(Modifier.weight(1f).verticalScroll(contentScroll).padding(16.dp)) { tabContent(tab) }
+                                val nested = if (tab == 0) strip.connection else closeOpenedStrip
+                                Column(Modifier.weight(1f).nestedScroll(nested).verticalScroll(contentScroll).padding(16.dp)) { tabContent(tab) }
                             }
                         }
                     }
