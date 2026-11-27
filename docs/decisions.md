@@ -353,3 +353,10 @@ engine knows a few more of them.
   in `shared/data/content/srd-2024/mechanics.json` (hand-written; the pipeline keeps it), see ADR-016.
 - Mechanics the model cannot express (triggers, advantage, conditional bonuses during Rage, ...) stay in the
   description.
+
+## ADR-033: Order of the inventory
+
+Equipped items are listed first, then the rest; each group by name until the player presses and holds an item and drags it (no grip is drawn on the cards). The hand-made
+place is `InventoryEntry.sortIndex`: the stored list itself is not reordered, so positions (used by edits and by custom
+item effects) stay stable. Dragging stays within a group. An item that is equipped or unequipped forgets its place; in a
+hand-ordered group, items without a place follow by name. "Sort by name" drops every place.

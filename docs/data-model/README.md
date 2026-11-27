@@ -390,7 +390,8 @@ interface Character {
     exhaustion: number;
     inspiration: boolean;
     inventory: { id: Id | null; name?: string; qty: number;
-                 equipped?: boolean; attuned?: boolean; notes?: string }[];
+                 equipped?: boolean; attuned?: boolean; notes?: string;
+                 sortIndex?: number }[];  // место, заданное игроком внутри надетых или остальных
     currency: { cp: number; sp: number; ep: number; gp: number; pp: number };
   };
 

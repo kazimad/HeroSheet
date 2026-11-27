@@ -145,6 +145,9 @@
     <string name="ok">OK</string>
     <string name="open_sheet">Open sheet</string>
     <string name="already_proficient">Already proficient: %1$s</string>
+    <string name="sort_by_name">Sort by name</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="other_speed">%1$s speed %2$d ft</string>
     <string name="override_note">A manual override replaces the calculated value.</string>
     <string name="owner_equipment">%1$s equipment</string>

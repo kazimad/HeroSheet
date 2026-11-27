@@ -1,5 +1,9 @@
 package com.herosheet.app.ui
 
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.ScrollState
 import com.herosheet.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
@@ -137,7 +141,7 @@ fun SheetScreen(
                                                 Tab(selected = right == i + 1, onClick = { tab = i + 1 }, text = { Text(stringResource(t)) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
-                                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) { tabContent(right) }
+                                        ScrollingTab(rememberScrollState(), Modifier.weight(1f)) { tabContent(right) }
                                     }
                                 },
                                 firstFraction = 0.45f,
@@ -157,7 +161,7 @@ fun SheetScreen(
                                     TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(t)) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 }
                                 val nested = if (tab == 0) strip.connection else closeOpenedStrip
-                                Column(Modifier.weight(1f).nestedScroll(nested).verticalScroll(contentScroll).padding(16.dp)) { tabContent(tab) }
+                                ScrollingTab(contentScroll, Modifier.weight(1f).nestedScroll(nested)) { tabContent(tab) }
                             }
                         }
                     }
@@ -192,6 +196,19 @@ fun SheetScreen(
             confirmButton = { TextButton({ viewModel.takeLongRest(); showLongRest = false }) { Text(stringResource(R.string.take_long_rest)) } },
             dismissButton = { TextButton({ showLongRest = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+/** A tab's scrolling column; lists inside it can scroll it while an item is dragged. */
+@Composable
+private fun ScrollingTab(
+    scroll: ScrollState,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val viewport = remember(scroll) { DragViewport(scroll) }
+    CompositionLocalProvider(LocalDragViewport provides viewport) {
+        Column(modifier.onGloballyPositioned { viewport.bounds = it.boundsInWindow() }.verticalScroll(scroll).padding(16.dp)) { content() }
     }
 }
 

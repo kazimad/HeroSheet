@@ -26,6 +26,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
 | [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
 | [B-024](#b-024-option-descriptions-in-pickers) | Read what an option does before picking it | P2 | done on Android |
+| [B-026](#b-026-inventory-order) | Equipped items first, by name, and ordering by hand | P2 | done on Android |
 | [B-025](#b-025-features-change-the-sheet) | Species, class and feat features change the sheet | P1 | done on Android; limits open |
 
 ---
@@ -307,3 +308,11 @@ features and items), the total, other speeds, and conditional modifiers that are
   tools).
 - [ ] A resource recovers on one kind of rest only ("regain one on a Short Rest"); resource dice do not grow.
 - [ ] iOS screens (B-019); iOS action rows are keyed by name.
+
+## B-026: Inventory order
+
+**Priority:** P2 · **Status:** done on Android. ADR-033.
+
+- [x] Equipped items first, then the rest, each by name; press and hold a card to drag it within its group; "Sort by name".
+- [ ] Try dragging on a device (long lists scroll while dragging); not checked on the emulator.
+- [ ] iOS lists in the same order but has no dragging (B-019).

@@ -260,8 +260,26 @@ class SheetViewModel(
         mutate { c, _ ->
             val inv = c.state.inventory.toMutableList()
             val e = inv.getOrNull(position) ?: return@mutate c
-            inv[position] = e.copy(equipped = !e.equipped)
+            // The item moves to the other group, where its old place means nothing.
+            inv[position] = e.copy(equipped = !e.equipped, sortIndex = null)
             c.copy(state = c.state.copy(inventory = inv))
+        }
+
+    /** Keeps the order the player gave one group of items: [positions] are their inventory indices, first to last. */
+    fun reorderInventory(positions: List<Int>) =
+        mutate { c, _ ->
+            val inv =
+                c.state.inventory.mapIndexed { i, e ->
+                    val place = positions.indexOf(i)
+                    if (place < 0) e else e.copy(sortIndex = place)
+                }
+            c.copy(state = c.state.copy(inventory = inv))
+        }
+
+    /** Drops the player's own order: every group is listed by name again. */
+    fun sortInventoryByName() =
+        mutate { c, _ ->
+            c.copy(state = c.state.copy(inventory = c.state.inventory.map { it.copy(sortIndex = null) }))
         }
 
     fun addItem(id: String?, name: String) =

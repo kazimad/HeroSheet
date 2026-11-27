@@ -1,5 +1,7 @@
 package com.herosheet.app.ui
 
+import androidx.compose.material3.CardDefaults
+import com.herosheet.presentation.sheet.inventoryRows
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.animateContentSize
 import com.herosheet.app.R
@@ -245,33 +247,44 @@ fun InventoryTab(
     }
     Section(stringResource(R.string.items)) {
         if (c.state.inventory.isEmpty()) Text(stringResource(R.string.nothing_carried))
-        c.state.inventory.forEachIndexed { i, e ->
-            val def = e.id?.let { state.index[it] as? ItemDef }
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                FlowRow(
-                    Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.fillMaxWidth()) {
-                        Text(def?.name ?: e.name ?: strings.item, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            listOfNotNull(
-                                def?.category?.let { strings.itemCategory(it) },
-                                def?.armor?.let { strings.armorClassShort(it.baseAc) },
-                                def?.weapon?.damage?.let { strings.dice(it.dice) },
-                                customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1, description = stringResource(R.string.decrease_quantity))
-                    Text("×${e.qty}", Modifier.padding(horizontal = 6.dp))
-                    BigButton("+", { vm.setQuantity(i, e.qty + 1) }, description = stringResource(R.string.increase_quantity))
+        val rows = state.inventoryRows(strings)
+        val reorder = rememberReorderState(rows.map { it.position }, vm::reorderInventory)
+        if (c.state.inventory.any { it.sortIndex != null }) {
+            TextButton(vm::sortInventoryByName) { Text(stringResource(R.string.sort_by_name)) }
+        }
+        listOf(true, false).forEach { equippedGroup ->
+            val group = reorder.ordered(rows.filter { it.equipped == equippedGroup }.map { it.position })
+            group.forEach { i ->
+                val e = c.state.inventory.getOrNull(i) ?: return@forEach
+                key(i) {
+                    val def = e.id?.let { state.index[it] as? ItemDef }
                     val itemName = def?.name ?: e.name ?: strings.item
-                    val equippedLabel = stringResource(R.string.equipped_x, itemName)
-                    val removeLabel = stringResource(R.string.remove_x, itemName)
-                    Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp).semantics { contentDescription = equippedLabel })
-                    TextButton({ vm.removeItem(i) }, Modifier.semantics { contentDescription = removeLabel }) { Text("✕") }
+                    Card(Modifier.fillMaxWidth().reorderableItem(reorder, i, 3.dp, CardDefaults.shape).dragToReorder(reorder, i, group)) {
+                        FlowRow(
+                            Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.fillMaxWidth().reorderActions(reorder, i, group)) {
+                                Text(itemName, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    listOfNotNull(
+                                        def?.category?.let { strings.itemCategory(it) },
+                                        def?.armor?.let { strings.armorClassShort(it.baseAc) },
+                                        def?.weapon?.damage?.let { strings.dice(it.dice) },
+                                        customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
+                                    ).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            BigButton("−", { vm.setQuantity(i, e.qty - 1) }, enabled = e.qty > 1, description = stringResource(R.string.decrease_quantity))
+                            Text("×${e.qty}", Modifier.padding(horizontal = 6.dp))
+                            BigButton("+", { vm.setQuantity(i, e.qty + 1) }, description = stringResource(R.string.increase_quantity))
+                            val equippedLabel = stringResource(R.string.equipped_x, itemName)
+                            val removeLabel = stringResource(R.string.remove_x, itemName)
+                            Switch(e.equipped, { vm.toggleEquipped(i) }, Modifier.padding(start = 8.dp).semantics { contentDescription = equippedLabel })
+                            TextButton({ vm.removeItem(i) }, Modifier.semantics { contentDescription = removeLabel }) { Text("✕") }
+                        }
+                    }
                 }
             }
         }

@@ -144,6 +144,9 @@
     <string name="ok">OK</string>
     <string name="open_sheet">Открыть лист</string>
     <string name="already_proficient">Уже есть владение: %1$s</string>
+    <string name="sort_by_name">Сортировать по алфавиту</string>
+    <string name="move_up">Переместить выше</string>
+    <string name="move_down">Переместить ниже</string>
     <string name="other_speed">%1$s: скорость %2$d фт.</string>
     <string name="override_note">Значение, заданное вручную, заменяет расчётное.</string>
     <string name="owner_equipment">Снаряжение: %1$s</string>

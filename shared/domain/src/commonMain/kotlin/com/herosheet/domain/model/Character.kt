@@ -83,6 +83,11 @@ data class InventoryEntry(
     val equipped: Boolean = false,
     val attuned: Boolean = false,
     val notes: String? = null,
+    /**
+     * Place the player gave the item by hand among the equipped (or the not equipped) items; null means no such place,
+     * and the item is listed by name.
+     */
+    val sortIndex: Int? = null,
     /** Effects of a custom item (bonuses to AC, saves, ability scores...); applied while the item is equipped. */
     val grants: List<Grant> = emptyList(),
 )

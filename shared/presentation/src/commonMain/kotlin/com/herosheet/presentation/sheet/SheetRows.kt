@@ -162,23 +162,38 @@ fun SheetUiState.featureRows(): List<FeatureRow> =
         FeatureRow(it.id, it.name, it.level ?: 0, nameOf(it.sourceId), it.description)
     }
 
-fun SheetUiState.inventoryRows(strings: Strings): List<InventoryRow> =
-    character?.state?.inventory.orEmpty().mapIndexed { i, e ->
-        val def = e.id?.let { index[it] as? ItemDef }
-        InventoryRow(
-            i,
-            def?.name ?: e.name ?: strings.item,
-            listOfNotNull(
-                def?.category?.let { strings.itemCategory(it) },
-                def?.armor?.let {
-                    strings.armorClassShort(it.baseAc)
-                },
-                customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
-            ).joinToString(" · "),
-            e.qty,
-            e.equipped,
+/**
+ * The inventory as listed: equipped items first, then the rest. Within each group the player's own order, if they made
+ * one; items without a place in it follow by name. [InventoryRow.position] is the index in the character's inventory.
+ */
+fun SheetUiState.inventoryRows(strings: Strings): List<InventoryRow> {
+    val entries = character?.state?.inventory.orEmpty()
+    return entries
+        .mapIndexed { i, e ->
+            val def = e.id?.let { index[it] as? ItemDef }
+            InventoryRow(
+                i,
+                def?.name ?: e.name ?: strings.item,
+                listOfNotNull(
+                    def?.category?.let { strings.itemCategory(it) },
+                    def?.armor?.let {
+                        strings.armorClassShort(it.baseAc)
+                    },
+                    customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
+                ).joinToString(" · "),
+                e.qty,
+                e.equipped,
+            )
+        }.sortedWith(
+            compareByDescending<InventoryRow> { it.equipped }
+                .thenBy { entries[it.position].sortIndex ?: Int.MAX_VALUE }
+                .thenBy { sortName(it.name) }
+                .thenBy { it.position },
         )
-    }
+}
+
+/** Alphabetical order that ignores case and puts the Russian "ё" with "е" instead of after "я". */
+private fun sortName(name: String) = name.lowercase().replace('ё', 'е')
 
 fun SheetUiState.slotRows(): List<SlotRow> {
     val c = character ?: return emptyList()
