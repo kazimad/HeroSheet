@@ -264,4 +264,7 @@
         <item quantity="one">%1$d/%2$d use</item>
         <item quantity="other">%1$d/%2$d uses</item>
     </plurals>
+    <string name="option_details">Description of %1$s</string>
+    <string name="pick_option">Choose</string>
+    <string name="unpick_option">Remove choice</string>
 </resources>

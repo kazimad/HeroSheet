@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.domain.engine.ChoiceOption
+import com.herosheet.domain.engine.ContentIndex
 import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.AbilityMethod
 import com.herosheet.domain.usecase.AbilityScoreRules
@@ -111,11 +112,11 @@ fun BuilderScreen(
                         LaunchedEffect(state.message) {
                             if (state.message != null && state.classChoices.isNotEmpty()) subclassView.bringIntoView()
                         }
-                        PickOne(stringResource(R.string.choose_class), state.classes, state.draft.classId, viewModel::selectClass) {
-                            InlineChoices(state.classChoices, subclassView) { key, picked -> viewModel.setChoice(key, picked) }
+                        PickOne(stringResource(R.string.choose_class), state.classes, state.draft.classId, state.index, viewModel::selectClass) {
+                            InlineChoices(state.classChoices, state.index, subclassView) { key, picked -> viewModel.setChoice(key, picked) }
                         }
                     }
-                    BuilderStep.SPECIES -> PickOne(stringResource(R.string.choose_species), state.species, state.draft.speciesId, viewModel::selectSpecies)
+                    BuilderStep.SPECIES -> PickOne(stringResource(R.string.choose_species), state.species, state.draft.speciesId, state.index, viewModel::selectSpecies)
                     BuilderStep.BACKGROUND -> {
                         // The background's own decisions (ability scores, tools) appear right under the selected row and
                         // scroll into view: with a long background list they used to sit at the very bottom, out of sight.
@@ -127,15 +128,15 @@ fun BuilderScreen(
                         LaunchedEffect(state.message) {
                             if (state.message != null && state.backgroundChoices.isNotEmpty()) choicesView.bringIntoView()
                         }
-                        PickOne(stringResource(R.string.choose_background), state.backgrounds, state.draft.backgroundId, viewModel::selectBackground) {
-                            InlineChoices(state.backgroundChoices, choicesView) { key, picked -> viewModel.setChoice(key, picked) }
+                        PickOne(stringResource(R.string.choose_background), state.backgrounds, state.draft.backgroundId, state.index, viewModel::selectBackground) {
+                            InlineChoices(state.backgroundChoices, state.index, choicesView) { key, picked -> viewModel.setChoice(key, picked) }
                         }
                     }
                     BuilderStep.ABILITIES -> AbilityStep(state, viewModel)
                     BuilderStep.CHOICES -> {
                         if (state.otherChoices.isEmpty()) Text(stringResource(R.string.nothing_to_choose))
                         state.otherChoices.forEach { c ->
-                            Section(strings.engineText(c.sourceName)) { ChoicePicker(c) { viewModel.setChoice(c.key, it) } }
+                            Section(strings.engineText(c.sourceName)) { ChoicePicker(c, state.index) { viewModel.setChoice(c.key, it) } }
                         }
                     }
                     BuilderStep.EQUIPMENT -> {
@@ -168,6 +169,7 @@ fun BuilderScreen(
 @Composable
 private fun InlineChoices(
     choices: List<ChoiceInfo>,
+    index: ContentIndex,
     requester: BringIntoViewRequester,
     onChange: (String, List<String>) -> Unit,
 ) {
@@ -179,7 +181,7 @@ private fun InlineChoices(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            choices.forEach { c -> ChoicePicker(c) { onChange(c.key, it) } }
+            choices.forEach { c -> ChoicePicker(c, index) { onChange(c.key, it) } }
         }
     }
 }
@@ -189,6 +191,7 @@ private fun PickOne(
     title: String,
     options: List<ChoiceOption>,
     selected: String?,
+    index: ContentIndex,
     onSelect: (String) -> Unit,
     /** Shown directly under the selected option (its follow-up decisions). */
     underSelected: @Composable () -> Unit = {},
@@ -196,7 +199,7 @@ private fun PickOne(
     Text(title, style = MaterialTheme.typography.titleMedium)
     if (options.isEmpty()) Text(stringResource(R.string.no_content_loaded))
     options.forEach {
-        SelectRow(it.name, it.id == selected, { onSelect(it.id) })
+        OptionRow(it.name, it.id == selected, { onSelect(it.id) }, rememberOptionDetail(it.id, index), actionLabel = stringResource(R.string.pick_option))
         if (it.id == selected) underSelected()
     }
 }

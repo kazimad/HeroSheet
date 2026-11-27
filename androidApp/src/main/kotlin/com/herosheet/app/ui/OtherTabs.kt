@@ -1,6 +1,9 @@
 package com.herosheet.app.ui
 
 import com.herosheet.app.R
+import com.herosheet.domain.engine.ContentIndex
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.key
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.pluralStringResource
@@ -149,35 +152,31 @@ internal fun ManageSpellsDialog(
     var picked by remember { mutableStateOf(c.state.preparedSpells.toSet()) }
     var query by remember { mutableStateOf("") }
     val counts = state.spellCounts(picked)
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = {
-            Column {
-                Text(stringResource(R.string.manage_spells))
-                Text(counts.label(strings), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            }
+    FullScreenDialog(
+        title = stringResource(R.string.manage_spells),
+        onClose = onClose,
+        actions = {
+            BigButton(stringResource(R.string.cancel), onClose, outlined = true)
+            PrimaryButton(stringResource(R.string.save), { vm.setPrepared(picked.toList()); onClose() })
         },
-        text = {
-            Column {
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search)) }, singleLine = true)
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    available.filter { it.name.contains(query, ignoreCase = true) }.forEach { sp ->
-                        val canPick = state.canPickSpell(picked, sp.id)
-                        SelectRow(
-                            text = sp.name,
-                            selected = sp.id in picked,
-                            radio = false,
-                            enabled = canPick,
-                            supporting = strings.spellLevel(sp.level) + if (canPick) "" else " · " + stringResource(R.string.limit_reached),
-                            onClick = { picked = if (sp.id in picked) picked - sp.id else picked + sp.id },
-                        )
-                    }
-                }
+    ) {
+        Text(counts.label(strings), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search)) }, singleLine = true)
+        available.filter { it.name.contains(query, ignoreCase = true) }.forEach { sp ->
+            key(sp.id) {
+                val canPick = state.canPickSpell(picked, sp.id)
+                OptionRow(
+                    name = sp.name,
+                    selected = sp.id in picked,
+                    radio = false,
+                    enabled = canPick,
+                    detail = rememberOptionDetail(sp.id, state.index),
+                    note = strings.spellLevel(sp.level) + if (canPick) "" else " · " + stringResource(R.string.limit_reached),
+                    onClick = { picked = if (sp.id in picked) picked - sp.id else picked + sp.id },
+                )
             }
-        },
-        confirmButton = { TextButton({ vm.setPrepared(picked.toList()); onClose() }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
-    )
+        }
+    }
 }
 
 // ---------------------------------------------------------------- Features
@@ -278,22 +277,46 @@ private fun AddItemDialog(
         CustomItemDialog(query.trim(), onAdd = { name, effects -> vm.addCustomItem(name, effects); onClose() }, onClose = onClose)
         return
     }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.add_item)) },
-        text = {
-            Column {
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search_or_custom)) }, singleLine = true)
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    items.filter { it.name.contains(query, ignoreCase = true) }.take(40).forEach { item ->
-                        SelectRow(item.name, false, { vm.addItem(item.id, item.name); onClose() }, supporting = strings.itemCategory(item.category))
-                    }
-                }
-            }
+    FullScreenDialog(
+        title = stringResource(R.string.add_item),
+        onClose = onClose,
+        actions = {
+            BigButton(stringResource(R.string.cancel), onClose, outlined = true)
+            PrimaryButton(stringResource(R.string.custom_item_more), { custom = true })
         },
-        confirmButton = { TextButton({ custom = true }) { Text(stringResource(R.string.custom_item_more)) } },
-        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
-    )
+    ) {
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search_or_custom)) }, singleLine = true)
+        items.filter { it.name.contains(query, ignoreCase = true) }.take(40).forEach { item ->
+            key(item.id) {
+                ItemRow(item, state.index) { vm.addItem(item.id, item.name); onClose() }
+            }
+        }
+    }
+}
+
+/** An item to add: tapping the row adds it, the info button shows what it is first. */
+@Composable
+private fun ItemRow(
+    item: ItemDef,
+    index: ContentIndex,
+    onAdd: () -> Unit,
+) {
+    var reading by rememberSaveable { mutableStateOf(false) }
+    val detail = rememberOptionDetail(item.id, index)
+    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OptionText(
+                item.name,
+                strings.itemCategory(item.category),
+                detail,
+                modifier = Modifier.weight(1f).heightIn(min = TouchTarget).clickable(onClickLabel = stringResource(R.string.add), onClick = onAdd).padding(12.dp),
+            )
+            if (detail != null) ReadButton(item.name) { reading = true }
+        }
+    }
+    if (reading && detail != null) {
+        OptionDetailSheet(detail, actionLabel = stringResource(R.string.add), onAction = onAdd, onClose = { reading = false })
+    }
 }
 
 /** A custom item: a name and bonuses to stats, applied while the item is equipped. */

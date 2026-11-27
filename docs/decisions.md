@@ -315,3 +315,19 @@ Extends ADR-029 (decided by the owner, 2026-11-26: "all content changes with the
   with those of the other loaded packs (its own entries win), so a private pack only translates text the SRD
   translation does not already cover. `content/private/add_translations.py` (git-ignored, like the pack) reads the app
   languages from `AppLanguage`, embeds `content/private/i18n/<lang>.json` for each and reports untranslated text.
+
+## ADR-031: Reading an option before picking it
+
+Every picker whose options have text (class, species, background, subclass, feat, feature variant, spell, item) shows
+each option as a card with the first two lines of its description and an info button. The button opens the whole page in
+a bottom sheet with the pick action under it; tapping the card itself still picks at once. The page is the compendium's
+(`CompendiumDetails.forOption`), so both read the same. Options with nothing to read (skills, abilities) stay plain rows.
+
+- Pickers that were alert dialogs (decisions, level up, spells, add item) are full-screen dialogs, because cards with
+  text do not fit an alert dialog. A decision stays listed after it is answered until the dialog is closed.
+- Rejected: expanding the description inside the list — a class or subclass page is many screens long and would push the
+  other options away.
+- Dialogs and sheets are separate windows with the system's configuration, so they re-provide the in-app language
+  (`captureAppLanguage`).
+- iOS pickers are unchanged (B-019).
+

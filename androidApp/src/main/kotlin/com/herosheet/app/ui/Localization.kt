@@ -76,6 +76,25 @@ fun ProvideAppLanguage(
     )
 }
 
+/**
+ * Dialogs and bottom sheets are separate windows that provide the system's context and configuration again, which would
+ * drop the in-app language. Capture the language outside the window and wrap the window's content in the result.
+ */
+@Composable
+fun captureAppLanguage(): @Composable (@Composable () -> Unit) -> Unit {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val resources = LocalResources.current
+    return { content ->
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalResources provides resources,
+            content = content,
+        )
+    }
+}
+
 private class LocalizedContext(
     base: Context,
     private val localizedResources: Resources,

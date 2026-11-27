@@ -25,6 +25,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-021](#b-021-lantern-visual-redesign) | Lantern visual redesign (theme, combat strip, HP keypad, spells, list) | P2 | in progress (Android screens done; font, iOS and smaller items open) |
 | [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
 | [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
+| [B-024](#b-024-option-descriptions-in-pickers) | Read what an option does before picking it | P2 | done on Android |
 
 ---
 
@@ -280,4 +281,12 @@ features and items), the total, other speeds, and conditional modifiers that are
   Tabaxi, backgrounds, feats, magic items); shared SRD text uses the SRD translation. Regenerate with
   `python3 -I content/private/add_translations.py content/private/my-books.json .` after the `gen_*.py` scripts, then
   re-import the bundle on the device. Checked on the emulator: import, compendium class list and Artificer page.
+
+## B-024: Option descriptions in pickers
+
+**Priority:** P2 · **Status:** done on Android. ADR-031.
+
+- [x] Cards with a description preview and an info sheet with the full page in the builder, decisions, level up, spell
+  and add-item pickers; checked on the emulator in Russian.
+- [ ] iOS pickers still show names only (B-019).
 

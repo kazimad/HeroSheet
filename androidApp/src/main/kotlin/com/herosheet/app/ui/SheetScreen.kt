@@ -167,20 +167,20 @@ fun SheetScreen(
     }
 
     if (showChoices && sheet != null) {
-        AlertDialog(
-            onDismissRequest = { showChoices = false },
-            title = { Text(stringResource(R.string.choices)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    val keys = sheet.pendingChoices.map { it.key }.toSet()
-                    sheet.choices.filter { it.key in keys }.forEach { info ->
-                        ChoicePicker(info) { viewModel.setChoice(info.key, it) }
-                    }
-                    if (sheet.pendingChoices.isEmpty()) Text(stringResource(R.string.all_decisions_made))
-                }
-            },
-            confirmButton = { TextButton({ showChoices = false }) { Text(stringResource(R.string.done)) } },
-        )
+        // A decision stays on screen after it is made, so the pick can be checked and changed before closing.
+        var answered by remember { mutableStateOf(emptySet<String>()) }
+        val keys = answered + sheet.pendingChoices.map { it.key }
+        LaunchedEffect(keys) { answered = keys }
+        FullScreenDialog(
+            title = stringResource(R.string.choices),
+            onClose = { showChoices = false },
+            actions = { PrimaryButton(stringResource(R.string.done), { showChoices = false }) },
+        ) {
+            sheet.choices.filter { it.key in keys }.forEach { info ->
+                ChoicePicker(info, state.index) { viewModel.setChoice(info.key, it) }
+            }
+            if (sheet.pendingChoices.isEmpty()) Text(stringResource(R.string.all_decisions_made))
+        }
     }
     if (showLevelUp) LevelUpDialog(state, viewModel) { showLevelUp = false }
     state.shortRest?.let { ShortRestDialog(state, viewModel) }
@@ -207,41 +207,41 @@ private fun LevelUpDialog(
     var useRoll by remember { mutableStateOf(false) }
     var roll by remember { mutableStateOf<Int?>(null) }
     val total = state.character?.build?.classes?.sumOf { it.level } ?: 0
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.level_up_title, total + 1)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (total >= 20) Text(stringResource(R.string.already_level_20))
-                classes.forEach { c ->
-                    SelectRow(
-                        text = c.name,
-                        selected = selected?.id == c.id,
-                        onClick = { selected = c; roll = null },
-                        supporting = if (c.id in current) stringResource(R.string.level_next, state.character?.build?.classes?.first { it.classId == c.id }?.level ?: 0) else stringResource(R.string.new_class_multiclass),
-                    )
-                }
-                selected?.let { cls ->
-                    Section(stringResource(R.string.hit_points)) {
-                        SelectRow(stringResource(R.string.hp_average, cls.hitDie / 2 + 1), !useRoll, { useRoll = false })
-                        SelectRow(stringResource(R.string.roll_die, cls.hitDie) + (roll?.let { " — " + stringResource(R.string.rolled_value, it) } ?: ""), useRoll, { useRoll = true })
-                        if (useRoll) BigButton(stringResource(R.string.roll_die, cls.hitDie), { roll = vm.rollDie(cls.hitDie) })
-                    }
-                    Text(stringResource(R.string.level_up_hint), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = selected != null && total < 20 && (!useRoll || roll != null),
-                onClick = {
+    FullScreenDialog(
+        title = stringResource(R.string.level_up_title, total + 1),
+        onClose = onClose,
+        actions = {
+            BigButton(stringResource(R.string.cancel), onClose, outlined = true)
+            PrimaryButton(
+                stringResource(R.string.level_up),
+                {
                     vm.levelUp(selected!!.id, if (useRoll) roll else null)
                     onClose()
                 },
-            ) { Text(stringResource(R.string.level_up)) }
+                enabled = selected != null && total < 20 && (!useRoll || roll != null),
+            )
         },
-        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
-    )
+    ) {
+        if (total >= 20) Text(stringResource(R.string.already_level_20))
+        classes.forEach { c ->
+            OptionRow(
+                name = c.name,
+                selected = selected?.id == c.id,
+                onClick = { selected = c; roll = null },
+                detail = rememberOptionDetail(c.id, state.index),
+                note = if (c.id in current) stringResource(R.string.level_next, state.character?.build?.classes?.first { it.classId == c.id }?.level ?: 0) else stringResource(R.string.new_class_multiclass),
+                actionLabel = stringResource(R.string.pick_option),
+            )
+        }
+        selected?.let { cls ->
+            Section(stringResource(R.string.hit_points)) {
+                SelectRow(stringResource(R.string.hp_average, cls.hitDie / 2 + 1), !useRoll, { useRoll = false })
+                SelectRow(stringResource(R.string.roll_die, cls.hitDie) + (roll?.let { " — " + stringResource(R.string.rolled_value, it) } ?: ""), useRoll, { useRoll = true })
+                if (useRoll) BigButton(stringResource(R.string.roll_die, cls.hitDie), { roll = vm.rollDie(cls.hitDie) })
+            }
+            Text(stringResource(R.string.level_up_hint), style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }
 
 @Composable

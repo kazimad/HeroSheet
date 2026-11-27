@@ -93,13 +93,7 @@ fun CompendiumScreen(viewModel: CompendiumViewModel = koinViewModelOf()) {
             onDismissRequest = viewModel::closeDetail,
             title = { Column { Text(d.title); Text(d.subtitle, style = MaterialTheme.typography.labelLarge) } },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    d.facts.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    d.sections.forEach { sec ->
-                        Text(sec.title, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                        Text(sec.text, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                Column(Modifier.verticalScroll(rememberScrollState())) { DetailContent(d) }
             },
             confirmButton = { TextButton(viewModel::closeDetail) { Text(stringResource(R.string.close)) } },
         )

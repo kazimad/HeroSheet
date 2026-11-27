@@ -28,7 +28,40 @@ data class CompendiumDetail(
     val sections: List<DetailSection>,
 )
 
+/** One paragraph for a short preview under an option's name: its description, else its facts, else its first section. */
+fun CompendiumDetail.preview(strings: Strings): String =
+    (
+        sections.firstOrNull { it.title == strings.description }?.text
+            ?: facts.joinToString(" · ").ifBlank { sections.firstOrNull()?.text ?: subtitle }
+    ).replace("**", "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+
 object CompendiumDetails {
+    /**
+     * The page describing a choice option: an entity, an inline variant (maneuver, lineage...) or the item behind a
+     * tool or weapon reference. Null when there is nothing to read (skills, abilities, plain lists).
+     */
+    fun forOption(id: String, index: ContentIndex, strings: Strings): CompendiumDetail? {
+        val entity = index[id] ?: index.refItem(id)
+        val detail =
+            if (entity != null) {
+                of(entity, index, strings)
+            } else {
+                index.variant(id)?.let { v ->
+                    CompendiumDetail(
+                        v.name,
+                        "",
+                        emptyList(),
+                        listOfNotNull(
+                            v.description.takeIf { it.isNotBlank() }?.let { DetailSection(strings.description, it) },
+                        ),
+                    )
+                }
+            }
+        return detail?.takeIf { it.facts.isNotEmpty() || it.sections.isNotEmpty() }
+    }
+
     fun of(e: Entity, index: ContentIndex, strings: Strings): CompendiumDetail =
         when (e) {
             is SpellDef -> spell(e, index, strings)

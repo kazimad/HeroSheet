@@ -1,6 +1,17 @@
 package com.herosheet.app.ui
 
 import com.herosheet.app.R
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,6 +55,7 @@ import com.herosheet.presentation.sheet.previewHpChange
 import com.herosheet.presentation.sheet.tempHpAfter
 
 private const val MAX_DIGITS = 3
+private const val ARROW = "→"
 private val KEY_HEIGHT = 56.dp
 
 private val HpChangeMode.label
@@ -76,6 +88,30 @@ private fun HpChangeMode.accent(): Color =
             HpChangeMode.Temp -> cs.secondary
         }
     }
+
+/**
+ * [text] with its arrows drawn as icons centred on the digits: the font's "→" glyph sits low, near the baseline. It stays
+ * one text, so it still wraps at large font sizes and screen readers get the original characters.
+ */
+@Composable
+private fun ArrowText(
+    text: String,
+    style: TextStyle,
+    textAlign: TextAlign,
+) {
+    val annotated =
+        buildAnnotatedString {
+            text.split(ARROW).forEachIndexed { i, part ->
+                if (i > 0) appendInlineContent(ARROW, ARROW)
+                append(part)
+            }
+        }
+    val arrow =
+        InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.fillMaxSize())
+        }
+    Text(annotated, style = style, textAlign = textAlign, inlineContent = mapOf(ARROW to arrow))
+}
 
 /**
  * HP keypad bottom sheet (docs/design/lantern.md): pick Damage / Heal / Temp HP, type the amount on large keys, see the
@@ -155,7 +191,7 @@ fun HpKeypadSheet(
                         } else {
                             "${hp.current} → ${preview.after.current} / $hpMax"
                         }
-                    Text(result, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.End)
+                    ArrowText(result, MaterialTheme.typography.titleLarge, TextAlign.End)
                 }
             }
             when {

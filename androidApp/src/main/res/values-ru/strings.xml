@@ -269,4 +269,7 @@
         <item quantity="many">%1$d/%2$d использований</item>
         <item quantity="other">%1$d/%2$d использования</item>
     </plurals>
+    <string name="option_details">Описание: %1$s</string>
+    <string name="pick_option">Выбрать</string>
+    <string name="unpick_option">Убрать выбор</string>
 </resources>

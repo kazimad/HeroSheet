@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.herosheet.domain.engine.ChoiceInfo
+import com.herosheet.domain.engine.ContentIndex
 import org.koin.core.context.GlobalContext
 import org.koin.core.parameter.parametersOf
 
@@ -167,6 +168,7 @@ private const val MAX_ABILITY_INCREASE = 2
 @Composable
 fun ChoicePicker(
     info: ChoiceInfo,
+    index: ContentIndex,
     onChange: (List<String>) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -195,10 +197,13 @@ fun ChoicePicker(
         } else {
             info.options.forEach { option ->
                 val selected = option.id in info.picked
-                SelectRow(
-                    text = strings.refName(option.id, option.name),
+                OptionRow(
+                    name = strings.refName(option.id, option.name),
+                    detail = rememberOptionDetail(option.id, index),
                     selected = selected,
                     radio = info.choose == 1,
+                    // A full multiple choice: the others can't be added until one is removed.
+                    enabled = selected || info.choose == 1 || info.picked.size < info.choose,
                     onClick = {
                         onChange(
                             when {

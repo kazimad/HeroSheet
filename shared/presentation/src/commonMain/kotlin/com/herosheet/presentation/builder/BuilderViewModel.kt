@@ -84,6 +84,8 @@ data class BuilderUiState(
     val message: UiText? = null,
     val saving: Boolean = false,
     val createdId: String? = null,
+    /** Loaded content, to show the description of an option before picking it. */
+    val index: ContentIndex = ContentIndex.EMPTY,
 ) {
     val canAdvance: Boolean get() = stepErrors[step] == null
 
@@ -124,6 +126,7 @@ class BuilderViewModel(
                 classes = sorted(index.all<ClassDef>()),
                 species = sorted(index.all<SpeciesDef>()),
                 backgrounds = sorted(index.all<BackgroundDef>()),
+                index = index,
             )
         }
         refresh()
