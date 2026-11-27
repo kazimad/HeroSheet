@@ -122,9 +122,9 @@ data class SheetUiState(
                         ) {
                             ""
                         } else {
-                            "${dmg.dice}$bonusText $typeName"
+                            "${strings.dice(dmg.dice)}$bonusText $typeName"
                         },
-                    note = w.versatile?.let { strings.versatile(it) },
+                    note = w.versatile?.let { strings.versatile(strings.dice(it)) },
                 )
         }
         return lines

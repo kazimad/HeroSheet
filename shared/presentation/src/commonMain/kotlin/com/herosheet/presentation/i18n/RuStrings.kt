@@ -232,6 +232,10 @@ object RuStrings : Strings {
             "armor/shield" -> "Щиты"
             "weapon/simple" -> "Простое оружие"
             "weapon/martial" -> "Воинское оружие"
+            "weapon/martial-melee" -> "Воинское рукопашное оружие"
+            "weapon/martial-ranged" -> "Воинское дальнобойное оружие"
+            "weapon/simple-melee" -> "Простое рукопашное оружие"
+            "weapon/simple-ranged" -> "Простое дальнобойное оружие"
             else -> null
         }
 
@@ -284,6 +288,36 @@ object RuStrings : Strings {
             "round" -> plural(amount, "раунд", "раунда", "раундов")
             "action" -> plural(amount, "действие", "действия", "действий")
             else -> unit
+        }
+
+    override fun actionType(type: String) =
+        when (type) {
+            "action" -> "Действие"
+            "bonus" -> "Бонусное действие"
+            "reaction" -> "Реакция"
+            "free" -> "Без действия"
+            else -> readable(type)
+        }
+
+    private val diceRegex = Regex("""(\d*)d(\d+)""")
+
+    override fun dice(expr: String) = diceRegex.replace(expr) { "${it.groupValues[1]}к${it.groupValues[2]}" }
+
+    override fun components(verbal: Boolean, somatic: Boolean, material: String?) =
+        listOfNotNull("В".takeIf { verbal }, "С".takeIf { somatic }, material?.let { "М ($it)" }).joinToString()
+
+    override fun movementOrSense(key: String) =
+        when (key) {
+            "walk" -> "ходьба"
+            "fly" -> "полёт"
+            "swim" -> "плавание"
+            "climb" -> "лазание"
+            "burrow" -> "копание"
+            "darkvision" -> "тёмное зрение"
+            "blindsight" -> "слепое зрение"
+            "tremorsense" -> "чувство вибраций"
+            "truesight" -> "истинное зрение"
+            else -> readable(key).lowercase()
         }
 
     override fun castingTime(amount: Int, unit: String) =
@@ -535,7 +569,9 @@ object RuStrings : Strings {
             ErrorCodes.RESTORE_TOO_MUCH -> "Нельзя восстановить больше, чем потрачено"
             ErrorCodes.NO_HIT_DICE -> "Не осталось костей хитов ${a(0).replace("d", "к")}"
             ErrorCodes.MAX_LEVEL -> "Уже достигнут ${a(0)}-й уровень."
-            ErrorCodes.MULTICLASS_REQUIREMENTS -> "Требования для мультикласса: ${a(0)}"
+            ErrorCodes.MULTICLASS_REQUIREMENTS -> "Требования для мультикласса: ${requirements(args)}"
+            ErrorCodes.CONTENT_MISSING -> "Нет в подключённых пакетах: ${a(0)}"
+            ErrorCodes.FORMULA_ERROR -> "Ошибка в формуле контента: ${a(0)}"
             ErrorCodes.HP_ROLL_RANGE -> "Результат броска к${a(0)} должен быть от 1 до ${a(0)}."
             ErrorCodes.NEEDS_DECISION -> needsDecision(a(0))
             ErrorCodes.NAME_MISSING -> giveName

@@ -21,7 +21,17 @@ class ComputeCharacterSheet(
         try {
             AppResult.Success(CharacterEngine(content.loadIndex(character.packs)).compute(character))
         } catch (e: FormulaException) {
-            AppResult.Failure(AppError(e.message ?: "Invalid formula", e.entityId, e))
+            AppResult.Failure(
+                AppError(
+                    e.message ?: "Invalid formula",
+                    e.entityId,
+                    e,
+                    ErrorCodes.FORMULA_ERROR,
+                    listOf(
+                        e.message ?: e.entityId.orEmpty(),
+                    ),
+                ),
+            )
         }
 }
 
@@ -70,7 +80,14 @@ class SpendResource {
     ): AppResult<Character> {
         val max =
             sheet.resourcesMax[resourceId]
-                ?: return AppResult.Failure(AppError("Unknown resource", resourceId))
+                ?: return AppResult.Failure(
+                    AppError(
+                        "Unknown resource",
+                        resourceId,
+                        code = ErrorCodes.CONTENT_MISSING,
+                        args = listOf(resourceId),
+                    ),
+                )
         val used = character.state.resourcesUsed[resourceId] ?: 0
         if (amount < 0 &&
             used + amount < 0

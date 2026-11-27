@@ -56,6 +56,18 @@ interface Strings {
     /** Armor training and weapon categories ("ref:armor/light", "ref:weapon/martial"); null when not a term. */
     fun proficiencyTerm(type: String, slug: String): String?
 
+    /** Activation of an action ("action", "bonus", "reaction", "free"). */
+    fun actionType(type: String): String
+
+    /** Dice notation as written in the language: "2d6 + 3" / "2к6 + 3". */
+    fun dice(expr: String): String = expr
+
+    /** Spell components: "V, S, M (a pearl)" / "В, С, М (жемчужина)". */
+    fun components(verbal: Boolean, somatic: Boolean, material: String?): String
+
+    /** Movement mode or sense ("walk", "climb", "darkvision"...). */
+    fun movementOrSense(key: String): String
+
     fun coin(unit: CoinUnit): String
 
     /** Short coin label: "gp" / "зм". */
@@ -218,6 +230,17 @@ interface Strings {
 
     val aboutDisclaimer: String
     val aboutSrdNote: String
+
+    /** Unmet multiclass requirements ("Wizard|int|13" each) as "Wizard: INT 13; Paladin: STR 13, CHA 13". */
+    fun requirements(args: List<String>): String =
+        args.joinToString("; ") { req ->
+            val parts = req.split('|')
+            parts.first() + ": " +
+                parts.drop(1).chunked(2).joinToString { pair ->
+                    val ab = Ability.fromId(pair[0])?.let(::abilityAbbr) ?: pair[0].uppercase()
+                    "$ab ${pair.getOrElse(1) { "" }}"
+                }
+        }
 
     /** Localized text of a domain error code (see [com.herosheet.core.AppError.code]); null when unknown. */
     fun error(code: String, args: List<String>): String?

@@ -13,6 +13,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import com.herosheet.domain.engine.ContentIndex
 import com.herosheet.domain.settings.AppLanguage
 import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.presentation.i18n.EnStrings
@@ -85,4 +86,5 @@ private class LocalizedContext(
 /** A reference id ("ref:skill/stealth", "ref:damage/fire") as a game term in the UI language. */
 @Composable
 @ReadOnlyComposable
-fun termName(id: String): String = LocalStrings.current.refName(id, prettyId(id))
+fun termName(id: String, index: ContentIndex? = null): String =
+    LocalStrings.current.refName(id, index?.refItemName(id) ?: prettyId(id))

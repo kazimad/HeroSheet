@@ -18,7 +18,7 @@ data class ChoiceOption(
 object ChoiceOptions {
     fun forChoice(choice: ChoiceGrant, index: ContentIndex): List<ChoiceOption> {
         choice.from.options?.let { ids ->
-            return ids.map { id -> ChoiceOption(id, index[id]?.name ?: displayName(id)) }
+            return ids.map { id -> ChoiceOption(id, index[id]?.name ?: index.refItemName(id) ?: displayName(id)) }
         }
         val filter = choice.from.filter ?: return emptyList()
         val spellListIds: Set<String>? =

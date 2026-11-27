@@ -59,10 +59,28 @@ class CreateCharacter(
         AbilityScoreRules.validate(draft.method, draft.scores, draft.rolledValues)?.let { return fail(it) }
 
         val index = content.loadIndex(packs)
-        val cls = index.find<ClassDef>(classId) ?: return fail("Unknown class $classId.")
+        val cls =
+            index.find<ClassDef>(classId)
+                ?: return fail("Unknown class $classId.", ErrorCodes.CONTENT_MISSING, listOf(classId))
         val background = index.find<BackgroundDef>(backgroundId)
         val species = index.find<SpeciesDef>(speciesId)
-        if (background == null || species == null) return fail("Unknown species or background.")
+        if (background == null ||
+            species == null
+        ) {
+            return fail(
+                "Unknown species or background.",
+                ErrorCodes.CONTENT_MISSING,
+                listOf(
+                    if (species ==
+                        null
+                    ) {
+                        speciesId
+                    } else {
+                        backgroundId
+                    },
+                ),
+            )
+        }
 
         val inventory = mutableListOf<InventoryEntry>()
         var gold = 0
@@ -152,7 +170,11 @@ class LevelUp(
                 AppError("Already at level $MAX_LEVEL.", code = ErrorCodes.MAX_LEVEL, args = listOf("$MAX_LEVEL")),
             )
         }
-        val cls = index.find<ClassDef>(classId) ?: return AppResult.Failure(AppError("Unknown class $classId."))
+        val cls =
+            index.find<ClassDef>(classId)
+                ?: return AppResult.Failure(
+                    AppError("Unknown class $classId.", code = ErrorCodes.CONTENT_MISSING, args = listOf(classId)),
+                )
 
         val existing = classes.indexOfFirst { it.classId == classId }
         if (existing < 0) {
@@ -163,9 +185,9 @@ class LevelUp(
             if (unmet.isNotEmpty()) {
                 return AppResult.Failure(
                     AppError(
-                        "Multiclass requirements: ${unmet.joinToString()}",
+                        "Multiclass requirements: ${unmet.joinToString { it.replace("|", " ") }}",
                         code = ErrorCodes.MULTICLASS_REQUIREMENTS,
-                        args = listOf(unmet.joinToString()),
+                        args = unmet,
                     ),
                 )
             }
@@ -230,9 +252,8 @@ class LevelUp(
         return if (missing.isEmpty()) {
             null
         } else {
-            "${cls.name} needs ${missing.entries.joinToString {
-                "${it.key.id.uppercase()} ${it.value}"
-            }}"
+            // Structured so the UI can translate it: "Wizard|int|13|str|13" (ErrorCodes.MULTICLASS_REQUIREMENTS).
+            (listOf(cls.name) + missing.entries.flatMap { listOf(it.key.id, "${it.value}") }).joinToString("|")
         }
     }
 
@@ -254,7 +275,13 @@ class PrepareSpells(
             )
         }
         val ids = spellIds.distinct().filterNot { it in sheet.alwaysPrepared }
-        val spells = ids.map { index.find<SpellDef>(it) ?: return AppResult.Failure(AppError("Unknown spell", it)) }
+        val spells =
+            ids.map {
+                index.find<SpellDef>(it)
+                    ?: return AppResult.Failure(
+                        AppError("Unknown spell", it, code = ErrorCodes.CONTENT_MISSING, args = listOf(it)),
+                    )
+            }
 
         val maxLevel = maxOf(sheet.spellSlots.size, sheet.pactSlots?.slotLevel ?: 0)
         spells.firstOrNull { it.level > maxLevel }?.let {

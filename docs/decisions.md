@@ -282,7 +282,9 @@ Supersedes the "English only" rule of `AGENT_PROMPT.md` for the UI (decided by t
   args...)` reads `ru.lproj/Localizable.strings`, keys are the English text with `%1$@` placeholders; the English text is
   the fallback, so there is no `en.lproj`.
 - Russian terminology follows the established Russian 5e translation (Сила, Ловкость, Внимательность, Сбитый с ног, КД,
-  Сл, к20). Not translated: the app name, dice notation inside content (`8d6`), spell components (V, S, M).
+  Сл, к20). Not translated: the app name. Dice are written "к" in Russian everywhere (`Strings.dice`: "2к6"), spell
+  components "В, С, М" (`Strings.components`); tool and weapon proficiencies take the name of the matching item
+  (`ContentIndex.refItemName`), so they follow the content translation.
 
 ## ADR-030: Pack content in the UI language
 

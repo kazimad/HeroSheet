@@ -12,6 +12,7 @@ import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SpellListDef
 import com.herosheet.domain.model.SubclassDef
 import com.herosheet.presentation.i18n.Strings
+import com.herosheet.presentation.i18n.refName
 import com.herosheet.presentation.sheet.rangeLabel
 
 data class DetailSection(
@@ -51,18 +52,21 @@ object CompendiumDetails {
         }
 
     private fun spell(s: SpellDef, index: ContentIndex, strings: Strings): CompendiumDetail {
+        // Class names, not list names: "Wizard Spells" is translated as a whole and can't be cut to the class.
+        val classesByList =
+            index
+                .all<ClassDef>()
+                .mapNotNull { c ->
+                    c.spellcasting?.spellList?.let { it to c.name }
+                }.toMap()
         val classes =
             index
                 .all<SpellListDef>()
                 .filter { s.id in it.spells }
-                .map { it.name.removeSuffix(" Spells") }
+                .map { classesByList[it.id] ?: it.name.removeSuffix(" Spells") }
+                .distinct()
                 .sorted()
-        val components =
-            listOfNotNull(
-                if (s.components?.v == true) "V" else null,
-                if (s.components?.s == true) "S" else null,
-                s.components?.m?.let { "M (${it.text})" },
-            ).joinToString(", ")
+        val components = strings.components(s.components?.v == true, s.components?.s == true, s.components?.m?.text)
         return CompendiumDetail(
             title = s.name,
             subtitle = strings.spellLevel(s.level) + " · " + strings.school(s.school),
@@ -166,8 +170,7 @@ object CompendiumDetails {
                     feat?.let { "${strings.originFeatLabel}: $it" },
                     skills.ifEmpty { null }?.let {
                         "${strings.proficienciesLabel}: ${it.joinToString { id ->
-                            val slug = id.substringAfterLast('/')
-                            strings.skill(slug) ?: slug.replace('-', ' ')
+                            strings.refName(id, index.refItemName(id) ?: id.substringAfterLast('/').replace('-', ' '))
                         }}"
                     },
                 ),
@@ -201,8 +204,13 @@ object CompendiumDetails {
                     i.weight?.let { "${strings.weightLabel}: ${strings.pounds(it.toString())}" },
                     i.weapon?.let { w ->
                         strings.weaponLine(w.kind, w.range) +
-                            (w.damage?.let { d -> ", ${d.dice} ${strings.damageType(d.type)}" }.orEmpty()) +
-                            (w.versatile?.let { v -> " (${strings.versatileLower(v)})" }.orEmpty())
+                            (
+                                w.damage
+                                    ?.let { d ->
+                                        ", ${strings.dice(d.dice)} ${strings.damageType(d.type)}"
+                                    }.orEmpty()
+                            ) +
+                            (w.versatile?.let { v -> " (${strings.versatileLower(strings.dice(v))})" }.orEmpty())
                     },
                     i.weapon
                         ?.properties

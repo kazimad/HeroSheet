@@ -316,7 +316,7 @@ private fun StatDetailsDialog(
                 }
                 if (key == StatKeys.SPEED) {
                     s.speeds.filterKeys { it != "walk" }.forEach { (mode, ft) ->
-                        Text(stringResource(R.string.other_speed, mode.replaceFirstChar { it.uppercase() }, ft), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.other_speed, strings.movementOrSense(mode).replaceFirstChar { it.uppercase() }, ft), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 if (key == StatKeys.AC && s.unresolvedInventory.isNotEmpty()) {

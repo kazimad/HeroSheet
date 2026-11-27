@@ -26,7 +26,9 @@ fun SpellDef.effectLabel(strings: Strings): String? =
     listOfNotNull(
         attack?.let { strings.spellAttack(it) },
         save?.let { strings.spellSave(it) },
-        damage.takeIf { it.isNotEmpty() }?.joinToString(" + ") { "${it.dice} ${strings.damageType(it.type)}" },
+        damage.takeIf { it.isNotEmpty() }?.joinToString(
+            " + ",
+        ) { "${strings.dice(it.dice)} ${strings.damageType(it.type)}" },
     ).joinToString(" · ").ifEmpty { null }
 
 /** "Cantrips", "1st level", "2nd level", "3rd level", "4th level" … */

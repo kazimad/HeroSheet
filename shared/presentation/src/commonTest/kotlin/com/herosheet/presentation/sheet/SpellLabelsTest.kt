@@ -77,7 +77,7 @@ class SpellLabelsTest {
             spell(range = SpellRange("self", area = SpellArea("cone", 15))).rangeLabel(ru),
         )
         assertEquals("Спасбросок ЛОВ", spell(save = Ability.DEX).effectLabel(ru))
-        assertEquals("8d6 огонь", spell(damage = listOf(SpellDamage("8d6", "ref:damage/fire"))).effectLabel(ru))
+        assertEquals("8к6 огонь", spell(damage = listOf(SpellDamage("8d6", "ref:damage/fire"))).effectLabel(ru))
         assertEquals("Заговоры", spellLevelHeading(0, ru))
         assertEquals("3-й круг", spellLevelHeading(3, ru))
     }

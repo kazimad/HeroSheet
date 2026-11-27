@@ -14,6 +14,27 @@ import kotlin.test.assertSame
 
 class StringsTest {
     @Test
+    fun actionsDiceComponentsAndRequirements() {
+        assertEquals("Без действия", RuStrings.actionType("free"))
+        assertEquals("Free", EnStrings.actionType("free"))
+        assertEquals("2к6 + 3", RuStrings.dice("2d6 + 3"))
+        assertEquals("2d6 + 3", EnStrings.dice("2d6 + 3"))
+        assertEquals("В, С, М (жемчужина)", RuStrings.components(true, true, "жемчужина"))
+        assertEquals("лазание", RuStrings.movementOrSense("climb"))
+        assertEquals("Воинское дальнобойное оружие", RuStrings.proficiencyTerm("weapon", "martial-ranged"))
+        val error =
+            AppError(
+                "x",
+                code = ErrorCodes.MULTICLASS_REQUIREMENTS,
+                args = listOf("Волшебник|int|13", "Паладин|str|13|cha|13"),
+            )
+        assertEquals(
+            "Требования для мультикласса: Волшебник: ИНТ 13; Паладин: СИЛ 13, ХАР 13",
+            RuStrings.error(error.code!!, error.args),
+        )
+    }
+
+    @Test
     fun languageFromLocaleTag() {
         assertSame(RuStrings, stringsForTag("ru-RU"))
         assertSame(RuStrings, stringsForTag("ru_UA"))

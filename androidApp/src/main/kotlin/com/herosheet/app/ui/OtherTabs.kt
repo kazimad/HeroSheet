@@ -2,6 +2,7 @@ package com.herosheet.app.ui
 
 import com.herosheet.app.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +89,7 @@ fun ActionsTab(
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(r.name, style = MaterialTheme.typography.titleSmall)
-                    Text("${strings.recharge(r.recharge)}${r.die?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.bodySmall)
+                    Text("${strings.recharge(r.recharge)}${r.die?.let { " · ${strings.dice(it)}" } ?: ""}", style = MaterialTheme.typography.bodySmall)
                 }
                 BigButton("−", { vm.spend(r.id, 1) }, enabled = used < r.max, description = stringResource(R.string.use_one, r.name))
                 Text("${r.max - used}/${r.max}", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
@@ -118,7 +119,7 @@ fun ActionsTab(
 }
 
 @Composable
-private fun actionTypeLabel(type: String) = if (type in setOf("action", "bonus", "reaction")) strings.castingTime(1, type) else type
+private fun actionTypeLabel(type: String) = strings.actionType(type)
 
 @Composable
 private fun proficiencyKind(kind: String) =
@@ -131,19 +132,8 @@ private fun proficiencyKind(kind: String) =
     }
 
 @Composable
-private fun movementOrSense(key: String) =
-    when (key) {
-        "walk" -> stringResource(R.string.speed_walk)
-        "fly" -> stringResource(R.string.speed_fly)
-        "swim" -> stringResource(R.string.speed_swim)
-        "climb" -> stringResource(R.string.speed_climb)
-        "burrow" -> stringResource(R.string.speed_burrow)
-        "darkvision" -> stringResource(R.string.sense_darkvision)
-        "blindsight" -> stringResource(R.string.sense_blindsight)
-        "tremorsense" -> stringResource(R.string.sense_tremorsense)
-        "truesight" -> stringResource(R.string.sense_truesight)
-        else -> key
-    }
+@ReadOnlyComposable
+private fun movementOrSense(key: String) = strings.movementOrSense(key)
 
 // ---------------------------------------------------------------- Spells
 
@@ -197,7 +187,7 @@ fun FeaturesTab(state: SheetUiState) {
     val s = state.sheet ?: return
     Section(stringResource(R.string.proficiencies_senses)) {
         s.proficiencies.filterKeys { it != "save" && it != "skill" }.forEach { (kind, ids) ->
-            Text("${proficiencyKind(kind)}: ${ids.map { termName(it) }.joinToString()}", style = MaterialTheme.typography.bodyMedium)
+            Text("${proficiencyKind(kind)}: ${ids.map { termName(it, state.index) }.joinToString()}", style = MaterialTheme.typography.bodyMedium)
         }
         if (s.senses.isNotEmpty()) Text(stringResource(R.string.senses_line, s.senses.entries.map { "${movementOrSense(it.key)} ${strings.feet(it.value)}" }.joinToString()))
         if (s.resistances.isNotEmpty()) Text(stringResource(R.string.resistances_line, s.resistances.map { termName(it) }.joinToString()))
@@ -253,7 +243,7 @@ fun InventoryTab(
                             listOfNotNull(
                                 def?.category?.let { strings.itemCategory(it) },
                                 def?.armor?.let { strings.armorClassShort(it.baseAc) },
-                                def?.weapon?.damage?.let { "${it.dice}" },
+                                def?.weapon?.damage?.let { strings.dice(it.dice) },
                                 customItemSummary(e.grants, strings).takeIf { it.isNotEmpty() },
                             ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,

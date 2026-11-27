@@ -76,6 +76,10 @@ object EnStrings : Strings {
             "armor/shield" -> "Shields"
             "weapon/simple" -> "Simple weapons"
             "weapon/martial" -> "Martial weapons"
+            "weapon/martial-melee" -> "Martial melee weapons"
+            "weapon/martial-ranged" -> "Martial ranged weapons"
+            "weapon/simple-melee" -> "Simple melee weapons"
+            "weapon/simple-ranged" -> "Simple ranged weapons"
             else -> null
         }
 
@@ -101,6 +105,32 @@ object EnStrings : Strings {
     override fun feet(n: Int) = "$n ft"
 
     override fun pounds(n: String) = "$n lb"
+
+    override fun actionType(type: String) =
+        when (type) {
+            "action" -> "Action"
+            "bonus" -> "Bonus action"
+            "reaction" -> "Reaction"
+            "free" -> "Free"
+            else -> readable(type)
+        }
+
+    override fun components(verbal: Boolean, somatic: Boolean, material: String?) =
+        listOfNotNull("V".takeIf { verbal }, "S".takeIf { somatic }, material?.let { "M ($it)" }).joinToString()
+
+    override fun movementOrSense(key: String) =
+        when (key) {
+            "walk" -> "walk"
+            "fly" -> "fly"
+            "swim" -> "swim"
+            "climb" -> "climb"
+            "burrow" -> "burrow"
+            "darkvision" -> "darkvision"
+            "blindsight" -> "blindsight"
+            "tremorsense" -> "tremorsense"
+            "truesight" -> "truesight"
+            else -> readable(key).lowercase()
+        }
 
     override fun castingTime(amount: Int, unit: String) =
         when (unit) {
@@ -304,7 +334,9 @@ object EnStrings : Strings {
             ErrorCodes.RESTORE_TOO_MUCH -> "Cannot restore more than was spent"
             ErrorCodes.NO_HIT_DICE -> "No ${a(0)} Hit Dice left"
             ErrorCodes.MAX_LEVEL -> "Already at level ${a(0)}."
-            ErrorCodes.MULTICLASS_REQUIREMENTS -> "Multiclass requirements: ${a(0)}"
+            ErrorCodes.MULTICLASS_REQUIREMENTS -> "Multiclass requirements: ${requirements(args)}"
+            ErrorCodes.CONTENT_MISSING -> "Not in the enabled packs: ${a(0)}"
+            ErrorCodes.FORMULA_ERROR -> "Error in a content formula: ${a(0)}"
             ErrorCodes.HP_ROLL_RANGE -> "A d${a(0)} roll must be between 1 and ${a(0)}."
             ErrorCodes.NEEDS_DECISION -> needsDecision(a(0))
             ErrorCodes.NAME_MISSING -> giveName

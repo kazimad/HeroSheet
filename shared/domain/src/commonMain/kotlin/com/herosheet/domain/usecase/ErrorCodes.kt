@@ -29,8 +29,14 @@ object ErrorCodes {
     /** args: max level. */
     const val MAX_LEVEL = "level.max"
 
-    /** args: unmet requirements, joined. */
+    /** args: one per unmet requirement, "class name|ability id|minimum" ("Wizard|int|13"). */
     const val MULTICLASS_REQUIREMENTS = "level.multiclass_requirements"
+
+    /** Something the character refers to is not in its enabled packs. args: the id. */
+    const val CONTENT_MISSING = "content.missing"
+
+    /** A formula in the content could not be evaluated. args: the message. */
+    const val FORMULA_ERROR = "content.formula"
 
     /** args: die size. */
     const val HP_ROLL_RANGE = "level.hp_roll_range"
