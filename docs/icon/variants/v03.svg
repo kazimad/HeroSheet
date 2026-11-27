@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7A3E1C"/><stop offset="1" stop-color="#4A2210"/></linearGradient></defs>
+<rect width="108" height="108" fill="url(#a)"/>
+<path d="M33,24 L67,24 L77,34 L77,84 L33,84 Z" fill="#F5E9D2"/>
+<path d="M67,24 L67,34 L77,34 Z" fill="#D8C6A4"/>
+<g stroke="#B49D78" stroke-width="2" stroke-linecap="round"><path d="M39,36 H60 M39,43 H70 M39,50 H70 M39,57 H58"/></g>
+<circle cx="64" cy="70" r="12" fill="#B3261E"/>
+<path d="M64.00,62.50 L70.50,66.25 L70.50,73.75 L64.00,77.50 L57.50,73.75 L57.50,66.25 Z" fill="none" stroke="#FFE3DC" stroke-width="1.2" stroke-linejoin="round"/><path d="M64.00,65.65 L69.40,73.15 L58.60,73.15 Z M64.00,62.50 L64.00,65.65 M70.50,66.25 L64.00,65.65 M70.50,66.25 L69.40,73.15 M70.50,73.75 L69.40,73.15 M64.00,77.50 L69.40,73.15 M64.00,77.50 L58.60,73.15 M57.50,73.75 L58.60,73.15 M57.50,66.25 L58.60,73.15 M57.50,66.25 L64.00,65.65" fill="none" stroke="#FFE3DC" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
