@@ -276,5 +276,8 @@ features and items), the total, other speeds, and conditional modifiers that are
 - [x] Pack content in Russian too (ADR-030): per-pack translation `srd-2024/i18n/ru.json` covering every SRD text
   (classes, subclasses, species, backgrounds, feats, items, spells, conditions), applied when the content index is
   built; screens reload on a language switch. `ContentTranslationTest` fails on untranslated SRD text.
-- [ ] Private packs (`content/private`) have no Russian translation; a bundle can carry one under `"translations"`.
+- [x] Private pack `my-books` 1.5.0 carries a Russian translation for all its 2,020 own texts (Artificer and subclasses,
+  Tabaxi, backgrounds, feats, magic items); shared SRD text uses the SRD translation. Regenerate with
+  `python3 -I content/private/add_translations.py content/private/my-books.json .` after the `gen_*.py` scripts, then
+  re-import the bundle on the device. Checked on the emulator: import, compendium class list and Artificer page.
 

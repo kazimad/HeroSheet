@@ -49,10 +49,16 @@ class RoomContentRepository(
                 dao.translationsOf(packIds, language.tag).associate { it.packId to it.json }
             }
         return withContext(Dispatchers.Default) {
+            val dictionaries =
+                translations.mapValues { (_, json) ->
+                    runCatching { ContentTranslation.parse(json) }.getOrNull().orEmpty()
+                }
+            // Text a pack shares with another loaded pack (a private pack repeating SRD wording) uses that pack's
+            // translation too; the pack's own entries win.
+            val shared = dictionaries.values.fold(emptyMap<String, String>()) { acc, d -> acc + d }
             val packs =
                 packIds.map { id ->
-                    val dictionary =
-                        translations[id]?.let { runCatching { ContentTranslation.parse(it) }.getOrNull() }.orEmpty()
+                    val dictionary = dictionaries[id]?.let { shared + it } ?: shared
                     val body =
                         rows[id].orEmpty().sortedBy { it.type == "patch" }.joinToString(",", "[", "]") { row ->
                             if (dictionary.isEmpty()) {

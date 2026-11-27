@@ -309,4 +309,7 @@ Extends ADR-029 (decided by the owner, 2026-11-26: "all content changes with the
   allows translation; attribution is unchanged). Terms match `RuStrings` (conditions, damage types, «долгий отдых»);
   dice in prose use the Russian «к» (`2к6`), structured dice fields stay `2d6`. A test fails when a pack text has no
   translation, so regenerating the SRD flags new or changed text.
-- Private packs can carry their own translations in the bundle; none are written for them.
+- Private packs carry their translations in the bundle. When the index is built, a pack's own dictionary is merged
+  with those of the other loaded packs (its own entries win), so a private pack only translates text the SRD
+  translation does not already cover. `content/private/add_translations.py` (git-ignored, like the pack) reads the app
+  languages from `AppLanguage`, embeds `content/private/i18n/<lang>.json` for each and reports untranslated text.

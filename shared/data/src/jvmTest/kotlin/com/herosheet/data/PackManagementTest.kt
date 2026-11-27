@@ -11,6 +11,8 @@ import com.herosheet.data.db.buildHeroSheetDatabase
 import com.herosheet.domain.model.SpellListDef
 import com.herosheet.domain.model.SubclassDef
 import com.herosheet.domain.repository.PackImportResult
+import com.herosheet.domain.settings.AppLanguage
+import com.herosheet.domain.settings.ContentLanguage
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -45,6 +47,32 @@ class PackManagementTest {
         }
 
     private fun rejected(r: PackImportResult) = assertIs<PackImportResult.Rejected>(r).errors
+
+    @Test
+    fun bundleTranslationsApplyAndShareTheSrdOnes() =
+        runBlocking {
+            val db = buildHeroSheetDatabase(Room.inMemoryDatabaseBuilder<HeroSheetDatabase>())
+            val importer = ContentImporter(DirectoryContentSource(File("content")), db.contentDao())
+            importer.importAll()
+            val language = ContentLanguage()
+            val content = RoomContentRepository(db.contentDao(), language)
+            val packs = RoomPackRepository(db.contentDao(), importer, content)
+            val entities =
+                """{"id":"my-books:oath-of-vengeance","type":"subclass","name":"Oath of Vengeance",$h,
+                    "description":"Choose 2 skills","classId":"srd-2024:paladin","tags":["paladin"],"features":[]}"""
+            val translations = ""","translations":{"ru":{"Oath of Vengeance":"Клятва мести"},"xx":{"Oath of Vengeance":"?"}}"""
+            assertIs<PackImportResult.Imported>(packs.importBundle(bundle(translations, entities)))
+
+            language.set(AppLanguage.RUSSIAN)
+            val sub =
+                assertNotNull(
+                    content.loadIndex(listOf("srd-2024", "my-books")).find<SubclassDef>("my-books:oath-of-vengeance"),
+                )
+            assertEquals("Клятва мести", sub.name)
+            // Text the SRD translation covers needs no entry in the private pack.
+            assertEquals("Выберите 2 навыка", sub.description)
+            db.close()
+        }
 
     @Test
     fun importsAPrivatePackWithASubclassAndAPatch() =
