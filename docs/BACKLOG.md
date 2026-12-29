@@ -22,7 +22,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-017](#b-017-2014-legacy-subclasses) | 2014 legacy subclasses (private pack) | P3 | todo |
 | [B-018](#b-018-magic-item-summaries-and-grants) | Magic item summaries and grants | P3 | todo |
 | [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | in progress (built, checked in the simulator; CI and a device left) |
-| [B-021](#b-021-lantern-visual-redesign) | Lantern visual redesign (theme, combat strip, HP keypad, spells, list) | P2 | in progress (Android screens done; font, iOS and smaller items open) |
+| [B-021](#b-021-lantern-visual-redesign) | Lantern visual redesign (theme, combat strip, HP keypad, spells, list) | P2 | in progress (Android and iOS screens done; font and smaller items open) |
 | [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
 | [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android and iOS |
 | [B-024](#b-024-option-descriptions-in-pickers) | Read what an option does before picking it | P2 | done on Android |
@@ -216,7 +216,8 @@ Xcode 27.3.
   unsigned, for a device. SwiftLint 0.65.1 reports no violations; the sheets of `SheetView.swift` moved to
   `SheetDialogs.swift`.
 - [ ] Run the CI job (`ci.yml`, never exercised).
-- [ ] Run on a real iPhone; check iPad, VoiceOver, large Dynamic Type and the dark theme.
+- [x] Large Dynamic Type and the dark theme checked in the simulator with the Lantern port (B-021).
+- [ ] Run on a real iPhone; check iPad and VoiceOver.
 - [x] `CreateCharacterUITests` also passes when a character exists: it goes back from the sheet to the list first.
 
 ## B-020: Custom items with effects
@@ -264,7 +265,13 @@ Direction, colour roles and screen list: [docs/design/lantern.md](design/lantern
 - [ ] Unfolded: the list pane (35 %) is narrow for the cards, so names and class lines wrap; consider a smaller card or
   a wider pane.
 - [ ] Bundled display font for character names.
-- [ ] iOS: port the palettes and layout.
+- [x] iOS: palettes and layout ported (`Theme.swift`, `LanternStyles.swift`): character list, combat strip, HP keypad, Main
+  and Spells tabs, icons on the bottom tabs. Swift reads the same shared logic (`HpChange.kt`, `SpellLabels.kt`) and flat
+  rows from `SheetRows.kt` (`SheetRowsTest`). Unlike Android, a swipe up closes the strip, and at accessibility text sizes
+  it is one line on Main too. Checked in the simulator (iOS 27.3), light and dark, English and Russian, at the default and
+  the accessibility-extra-large text size. `CreateCharacterUITests` passes.
+- [ ] iOS: check on iOS 16 (only the 27.3 runtime was at hand), on a real iPhone and with VoiceOver (B-019).
+- [ ] iOS: the list title shows no character count (Android does); it needs plural forms.
 
 ## B-022: Stat breakdowns
 

@@ -33,12 +33,16 @@ All text is in `sp` / Dynamic Type and follows the system size. Checked on Andro
 class list, character sheet (Main, Actions, Features) and wizard buttons stay reachable. Fixes made because of that
 check: stat cards, HP buttons, rests, resource, gold and inventory rows wrap (`FlowRow`) instead of overflowing or
 breaking words, and the bottom bar caps its own font scale at 1.3 so labels stay on one line. The same wrapping is
-done with adaptive `LazyVGrid`s in SwiftUI (unverified).
+done in SwiftUI with `FlowLayout`, `ViewThatFits` and `AdaptiveRow` (controls go under the text).
 
 Lantern redesign (B-021), checked at font scale 2.0: the combat strip stats share one row (short labels), the HP keypad
 sheet scrolls if it does not fit, ability tiles stay three per row, and skills switch from two columns to one at font
 scale ≥ 1.5. Slot pips and keypad keys keep ≥ 48 dp touch targets; each ability tile reads as one sentence in TalkBack
 ("Wisdom 11, modifier +0, saving throw +2, proficient").
+
+iOS, checked at accessibility-extra-large in the simulator: ability tiles go two per row, skills use one column, slot pips
+go under their level, and the combat strip starts as one line. The strip and segmented controls cap their own text size
+(`docs/design/lantern.md`). Navigation bar titles in Russian are cut off at this size; the system draws them.
 
 ## Screen readers
 
@@ -58,4 +62,5 @@ scale ≥ 1.5. Slot pips and keypad keys keep ≥ 48 dp touch targets; each abil
 | Font scale 2.0 + dark theme, Android | checked by screenshots on the emulator |
 | Compose smoke tests | pass |
 | TalkBack pass by a person | **not done**: labels are set, nobody has listened to them yet |
-| VoiceOver, Dynamic Type, dark mode on iOS | **not done** (B-019) |
+| Dynamic Type (accessibility-extra-large) and dark mode, iOS | checked by screenshots in the simulator |
+| VoiceOver pass by a person | **not done** (B-019): labels are set |
