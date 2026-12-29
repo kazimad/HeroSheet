@@ -35,17 +35,6 @@ final class ViewModelBox<VM: AnyObject, S: AnyObject>: ObservableObject {
     deinit { subscription?.close() }
 }
 
-/// Shared look for rows of text with a trailing value.
-struct ValueRow: View {
-    let label: String
-    let value: String
-    var body: some View {
-        HStack { Text(label); Spacer(); Text(value).bold() }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(label) \(value)")
-    }
-}
-
 func signed(_ n: Int32) -> String { n >= 0 ? "+\(n)" : "−\(-n)" }
 
 /// A tappable list row that shows a selection mark (radio or checkbox style).

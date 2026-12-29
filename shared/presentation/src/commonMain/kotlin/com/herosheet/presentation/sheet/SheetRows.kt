@@ -36,7 +36,10 @@ data class SheetHeader(
 )
 
 data class AbilityRow(
+    /** "STR". */
     val name: String,
+    /** "Strength", for screen readers. */
+    val fullName: String,
     val score: Int,
     val modifier: Int,
     val save: Int,
@@ -119,6 +122,7 @@ fun SheetUiState.abilityRows(strings: Strings): List<AbilityRow> {
     return Ability.entries.map {
         AbilityRow(
             strings.abilityAbbr(it),
+            strings.ability(it),
             s.abilityScores.getValue(it),
             s.abilityMods.getValue(it),
             s.saves.getValue(it),

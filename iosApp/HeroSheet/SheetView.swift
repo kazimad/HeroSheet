@@ -9,7 +9,8 @@ struct SheetView: View {
     @State private var showLevelUp = false
     @State private var showLongRest = false
     @State private var strip = StripCollapse()
-    @State private var scroll = ScrollMetrics()
+    /// Not observed: the position changes on every frame, and only the strip state has to redraw the screen.
+    @State private var scroll = ScrollPosition()
 
     init(characterId: String) {
         self.characterId = characterId
@@ -28,7 +29,7 @@ struct SheetView: View {
                     CombatStrip(vm: vm, s: s, header: header, expanded: strip.expanded) {
                         withAnimation {
                             if tab == 0 { proxy.scrollTo(topAnchor, anchor: .top) }
-                            strip.opened(at: scroll)
+                            strip.opened(at: scroll.metrics)
                         }
                     }
                     SheetTabBar(titles: tabs, selection: $tab)
@@ -85,7 +86,7 @@ struct SheetView: View {
     private let topAnchor = "top"
 
     private func scrolled(_ metrics: ScrollMetrics) {
-        scroll = metrics
+        scroll.metrics = metrics
         var next = strip
         next.scrolled(metrics)
         if next != strip { withAnimation(.easeInOut(duration: 0.2)) { strip = next } }
@@ -107,58 +108,6 @@ struct SheetView: View {
             .lanternPage()
             .navigationTitle(tr("Choices"))
             .toolbar { Button(tr("Done")) { showChoices = false } }
-        }
-    }
-}
-
-// MARK: - Main
-
-private struct MainTab: View {
-    let vm: SheetViewModel
-    let s: SheetUiState
-    let header: SheetHeader
-    let levelUp: () -> Void
-    let longRest: () -> Void
-
-    var body: some View {
-        Text(header.classLine).font(LanternFont.titleLarge)
-        Text(header.subtitle).font(LanternFont.bodyMedium).foregroundColor(Lantern.onSurfaceVariant)
-        if header.hpCurrent == 0 { DeathSaves(vm: vm, header: header) }
-
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 8)], spacing: 8) {
-            Button(tr("Short Rest")) { vm.startShortRest() }
-            Button(tr("Long Rest"), action: longRest)
-            Button(tr("Level Up"), action: levelUp)
-        }
-        .buttonStyle(.lantern)
-        .frame(maxWidth: 3 * 160 + 2 * 8)
-        .frame(maxWidth: .infinity)
-
-        GroupBox(tr("Ability scores")) {
-            ForEach(s.abilityRows(strings: L10n.strings), id: \.name) { a in
-                HStack {
-                    Text(a.name).bold()
-                    Spacer()
-                    Text("\(a.score)")
-                    Text(signed(a.modifier)).bold().frame(minWidth: 40)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(tr("%1$@ %2$@, modifier %3$@", a.name, "\(a.score)", signed(a.modifier)))
-            }
-        }
-        GroupBox(tr("Saving throws")) {
-            ForEach(s.abilityRows(strings: L10n.strings), id: \.name) { a in
-                ValueRow(label: "\(a.saveProficient ? "●" : "○") \(a.name)", value: signed(a.save))
-            }
-        }
-        GroupBox(tr("Skills")) {
-            ForEach(s.skillGroups(strings: L10n.strings), id: \.ability) { group in
-                Text(group.ability).font(LanternFont.labelMedium).foregroundColor(Lantern.primary).frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 6).accessibilityAddTraits(.isHeader)
-                ForEach(group.skills, id: \.name) { k in
-                    ValueRow(label: "\(k.expertise ? "★" : (k.proficient ? "●" : "○")) \(k.name)", value: signed(k.bonus))
-                }
-            }
         }
     }
 }

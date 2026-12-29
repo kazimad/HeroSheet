@@ -2,6 +2,7 @@
 
 "%1$@ %2$@ pieces" = "%2$@ монеты: %1$@";
 "%1$@ %2$@, modifier %3$@" = "%1$@ %2$@, модификатор %3$@";
+"%1$@ %2$@, modifier %3$@, saving throw %4$@" = "%1$@ %2$@, модификатор %3$@, спасбросок %4$@";
 "%1$@ amount %2$@" = "%1$@: %2$@";
 "%1$@ entries · version %2$@ · %3$@" = "Записей: %1$@ · версия %2$@ · %3$@";
 "%1$@ equipment" = "Снаряжение: %1$@";
@@ -14,6 +15,7 @@
 ", conditions active" = ", есть состояния";
 "A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations." = "Пакет — это один JSON-файл (см. docs/data-model/pack-bundle.md). Выключенный пакет не участвует в выборах и расчётах.";
 "AC" = "КД";
+"Abilities · Saves" = "Характеристики · Спасброски";
 "Ability scores" = "Характеристики";
 "About & legal" = "О приложении и лицензии";
 "Actions" = "Действия";
@@ -144,6 +146,7 @@
 "Roll d%1$@" = "Бросить к%1$@";
 "Rolled" = "Броски";
 "Save" = "Сохранить";
+"Save %1$@" = "Спас %1$@";
 "Saving throws" = "Спасброски";
 "Search %1$@" = "Поиск: %1$@";
 "Senses & speed" = "Чувства и скорость";
@@ -190,12 +193,17 @@
 "d%1$@ · %2$@ left" = "к%1$@ · осталось %2$@";
 "d%1$@: %2$@ %3$@ = %4$@ HP" = "к%1$@: %2$@ %3$@ = %4$@ хит.";
 "darkvision" = "тёмное зрение";
+"expertise" = "компетентность";
 "fly" = "полёт";
 "limit reached" = "достигнут лимит";
+"not proficient" = "без владения";
 "off" = "выкл.";
 "private" = "личный";
+"proficient" = "владение";
 "rolled %1$@" = "выпало %1$@";
+"score %1$@" = "значение %1$@";
 "swim" = "плавание";
 "tremorsense" = "чувство вибраций";
 "truesight" = "истинное зрение";
 "walk" = "ходьба";
+"● proficient  ◉ expertise" = "● владение  ◉ компетентность";

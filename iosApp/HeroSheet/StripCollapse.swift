@@ -55,9 +55,18 @@ struct ScrollMetrics: Equatable {
     var reach: CGFloat { min(offset, max(0, contentHeight - viewportHeight)) }
 }
 
+/// The last reported position, kept without redrawing the views that hold it.
+final class ScrollPosition {
+    var metrics = ScrollMetrics()
+}
+
 private struct ScrollMetricsKey: PreferenceKey {
     static let defaultValue = ScrollMetrics()
-    static func reduce(value: inout ScrollMetrics, nextValue: () -> ScrollMetrics) { value = nextValue() }
+    /// Views without the preference report the default; it must not replace the measured value.
+    static func reduce(value: inout ScrollMetrics, nextValue: () -> ScrollMetrics) {
+        let next = nextValue()
+        if next != defaultValue { value = next }
+    }
 }
 
 /// A vertical scroll view that reports its position (iOS 16 has no API for it).
@@ -83,6 +92,7 @@ struct MeasuredScrollView<Content: View>: View {
                 )
             }
             .coordinateSpace(name: space)
+            .scrollDismissesKeyboard(.interactively)
             .onPreferenceChange(ScrollMetricsKey.self, perform: onScroll)
         }
     }
