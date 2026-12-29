@@ -5,10 +5,21 @@ Kotlin Multiplatform + Room/SQLite, Jetpack Compose (Android), SwiftUI (iOS), Cl
 
 Personal, non-commercial project.
 
+## Screenshots
+
+| | Characters | Sheet | HP keypad | Spells |
+|---|:---:|:---:|:---:|:---:|
+| **Android** | <img src="docs/screenshots/android-characters.png" width="190" alt="Android: character list"> | <img src="docs/screenshots/android-sheet.png" width="190" alt="Android: character sheet with the combat strip"> | <img src="docs/screenshots/android-keypad.png" width="190" alt="Android: HP keypad with 12 damage entered"> | <img src="docs/screenshots/android-spells.png" width="190" alt="Android: Spells tab in the light theme"> |
+| **iOS** | <img src="docs/screenshots/ios-characters.png" width="190" alt="iOS: character list"> | <img src="docs/screenshots/ios-sheet.png" width="190" alt="iOS: character sheet with the combat strip"> | <img src="docs/screenshots/ios-keypad.png" width="190" alt="iOS: HP keypad with 12 damage entered"> | <img src="docs/screenshots/ios-spells.png" width="190" alt="iOS: Spells tab in the light theme"> |
+
+The app follows the system theme or the one set in Settings; the interface is in English and Russian.
+
 ## Status
 
 All six stages of the brief are implemented on Android and verified on an emulator. The SwiftUI app builds
-and was checked in the iOS simulator, but not on a device; it lags behind Android (see `docs/BACKLOG.md`, B-019).
+and was checked in the iOS simulator, but not on a device (B-019). It has the same design as Android (B-021) but still
+lacks stat breakdowns (B-022), option descriptions in pickers (B-024), some feature details (B-025), dragging inventory
+items into order (B-026) and the wide layout (B-001). See [docs/BACKLOG.md](docs/BACKLOG.md).
 
     ./gradlew check :androidApp:assembleDebug        # unit tests, lint, coverage gate, debug APK
     ./gradlew :androidApp:connectedDebugAndroidTest  # Compose smoke tests (needs an emulator/device)
@@ -17,7 +28,8 @@ and was checked in the iOS simulator, but not on a device; it lags behind Androi
 
 ## Docs
 
-- [docs/decisions.md](docs/decisions.md) — architecture decision records (ADR-001..023).
+- [docs/decisions.md](docs/decisions.md) — architecture decision records (ADR-001..033).
+- [docs/design/lantern.md](docs/design/lantern.md) — visual design: colour roles, screens, iOS differences.
 - [docs/accessibility.md](docs/accessibility.md), [docs/performance.md](docs/performance.md) — stage 6 results.
 - [docs/data-model/pack-bundle.md](docs/data-model/pack-bundle.md) — importing your own content.
 - [content-pipeline/report.md](content-pipeline/report.md) — what the SRD converter mapped and what it left as text.
