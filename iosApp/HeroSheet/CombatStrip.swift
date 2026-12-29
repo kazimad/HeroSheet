@@ -2,7 +2,7 @@ import HeroSheetShared
 import SwiftUI
 
 /// Combat strip pinned above the sheet tabs (docs/design/lantern.md): what a player needs mid-fight, on every tab.
-/// Expanded: HP, AC, initiative, speed, proficiency, conditions and inspiration.
+/// Expanded: HP with Hit / Heal, AC, initiative, speed, proficiency, conditions and inspiration.
 /// Collapsed: one line (HP, HP bar, AC, a dot when conditions are active); a tap calls `onExpand`.
 struct CombatStrip: View {
     let vm: SheetViewModel
@@ -10,6 +10,7 @@ struct CombatStrip: View {
     let header: SheetHeader
     let expanded: Bool
     let onExpand: () -> Void
+    @State private var keypad: HpKeypadRequest?
     @State private var showConditions = false
     @State private var described: String?
 
@@ -24,6 +25,11 @@ struct CombatStrip: View {
         .lanternCard(LanternShape.large)
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
+        .sheet(item: $keypad) { request in
+            if let hp = s.character?.state.hp {
+                HpKeypadSheet(vm: vm, hp: hp, hpMax: header.hpMax, onClose: { keypad = nil }, mode: request.mode)
+            }
+        }
         .sheet(isPresented: $showConditions) { ConditionsSheet(vm: vm, s: s, exhaustion: header.exhaustion) { showConditions = false } }
         .conditionDescription($described, in: s)
     }
@@ -53,7 +59,11 @@ struct CombatStrip: View {
 
     private var full: some View {
         VStack(alignment: .leading, spacing: 12) {
-            hitPoints
+            // The buttons go under the numbers when the text is too large for one row.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { hitPoints; hitAndHeal(fullWidth: false) }
+                VStack(spacing: 12) { hitPoints; HStack(spacing: 8) { hitAndHeal(fullWidth: true) } }
+            }
             HStack(spacing: 8) {
                 stat(tr("AC"), "\(header.armorClass)", spoken: tr("Armor Class %1$@", "\(header.armorClass)"))
                 stat(tr("Init"), signed(header.initiative), spoken: tr("Initiative %1$@", signed(header.initiative)))
@@ -91,6 +101,19 @@ struct CombatStrip: View {
                 ? tr("Hit points %1$@ of %2$@, temporary %3$@", "\(header.hpCurrent)", "\(header.hpMax)", "\(header.tempHp)")
                 : tr("Hit points %1$@ of %2$@", "\(header.hpCurrent)", "\(header.hpMax)")
         )
+    }
+
+    @ViewBuilder private func hitAndHeal(fullWidth: Bool) -> some View {
+        Button(tr("Hit")) { keypad = HpKeypadRequest(mode: .damage) }
+            .buttonStyle(stripButton(Lantern.errorContainer, Lantern.onErrorContainer, fullWidth))
+            .accessibilityLabel(tr("Take damage"))
+        Button(tr("Heal")) { keypad = HpKeypadRequest(mode: .heal) }
+            .buttonStyle(stripButton(Lantern.tertiaryContainer, Lantern.onTertiaryContainer, fullWidth))
+            .accessibilityLabel(tr("Heal or add temporary hit points"))
+    }
+
+    private func stripButton(_ container: Color, _ content: Color, _ fullWidth: Bool) -> LanternButtonStyle {
+        LanternButtonStyle(container: container, content: content, radius: LanternShape.medium, minHeight: 56, fullWidth: fullWidth)
     }
 
     private func stat(_ label: String, _ value: String, spoken: String) -> some View {

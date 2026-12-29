@@ -119,67 +119,11 @@ private struct MainTab: View {
     let header: SheetHeader
     let levelUp: () -> Void
     let longRest: () -> Void
-    @State private var amount = ""
 
     var body: some View {
         Text(header.classLine).font(LanternFont.titleLarge)
         Text(header.subtitle).font(LanternFont.bodyMedium).foregroundColor(Lantern.onSurfaceVariant)
-        GroupBox(tr("Hit Points")) {
-            VStack {
-                VStack {
-                    Text("\(header.hpCurrent) / \(header.hpMax)").font(LanternFont.headlineMedium)
-                    if header.tempHp > 0 { Text(tr("+%1$@ temp", "\(header.tempHp)")).font(LanternFont.labelMedium).foregroundColor(Lantern.secondary) }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(tr("Hit points %1$@ of %2$@, temporary %3$@", "\(header.hpCurrent)", "\(header.hpMax)", "\(header.tempHp)"))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], spacing: 8) {
-                    Button("−5") { vm.damage(amount: 5) }.accessibilityLabel(tr("Take %1$@ damage", "5"))
-                    Button("−1") { vm.damage(amount: 1) }.accessibilityLabel(tr("Take %1$@ damage", "1"))
-                    Button("+1") { vm.heal(amount: 1) }.accessibilityLabel(tr("Heal %1$@", "1"))
-                    Button("+5") { vm.heal(amount: 5) }.accessibilityLabel(tr("Heal %1$@", "5"))
-                }
-                HStack {
-                    Spacer()
-                    TextField(tr("Amount"), text: $amount)
-                        .keyboardType(.numberPad)
-                        .lanternField()
-                        .frame(width: 96)
-                        .onChange(of: amount) { value in
-                            let digits = String(value.filter { $0.isNumber }.prefix(3))
-                            if digits != value { amount = digits }
-                        }
-                    Button(tr("Damage")) { if let n = Int32(amount) { vm.damage(amount: n) }; amount = "" }
-                    Button(tr("Heal")) { if let n = Int32(amount) { vm.heal(amount: n) }; amount = "" }
-                    Spacer()
-                }
-                HStack {
-                    Text(tr("Temp HP %1$@", "\(header.tempHp)"))
-                    Spacer()
-                    Button("−") { vm.setTempHp(value: max(0, header.tempHp - 1)) }.accessibilityLabel(tr("Decrease temporary hit points"))
-                    Button("+") { vm.setTempHp(value: header.tempHp + 1) }.accessibilityLabel(tr("Increase temporary hit points"))
-                }
-                if header.hpCurrent == 0 {
-                    HStack {
-                        Text(tr("Death saves"))
-                        Spacer()
-                        ForEach(0..<3, id: \.self) { i in
-                            Image(systemName: i < Int(header.deathSuccesses) ? "checkmark.circle.fill" : "circle")
-                                .onTapGesture { vm.setDeathSaves(success: Int32(i < Int(header.deathSuccesses) ? i : i + 1), failure: header.deathFailures) }
-                                .accessibilityLabel(tr("Death save success %1$@", "\(i + 1)"))
-                                .accessibilityAddTraits(.isButton)
-                        }
-                        Text("/")
-                        ForEach(0..<3, id: \.self) { i in
-                            Image(systemName: i < Int(header.deathFailures) ? "xmark.circle.fill" : "circle")
-                                .onTapGesture { vm.setDeathSaves(success: header.deathSuccesses, failure: Int32(i < Int(header.deathFailures) ? i : i + 1)) }
-                                .accessibilityLabel(tr("Death save failure %1$@", "\(i + 1)"))
-                                .accessibilityAddTraits(.isButton)
-                        }
-                    }
-                }
-            }
-            .buttonStyle(.lantern)
-        }
+        if header.hpCurrent == 0 { DeathSaves(vm: vm, header: header) }
 
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 8)], spacing: 8) {
             Button(tr("Short Rest")) { vm.startShortRest() }
