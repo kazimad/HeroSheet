@@ -18,13 +18,13 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-009](#b-009-spell-limits-per-class) | Spell and cantrip limits per class | P1 | done |
 | [B-010](#b-010-condition-descriptions) | Condition descriptions on long press | P2 | done |
 | [B-011](#b-011-start-on-the-last-character) | Start on the last opened character | P2 | done |
-| [B-020](#b-020-custom-items-with-effects) | Custom items that change stats | P2 | done on Android (iOS written, not built); editing open |
+| [B-020](#b-020-custom-items-with-effects) | Custom items that change stats | P2 | done on Android and iOS; editing open |
 | [B-017](#b-017-2014-legacy-subclasses) | 2014 legacy subclasses (private pack) | P3 | todo |
 | [B-018](#b-018-magic-item-summaries-and-grants) | Magic item summaries and grants | P3 | todo |
-| [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | todo |
+| [B-019](#b-019-build-and-verify-ios-changes) | Build and verify the iOS changes of 2026-11-25 | P1 | in progress (built, checked in the simulator; CI and a device left) |
 | [B-021](#b-021-lantern-visual-redesign) | Lantern visual redesign (theme, combat strip, HP keypad, spells, list) | P2 | in progress (Android screens done; font, iOS and smaller items open) |
 | [B-022](#b-022-stat-breakdowns) | Long press on AC / Init / Speed / Prof shows how the value is built | P2 | done on Android |
-| [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android (iOS written, not built) |
+| [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android and iOS |
 | [B-024](#b-024-option-descriptions-in-pickers) | Read what an option does before picking it | P2 | done on Android |
 | [B-026](#b-026-inventory-order) | Equipped items first, by name, and ordering by hand | P2 | done on Android |
 | [B-025](#b-025-features-change-the-sheet) | Species, class and feat features change the sheet | P1 | done on Android; limits open |
@@ -158,7 +158,7 @@ next.dnd.su (2024) matches our 69 subclasses one to one, so nothing 2024 is miss
 
 ## B-006: UI polish from the 2026-11-25 prompt
 
-**Status:** done on Android (iOS written, not built). Skills grouped by ability; subclass in the class line (sheet header
+**Status:** done on Android; iOS built and checked in the simulator (B-019). Skills grouped by ability; subclass in the class line (sheet header
 and character list); centred, equal-width card rows; compact HP "Amount" field (3 digits); icon-only Back; GP/SP/CP
 (+ folded EP/PP) with ± buttons. ADR-024, ADR-025.
 
@@ -185,7 +185,7 @@ Not yet shown in the compendium.
 
 ## B-011: Start on the last character
 
-**Status:** done on Android (the sheet opens at start; the list only when there are no characters) (checked on the emulator: restart opens the sheet, Back shows the list); iOS written, not built.
+**Status:** done on Android (the sheet opens at start; the list only when there are no characters) (checked on the emulator: restart opens the sheet, Back shows the list); on iOS the sheet opens at start (checked in the simulator, B-019).
 
 ## B-017: 2014 legacy subclasses
 
@@ -201,13 +201,28 @@ paraphrasing in `subclass_data.py` format, with `variants` for choices and `EXTR
 
 ## B-019: Build and verify the iOS changes
 
-**Priority:** P1 · **Status:** todo. Swift code for B-006, B-009 to B-011 and the start screen was written without Xcode:
-`SheetView.swift`, `CharactersView.swift`, `ContentView.swift`. Build, run SwiftLint and check on a device.
+**Priority:** P1 · **Status:** in progress. The Swift code was written without Xcode; first built on 2026-12-29 with
+Xcode 27.3.
+
+- [x] Compile fixes: a JVM-only `toSortedMap` in `SheetRows.kt`; Swift calls the sheet projections as methods
+  (`s.header(strings:)`), because Kotlin/Native exports extension functions as Objective-C categories.
+- [x] `./gradlew check` passes with the iOS targets on: ktlint skips the generated Room code in the per-architecture
+  source sets.
+- [x] Checked in the simulator (iOS 27.3), in English: builder, all sheet tabs, short rest, level up, custom item, notes,
+  settings; in Russian: the main tab, compendium, settings. `CreateCharacterUITests` passes on a clean install.
+- [x] Bugs found there and fixed: "Manage spells" did not open; option rows took taps only on the text; a long press on a
+  condition toggled it instead of showing its description; "Keep screen on" was not restored after a restart.
+- [x] XcodeGen 2.49.1 generates `HeroSheet.xcodeproj` from `project.yml` (git-ignored); it builds for the simulator and,
+  unsigned, for a device. SwiftLint 0.65.1 reports no violations; the sheets of `SheetView.swift` moved to
+  `SheetDialogs.swift`.
+- [ ] Run the CI job (`ci.yml`, never exercised).
+- [ ] Run on a real iPhone; check iPad, VoiceOver, large Dynamic Type and the dark theme.
+- [x] `CreateCharacterUITests` also passes when a character exists: it goes back from the sheet to the list first.
 
 ## B-020: Custom items with effects
 
 **Status:** done on Android (checked on the emulator: a Ring of Might with AC +2 and STR +4 raised STR 16 to 20 and the
-dependent modifier, save and skill). iOS sheet written, not built (B-019). ADR-028. Open: edit an existing custom item,
+dependent modifier, save and skill). On iOS a ring with AC +1 raised AC 18 to 19 in the simulator. ADR-028. Open: edit an existing custom item,
 skill bonuses, resistances, conditional bonuses.
 
 ## B-021: Lantern visual redesign
@@ -261,7 +276,7 @@ features and items), the total, other speeds, and conditional modifiers that are
 
 ## B-023: Russian UI language
 
-**Priority:** P2 · **Status:** done on Android; iOS written, not built (B-019). ADR-029.
+**Priority:** P2 · **Status:** done on Android and iOS. ADR-029.
 
 - [x] Shared layer: `Strings` / `EnStrings` / `RuStrings` (UI text and game terms), `UiText` in view-model state, error
   codes for domain errors, `AbilityScoreProblem`, `StatTerm` for breakdown lines; tests in `StringsTest`.
@@ -270,7 +285,8 @@ features and items), the total, other speeds, and conditional modifiers that are
 - [x] Checked on the emulator with the system language set to Russian, at font scale 1.0 and 2.0: sheet, combat strip,
   AC breakdown, HP keypad, settings, compendium detail, character list (plurals), builder validation. The in-app switch
   changes the language at once and keeps the current screen.
-- [ ] iOS: `tr()` + `ru.lproj/Localizable.strings` and the Settings picker are written but not built (no Xcode here).
+- [x] iOS: `tr()` + `ru.lproj/Localizable.strings` and the Settings picker; the main tab, compendium and settings were
+  checked in Russian in the simulator. A language change returns to the first tab.
 - [x] Builder checked in Russian, all seven steps, at font scale 1.0 and 2.0 (Wizard / Human / Sage). Fixed: the
   method buttons (Standard Array / Point Buy / Rolled) broke "Стандартный" mid-word (now sized to their labels and
   wrapping); the ability-increase stepper overlapped "Телосложение" (now moves under the name when it does not fit);

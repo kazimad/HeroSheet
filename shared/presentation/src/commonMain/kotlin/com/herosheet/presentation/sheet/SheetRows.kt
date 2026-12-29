@@ -294,7 +294,7 @@ data class HitDieRow(
 )
 
 fun SheetUiState.hitDiceRows(): List<HitDieRow> =
-    hitDiceLeft().toSortedMap().map { (die, left) -> HitDieRow(die, left) }
+    hitDiceLeft().entries.sortedBy { it.key }.map { (die, left) -> HitDieRow(die, left) }
 
 /** Armor class, ability and skill lines for the whole sheet in one call, to keep Swift code small. */
 fun SheetUiState.conditionNames(): List<String> = character?.state?.conditions.orEmpty()

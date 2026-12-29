@@ -1,21 +1,21 @@
 package com.herosheet.presentation
 
 import com.herosheet.data.di.PlatformPaths
+import com.herosheet.domain.settings.AppLanguage
+import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.presentation.builder.BuilderViewModel
 import com.herosheet.presentation.characters.CharactersViewModel
 import com.herosheet.presentation.compendium.CompendiumViewModel
 import com.herosheet.presentation.content.ContentBootstrap
+import com.herosheet.presentation.di.loadSharedModules
 import com.herosheet.presentation.settings.PacksViewModel
+import com.herosheet.presentation.settings.SettingsViewModel
 import com.herosheet.presentation.sheet.SheetViewModel
 import com.herosheet.presentation.startup.StartupViewModel
-import com.herosheet.domain.settings.AppLanguage
-import com.herosheet.domain.settings.ContentLanguage
-import org.koin.core.parameter.parametersOf
-import com.herosheet.presentation.di.loadSharedModules
-import com.herosheet.presentation.settings.SettingsViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.context.startKoin
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 
 /** Called once from Swift (`KoinIosKt.doInitKoin(...)`). */

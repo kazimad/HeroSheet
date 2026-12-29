@@ -117,6 +117,9 @@ domain model directly.
 **Consequences.** All Swift in `iosApp/HeroSheet` and `HeroSheetUITests` is **unverified**. Expect small compile fixes
 (Kotlin/Native name mangling such as `description_`, `Int32` conversions). View models are never `clear()`ed on iOS yet.
 
+**Update 2026-12-29.** The Swift code builds with Xcode 27.3 and was checked in the simulator (B-019). Extension functions
+such as `SheetUiState.header()` are methods in Swift: `s.header(strings:)`, not `SheetRowsKt.header(s, ...)`.
+
 ## ADR-018: Picked feats, subclass and species variants are applied by the engine
 
 **Decision.** A `feat`, `subclass` or `feature` choice template now activates what was picked (scanned until nothing new

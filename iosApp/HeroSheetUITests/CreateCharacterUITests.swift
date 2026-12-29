@@ -1,12 +1,16 @@
 import XCTest
 
 /// Smoke test: build a level 1 Paladin through the wizard and land on the sheet.
-/// UNVERIFIED: written without Xcode; mirrors androidApp's CreateCharacterSmokeTest.
+/// Mirrors androidApp's CreateCharacterSmokeTest.
 final class CreateCharacterUITests: XCTestCase {
     func testCreatesAPaladin() {
         let app = XCUIApplication()
         app.launch()
 
+        // With saved characters the app opens the last sheet: go back to the list.
+        if app.staticTexts["Hit Points"].waitForExistence(timeout: 5) {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
         XCTAssertTrue(app.buttons["New"].waitForExistence(timeout: 30))
         app.buttons["New"].tap()
 

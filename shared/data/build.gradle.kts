@@ -53,8 +53,10 @@ dependencies {
     }
 }
 
-// The jvm target exists for tests only, and KSP's generated Room code lands in its source set where ktlint cannot be
-// filtered; the two small hand-written jvmMain files are formatted by `ktlintFormat` on the common/test source sets.
-tasks.matching { it.name.startsWith("ktlint") && it.name.contains("JvmMainSourceSet") }.configureEach {
+// KSP's generated Room code lands in the jvm and per-architecture iOS source sets, where ktlint cannot filter it. The jvm
+// target exists for tests only; its two small hand-written files are formatted by `ktlintFormat` on the common/test source
+// sets. The iosArm64/iosSimulatorArm64 source sets hold generated code only (hand-written iOS code is in iosMain).
+val generatedOnlySourceSets = Regex("ktlint(JvmMain|IosArm64Main|IosSimulatorArm64Main)SourceSet.*")
+tasks.matching { it.name.matches(generatedOnlySourceSets) }.configureEach {
     enabled = false
 }

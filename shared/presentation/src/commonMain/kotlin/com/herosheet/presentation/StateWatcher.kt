@@ -18,6 +18,9 @@ interface Subscription {
 class StateWatcher<T : Any>(
     private val flow: StateFlow<T>,
 ) {
+    /** The current state, typed: Swift sees `StateFlow.value` as `Any?`. */
+    val value: T get() = flow.value
+
     fun watch(onChange: (T) -> Unit): Subscription {
         val job = CoroutineScope(SupervisorJob() + Dispatchers.Main).launch { flow.collect { onChange(it) } }
         return object : Subscription {

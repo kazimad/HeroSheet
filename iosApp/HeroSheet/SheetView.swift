@@ -1,5 +1,5 @@
-import SwiftUI
 import HeroSheetShared
+import SwiftUI
 
 struct SheetView: View {
     let characterId: String
@@ -21,7 +21,7 @@ struct SheetView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let header = SheetRowsKt.header(s, strings: L10n.strings) {
+            if let header = s.header(strings: L10n.strings) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
                         ForEach(0..<tabs.count, id: \.self) { i in
@@ -186,7 +186,7 @@ private struct MainTab: View {
         .frame(maxWidth: .infinity)
 
         GroupBox(tr("Ability scores")) {
-            ForEach(SheetRowsKt.abilityRows(s, strings: L10n.strings), id: \.name) { a in
+            ForEach(s.abilityRows(strings: L10n.strings), id: \.name) { a in
                 HStack {
                     Text(a.name).bold()
                     Spacer()
@@ -198,12 +198,12 @@ private struct MainTab: View {
             }
         }
         GroupBox(tr("Saving throws")) {
-            ForEach(SheetRowsKt.abilityRows(s, strings: L10n.strings), id: \.name) { a in
+            ForEach(s.abilityRows(strings: L10n.strings), id: \.name) { a in
                 ValueRow(label: "\(a.saveProficient ? "●" : "○") \(a.name)", value: signed(a.save))
             }
         }
         GroupBox(tr("Skills")) {
-            ForEach(SheetRowsKt.skillGroups(s, strings: L10n.strings), id: \.ability) { group in
+            ForEach(s.skillGroups(strings: L10n.strings), id: \.ability) { group in
                 Text(group.ability).font(.subheadline).bold().frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 6).accessibilityAddTraits(.isHeader)
                 ForEach(group.skills, id: \.name) { k in
@@ -214,13 +214,14 @@ private struct MainTab: View {
         GroupBox(tr("Conditions")) {
             ScrollView(.horizontal) {
                 HStack {
-                    let active = SheetRowsKt.conditionNames(s)
+                    let active = s.conditionNames()
                     ForEach(SheetRowsKt.ALL_CONDITIONS, id: \.self) { c in
                         Button(L10n.strings.condition(name: c)) { vm.toggleCondition(name: c) }
                             .buttonStyle(.borderedProminent)
                             .tint(active.contains(c) ? .accentColor : .gray)
                             // Long press shows the SRD description; VoiceOver gets the same as a custom action.
-                            .onLongPressGesture { described = c }
+                            // High priority: with `onLongPressGesture` the button took the press and toggled the condition.
+                            .highPriorityGesture(LongPressGesture().onEnded { _ in described = c })
                             .accessibilityAction(named: tr("Show description")) { described = c }
                     }
                 }
@@ -234,12 +235,12 @@ private struct MainTab: View {
         ) {
             Button(tr("Close"), role: .cancel) {}
         } message: {
-            Text(described.flatMap { SheetRowsKt.conditionDescription(s, name: $0) } ?? tr("No description in the loaded content."))
+            Text(described.flatMap { s.conditionDescription(name: $0) } ?? tr("No description in the loaded content."))
         }
     }
 
     private func stat(_ label: String, _ value: String, spoken: String) -> some View {
-        VStack { Text(value).font(.title2); Text(label).font(.caption).lineLimit(1) }
+        VStack { Text(value).font(.title2); Text(label).font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
             .frame(maxWidth: .infinity)
             .padding(8)
             .background(Color.secondary.opacity(0.15))
@@ -269,7 +270,7 @@ private struct ActionsTab: View {
             }
         }
         GroupBox(tr("Resources")) {
-            let rows = SheetRowsKt.resourceRows(s, strings: L10n.strings)
+            let rows = s.resourceRows(strings: L10n.strings)
             if rows.isEmpty { Text(tr("This character has no tracked resources.")) }
             ForEach(rows, id: \.id) { r in
                 HStack {
@@ -287,7 +288,7 @@ private struct ActionsTab: View {
             if actions.isEmpty { Text(tr("No special actions.")) }
             ForEach(actions, id: \.name) { a in
                 VStack(alignment: .leading) {
-                    Text("\(a.name) · \(["action", "bonus", "reaction"].contains(a.actionType) ? L10n.strings.castingTime(amount: 1, unit: a.actionType) : a.actionType)").bold()
+                    Text("\(a.name) · \(typeLabel(a.actionType))").bold()
                     if !a.description_.isEmpty { Text(a.description_).font(.callout) }
                     if let id = a.resourceId {
                         Button(tr("Use")) { vm.spend(resourceId: id, amount: 1) }.buttonStyle(.bordered)
@@ -296,6 +297,11 @@ private struct ActionsTab: View {
             }
         }
     }
+}
+
+/// "Bonus action" and the like for the known action types; any other type is shown as it is.
+private func typeLabel(_ type: String) -> String {
+    ["action", "bonus", "reaction"].contains(type) ? L10n.strings.castingTime(amount: 1, unit: type) : type
 }
 
 // MARK: - Spells
@@ -307,51 +313,58 @@ private struct SpellsTab: View {
     @State private var managing = false
 
     var body: some View {
-        if (s.sheet?.spellcasting ?? []).isEmpty && SheetRowsKt.knownSpellRows(s, strings: L10n.strings).isEmpty {
+        if (s.sheet?.spellcasting ?? []).isEmpty && s.knownSpellRows(strings: L10n.strings).isEmpty {
             Text(tr("This character has no spells."))
         } else {
             ForEach(s.sheet?.spellcasting ?? [], id: \.classId) { sc in
-                Text(tr("%1$@: %2$@ · Spell save DC %3$@ · Spell attack %4$@", s.nameOf(id: sc.classId), L10n.strings.abilityAbbr(a: sc.ability), "\(sc.spellDc)", signed(sc.spellAttack))).bold()
+                Text(tr(
+                    "%1$@: %2$@ · Spell save DC %3$@ · Spell attack %4$@",
+                    s.nameOf(id: sc.classId), L10n.strings.abilityAbbr(a: sc.ability), "\(sc.spellDc)", signed(sc.spellAttack)
+                )).bold()
             }
-            Text(SheetRowsKt.label(SheetRowsKt.spellCounts(s, selected: Set(s.character?.state.preparedSpells ?? [])), strings: L10n.strings))
+            Text(s.spellCounts(selected: Set(s.character?.state.preparedSpells ?? [])).label(strings: L10n.strings))
             GroupBox(tr("Spell slots")) {
-                ForEach(SheetRowsKt.slotRows(s), id: \.level) { row in
+                ForEach(s.slotRows(), id: \.level) { row in
                     HStack {
                         Text(tr("Level %1$@", "\(row.level)"))
                         Spacer()
                         ForEach(0..<Int(row.total), id: \.self) { k in
                             Image(systemName: k < Int(row.used) ? "square.fill" : "square")
                                 .onTapGesture { vm.setSlotSpent(levelIndex: row.level - 1, spent: k >= Int(row.used)) }
-                                .accessibilityLabel(tr(k < Int(row.used) ? "Level %1$@ slot %2$@, spent" : "Level %1$@ slot %2$@, available", "\(row.level)", "\(k + 1)"))
+                                .accessibilityLabel(tr(
+                                    k < Int(row.used) ? "Level %1$@ slot %2$@, spent" : "Level %1$@ slot %2$@, available",
+                                    "\(row.level)", "\(k + 1)"
+                                ))
                                 .accessibilityAddTraits(.isButton)
                         }
                     }
                 }
             }
             Button(tr("Manage spells")) { managing = true }.buttonStyle(.bordered)
+                .sheet(isPresented: $managing) { manage }
             TextField(tr("Filter spells"), text: $query).textFieldStyle(.roundedBorder)
-            ForEach(SheetRowsKt.knownSpellRows(s, strings: L10n.strings).filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }, id: \.id) { sp in
+            ForEach(s.knownSpellRows(strings: L10n.strings).filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }, id: \.id) { sp in
                 DisclosureGroup(sp.name + (sp.alwaysPrepared ? " · " + tr("always prepared") : "")) {
                     Text(sp.summary).font(.caption)
                     Text(sp.description_).font(.callout)
                 }
             }
         }
-        EmptyView().sheet(isPresented: $managing) { manage }
     }
 
     @State private var picked: Set<String> = []
     private var manage: some View {
         NavigationStack {
-            List(SheetRowsKt.availableSpellRows(s, strings: L10n.strings), id: \.id) { sp in
+            List(s.availableSpellRows(strings: L10n.strings), id: \.id) { sp in
                 // Unselected spells are disabled once a class limit is reached.
-                let canPick = SheetRowsKt.canPickSpell(s, selected: picked, spellId: sp.id)
-                SelectRow(title: sp.name, subtitle: L10n.strings.spellLevel(level: sp.level) + (canPick ? "" : " · " + tr("limit reached")), selected: picked.contains(sp.id)) {
+                let canPick = s.canPickSpell(selected: picked, spellId: sp.id)
+                let subtitle = L10n.strings.spellLevel(level: sp.level) + (canPick ? "" : " · " + tr("limit reached"))
+                SelectRow(title: sp.name, subtitle: subtitle, selected: picked.contains(sp.id)) {
                     if picked.contains(sp.id) { picked.remove(sp.id) } else { picked.insert(sp.id) }
                 }
                 .disabled(!canPick)
             }
-            .navigationTitle(SheetRowsKt.label(SheetRowsKt.spellCounts(s, selected: picked), strings: L10n.strings))
+            .navigationTitle(s.spellCounts(selected: picked).label(strings: L10n.strings))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 Button(tr("Save")) { vm.setPrepared(spellIds: Array(picked)); managing = false }
@@ -374,7 +387,7 @@ private struct FeaturesTab: View {
                 }
             }
         }
-        ForEach(SheetRowsKt.featureRows(s), id: \.id) { f in
+        ForEach(s.featureRows(), id: \.id) { f in
             DisclosureGroup(f.level > 0 ? L10n.strings.featureAtLevel(name: f.name, level: f.level) : f.name) {
                 Text(f.source).font(.caption)
                 Text(f.description_).font(.callout)
@@ -417,14 +430,19 @@ private struct InventoryTab: View {
             }
             Button(tr(showAllCoins ? "Hide electrum and platinum" : "Show electrum and platinum")) { showAllCoins.toggle() }
         }
-        ForEach(SheetRowsKt.inventoryRows(s, strings: L10n.strings), id: \.position) { row in
+        ForEach(s.inventoryRows(strings: L10n.strings), id: \.position) { row in
             HStack {
                 VStack(alignment: .leading) { Text(row.name).bold(); Text(row.detail).font(.caption) }
                 Spacer()
-                Button("−") { vm.setQuantity(position: row.position, qty: row.qty - 1) }.disabled(row.qty <= 1).accessibilityLabel(tr("Decrease quantity of %1$@", row.name))
+                Button("−") { vm.setQuantity(position: row.position, qty: row.qty - 1) }
+                    .disabled(row.qty <= 1)
+                    .accessibilityLabel(tr("Decrease quantity of %1$@", row.name))
                 Text("×\(row.qty)")
                 Button("+") { vm.setQuantity(position: row.position, qty: row.qty + 1) }.accessibilityLabel(tr("Increase quantity of %1$@", row.name))
-                Toggle(tr("Equipped: %1$@", row.name), isOn: Binding(get: { row.equipped }, set: { _ in vm.toggleEquipped(position: row.position) })).labelsHidden()
+                Toggle(
+                    tr("Equipped: %1$@", row.name),
+                    isOn: Binding(get: { row.equipped }, set: { _ in vm.toggleEquipped(position: row.position) })
+                ).labelsHidden()
                 Button("✕") { vm.removeItem(position: row.position) }.accessibilityLabel(tr("Remove %1$@", row.name))
             }
             .buttonStyle(.bordered)
@@ -441,45 +459,6 @@ private struct InventoryTab: View {
                     showCustom = false
                 } onCancel: { showCustom = false }
             }
-    }
-}
-
-/// A custom item: a name and bonuses to stats that apply while it is equipped. UNVERIFIED: written without Xcode.
-private struct CustomItemSheet: View {
-    let initialName: String
-    let onAdd: (String, [String: KotlinInt]) -> Void
-    let onCancel: () -> Void
-    @State private var name = ""
-    @State private var values: [String: Int] = [:]
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                TextField(tr("Name"), text: $name)
-                ForEach([CustomEffectGroup.stat, .abilityScore, .skill], id: \.self) { group in
-                  Section(L10n.strings.customEffectGroup(g: group)) {
-                    ForEach(CustomEffect.entries.filter { $0.group == group }, id: \.key) { effect in
-                        Stepper(
-                            "\(effect.label(strings: L10n.strings)): \((values[effect.key] ?? 0) > 0 ? "+" : "")\(values[effect.key] ?? 0)",
-                            value: Binding(get: { values[effect.key] ?? 0 }, set: { values[effect.key] = $0 }),
-                            in: Int(CustomEffect.companion.MIN)...Int(CustomEffect.companion.MAX)
-                        )
-                    }
-                  }
-                }
-            }
-            .navigationTitle(tr("Custom item"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel"), action: onCancel) }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(tr("Add")) {
-                        onAdd(name.trimmingCharacters(in: .whitespaces), values.mapValues { KotlinInt(int: Int32($0)) })
-                    }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-            .onAppear { name = initialName }
-        }
     }
 }
 
@@ -502,86 +481,5 @@ private struct NotesTab: View {
                 notes = s.character?.profile.notes ?? ""
                 backstory = s.character?.profile.backstory ?? ""
             }
-    }
-}
-
-// MARK: - Level up and rests
-
-private struct LevelUpSheet: View {
-    let vm: SheetViewModel
-    let s: SheetUiState
-    let close: () -> Void
-    @State private var selected: ClassDef?
-    @State private var useRoll = false
-    @State private var roll: Int32?
-
-    var body: some View {
-        NavigationStack {
-            let current = Set((s.character?.build.classes ?? []).map { $0.classId })
-            List {
-                Section(tr("Class")) {
-                    ForEach(vm.levelUpClasses(), id: \.id) { c in
-                        SelectRow(title: c.name, subtitle: tr(current.contains(c.id) ? "Next level" : "New class (multiclass)"), selected: selected?.id == c.id) {
-                            selected = c
-                            roll = nil
-                        }
-                    }
-                }
-                if let cls = selected {
-                    Section(tr("Hit Points")) {
-                        SelectRow(title: tr("Average (%1$@)", "\(cls.hitDie / 2 + 1)"), selected: !useRoll) { useRoll = false }
-                        SelectRow(title: tr("Roll d%1$@", "\(cls.hitDie)") + (roll.map { " — " + tr("rolled %1$@", "\($0)") } ?? ""), selected: useRoll) { useRoll = true }
-                        if useRoll { Button(tr("Roll d%1$@", "\(cls.hitDie)")) { roll = vm.rollDie(sides: cls.hitDie) } }
-                    }
-                    Text(tr("Con modifier is added automatically. New choices appear under \"Needs decision\".")).font(.caption)
-                }
-            }
-            .navigationTitle(tr("Level Up"))
-            .toolbar {
-                Button(tr("Cancel"), action: close)
-                Button(tr("Level Up")) {
-                    if let cls = selected {
-                        vm.levelUp(classId: cls.id, hpRoll: useRoll ? roll.map { KotlinInt(int: $0) } : nil)
-                        close()
-                    }
-                }
-                .disabled(selected == nil || (useRoll && roll == nil))
-            }
-            .onAppear { selected = vm.levelUpClasses().first { c in (s.character?.build.classes ?? []).contains { $0.classId == c.id } } }
-        }
-    }
-}
-
-private struct ShortRestSheet: View {
-    let vm: SheetViewModel
-    let s: SheetUiState
-
-    var body: some View {
-        NavigationStack {
-            let rolls = s.shortRest?.rolls ?? []
-            let con = s.sheet?.abilityMods[Ability.con]?.int32Value ?? 0
-            List {
-                Section(tr("Spend Hit Dice")) {
-                    ForEach(SheetRowsKt.hitDiceRows(s), id: \.die) { row in
-                        HStack {
-                            Text(tr("d%1$@ · %2$@ left", "\(row.die)", "\(row.left)"))
-                            Spacer()
-                            Button(tr("Roll d%1$@", "\(row.die)")) { vm.rollHitDie(die: row.die) }.disabled(row.left == 0)
-                        }
-                    }
-                }
-                Section(tr("Rolled")) {
-                    ForEach(Array(rolls.enumerated()), id: \.offset) { _, r in
-                        Text(tr("d%1$@: %2$@ %3$@ = %4$@ HP", "\(r.die)", "\(r.roll)", signed(con), "\(max(0, r.roll + con))"))
-                    }
-                }
-                Text(tr("Resources that recharge on a Short Rest are restored.")).font(.caption)
-            }
-            .navigationTitle(tr("Short Rest"))
-            .toolbar {
-                Button(tr("Cancel")) { vm.cancelShortRest() }
-                Button(tr("Finish rest")) { vm.finishShortRest() }
-            }
-        }
     }
 }

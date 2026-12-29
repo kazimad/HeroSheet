@@ -7,11 +7,12 @@ Personal, non-commercial project.
 
 ## Status
 
-All six stages of the brief are implemented on Android and verified on an emulator; the SwiftUI app is written but has
-never been built (no Xcode was available), see `docs/decisions.md` ADR-017 and `docs/accessibility.md`.
+All six stages of the brief are implemented on Android and verified on an emulator. The SwiftUI app builds
+and was checked in the iOS simulator, but not on a device; it lags behind Android (see `docs/BACKLOG.md`, B-019).
 
     ./gradlew check :androidApp:assembleDebug        # unit tests, lint, coverage gate, debug APK
     ./gradlew :androidApp:connectedDebugAndroidTest  # Compose smoke tests (needs an emulator/device)
+    cd iosApp && swiftlint && xcodegen               # iOS: lint, then generate HeroSheet.xcodeproj (brew install xcodegen swiftlint)
     ./gradlew :content-pipeline:run --args="--source <5e-database>/src/2024/en --out shared/data/content/srd-2024 --report content-pipeline/report.md"
 
 ## Docs
