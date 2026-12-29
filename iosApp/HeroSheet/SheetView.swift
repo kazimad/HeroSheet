@@ -22,16 +22,7 @@ struct SheetView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let header = s.header(strings: L10n.strings) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
-                        ForEach(0..<tabs.count, id: \.self) { i in
-                            Button(tabs[i]) { tab = i }
-                                .buttonStyle(.borderedProminent)
-                                .tint(tab == i ? .accentColor : .gray)
-                        }
-                    }
-                    .padding(.horizontal)
-                }
+                SheetTabBar(titles: tabs, selection: $tab)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         switch tab {
@@ -51,11 +42,12 @@ struct SheetView: View {
                 ProgressView().padding()
             }
         }
+        .lanternPage()
         .navigationTitle(s.character?.name ?? tr("Character"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let n = s.sheet?.pendingChoices.count, n > 0 {
-                Button(tr("Needs decision (%1$@)", "\(n)")) { showChoices = true }.foregroundColor(.red)
+                Button(tr("Needs decision (%1$@)", "\(n)")) { showChoices = true }.foregroundColor(Lantern.error)
             }
         }
         .sheet(isPresented: $showChoices) { choicesSheet }
@@ -87,7 +79,9 @@ struct SheetView: View {
                     if pending.isEmpty { Text(tr("All decisions are made.")) }
                 }
                 .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .lanternPage()
             .navigationTitle(tr("Choices"))
             .toolbar { Button(tr("Done")) { showChoices = false } }
         }
@@ -106,8 +100,8 @@ private struct MainTab: View {
     @State private var described: String?
 
     var body: some View {
-        Text(header.classLine).font(.title2)
-        Text(header.subtitle).foregroundColor(.secondary)
+        Text(header.classLine).font(LanternFont.titleLarge)
+        Text(header.subtitle).font(LanternFont.bodyMedium).foregroundColor(Lantern.onSurfaceVariant)
         // Adaptive grid: cards wrap at large Dynamic Type sizes instead of truncating.
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 140), spacing: 8)], spacing: 8) {
             stat(tr("AC"), "\(header.armorClass)", spoken: tr("Armor Class %1$@", "\(header.armorClass)"))
@@ -122,8 +116,8 @@ private struct MainTab: View {
         GroupBox(tr("Hit Points")) {
             VStack {
                 VStack {
-                    Text("\(header.hpCurrent) / \(header.hpMax)").font(.title)
-                    if header.tempHp > 0 { Text(tr("+%1$@ temp", "\(header.tempHp)")).font(.caption) }
+                    Text("\(header.hpCurrent) / \(header.hpMax)").font(LanternFont.headlineMedium)
+                    if header.tempHp > 0 { Text(tr("+%1$@ temp", "\(header.tempHp)")).font(LanternFont.labelMedium).foregroundColor(Lantern.secondary) }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(tr("Hit points %1$@ of %2$@, temporary %3$@", "\(header.hpCurrent)", "\(header.hpMax)", "\(header.tempHp)"))
@@ -137,7 +131,7 @@ private struct MainTab: View {
                     Spacer()
                     TextField(tr("Amount"), text: $amount)
                         .keyboardType(.numberPad)
-                        .textFieldStyle(.roundedBorder)
+                        .lanternField()
                         .frame(width: 96)
                         .onChange(of: amount) { value in
                             let digits = String(value.filter { $0.isNumber }.prefix(3))
@@ -173,7 +167,7 @@ private struct MainTab: View {
                     }
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.lantern)
         }
 
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 8)], spacing: 8) {
@@ -181,7 +175,7 @@ private struct MainTab: View {
             Button(tr("Long Rest"), action: longRest)
             Button(tr("Level Up"), action: levelUp)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.lantern)
         .frame(maxWidth: 3 * 160 + 2 * 8)
         .frame(maxWidth: .infinity)
 
@@ -204,7 +198,7 @@ private struct MainTab: View {
         }
         GroupBox(tr("Skills")) {
             ForEach(s.skillGroups(strings: L10n.strings), id: \.ability) { group in
-                Text(group.ability).font(.subheadline).bold().frame(maxWidth: .infinity, alignment: .leading)
+                Text(group.ability).font(LanternFont.labelMedium).foregroundColor(Lantern.primary).frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 6).accessibilityAddTraits(.isHeader)
                 ForEach(group.skills, id: \.name) { k in
                     ValueRow(label: "\(k.expertise ? "★" : (k.proficient ? "●" : "○")) \(k.name)", value: signed(k.bonus))
@@ -217,8 +211,7 @@ private struct MainTab: View {
                     let active = s.conditionNames()
                     ForEach(SheetRowsKt.ALL_CONDITIONS, id: \.self) { c in
                         Button(L10n.strings.condition(name: c)) { vm.toggleCondition(name: c) }
-                            .buttonStyle(.borderedProminent)
-                            .tint(active.contains(c) ? .accentColor : .gray)
+                            .buttonStyle(.lanternChip(selected: active.contains(c)))
                             // Long press shows the SRD description; VoiceOver gets the same as a custom action.
                             // High priority: with `onLongPressGesture` the button took the press and toggled the condition.
                             .highPriorityGesture(LongPressGesture().onEnded { _ in described = c })
@@ -227,7 +220,7 @@ private struct MainTab: View {
                 }
             }
             Button(tr("Heroic Inspiration") + (header.inspiration ? " ✓" : "")) { vm.toggleInspiration() }
-                .buttonStyle(.bordered)
+                .buttonStyle(.lantern)
         }
         .alert(
             described.map { L10n.strings.condition(name: $0) } ?? "",
@@ -240,11 +233,10 @@ private struct MainTab: View {
     }
 
     private func stat(_ label: String, _ value: String, spoken: String) -> some View {
-        VStack { Text(value).font(.title2); Text(label).font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
+        VStack { Text(value).font(LanternFont.titleLarge); Text(label).font(LanternFont.labelMedium).lineLimit(1).minimumScaleFactor(0.7) }
             .frame(maxWidth: .infinity)
             .padding(8)
-            .background(Color.secondary.opacity(0.15))
-            .cornerRadius(8)
+            .lanternCard(LanternShape.small)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
     }
@@ -261,11 +253,11 @@ private struct ActionsTab: View {
             ForEach(s.attacks(strings: L10n.strings), id: \.name) { a in
                 HStack {
                     VStack(alignment: .leading) {
-                        Text(a.name).bold()
-                        Text([a.damage, a.note ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
+                        Text(a.name).font(LanternFont.titleMedium)
+                        Text([a.damage, a.note ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).lanternSupporting()
                     }
                     Spacer()
-                    Text(signed(a.toHit)).font(.title3)
+                    Text(signed(a.toHit)).font(LanternFont.titleLarge)
                 }
             }
         }
@@ -274,13 +266,13 @@ private struct ActionsTab: View {
             if rows.isEmpty { Text(tr("This character has no tracked resources.")) }
             ForEach(rows, id: \.id) { r in
                 HStack {
-                    VStack(alignment: .leading) { Text(r.name).bold(); Text(r.recharge).font(.caption) }
+                    VStack(alignment: .leading) { Text(r.name).font(LanternFont.titleMedium); Text(r.recharge).lanternSupporting() }
                     Spacer()
                     Button("−") { vm.spend(resourceId: r.id, amount: 1) }.disabled(r.left == 0).accessibilityLabel(tr("Use one %1$@", r.name))
                     Text("\(r.left)/\(r.max)").frame(minWidth: 56)
                     Button("+") { vm.spend(resourceId: r.id, amount: -1) }.disabled(r.left == r.max).accessibilityLabel(tr("Restore one %1$@", r.name))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.lantern)
             }
         }
         GroupBox(tr("Actions")) {
@@ -288,10 +280,10 @@ private struct ActionsTab: View {
             if actions.isEmpty { Text(tr("No special actions.")) }
             ForEach(actions, id: \.name) { a in
                 VStack(alignment: .leading) {
-                    Text("\(a.name) · \(typeLabel(a.actionType))").bold()
-                    if !a.description_.isEmpty { Text(a.description_).font(.callout) }
+                    Text("\(a.name) · \(typeLabel(a.actionType))").font(LanternFont.titleMedium)
+                    if !a.description_.isEmpty { Text(a.description_).font(LanternFont.bodyMedium) }
                     if let id = a.resourceId {
-                        Button(tr("Use")) { vm.spend(resourceId: id, amount: 1) }.buttonStyle(.bordered)
+                        Button(tr("Use")) { vm.spend(resourceId: id, amount: 1) }.buttonStyle(.lantern)
                     }
                 }
             }
@@ -329,7 +321,7 @@ private struct SpellsTab: View {
                         Text(tr("Level %1$@", "\(row.level)"))
                         Spacer()
                         ForEach(0..<Int(row.total), id: \.self) { k in
-                            Image(systemName: k < Int(row.used) ? "square.fill" : "square")
+                            Image(systemName: k < Int(row.used) ? "square.fill" : "square").foregroundColor(Lantern.secondary)
                                 .onTapGesture { vm.setSlotSpent(levelIndex: row.level - 1, spent: k >= Int(row.used)) }
                                 .accessibilityLabel(tr(
                                     k < Int(row.used) ? "Level %1$@ slot %2$@, spent" : "Level %1$@ slot %2$@, available",
@@ -340,13 +332,13 @@ private struct SpellsTab: View {
                     }
                 }
             }
-            Button(tr("Manage spells")) { managing = true }.buttonStyle(.bordered)
+            Button(tr("Manage spells")) { managing = true }.buttonStyle(.lantern)
                 .sheet(isPresented: $managing) { manage }
-            TextField(tr("Filter spells"), text: $query).textFieldStyle(.roundedBorder)
+            TextField(tr("Filter spells"), text: $query).lanternField()
             ForEach(s.knownSpellRows(strings: L10n.strings).filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }, id: \.id) { sp in
                 DisclosureGroup(sp.name + (sp.alwaysPrepared ? " · " + tr("always prepared") : "")) {
-                    Text(sp.summary).font(.caption)
-                    Text(sp.description_).font(.callout)
+                    Text(sp.summary).lanternSupporting()
+                    Text(sp.description_).font(LanternFont.bodyMedium)
                 }
             }
         }
@@ -363,7 +355,9 @@ private struct SpellsTab: View {
                     if picked.contains(sp.id) { picked.remove(sp.id) } else { picked.insert(sp.id) }
                 }
                 .disabled(!canPick)
+                .listRowBackground(Lantern.surfaceContainer)
             }
+            .lanternPage()
             .navigationTitle(s.spellCounts(selected: picked).label(strings: L10n.strings))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -389,8 +383,11 @@ private struct FeaturesTab: View {
         }
         ForEach(s.featureRows(), id: \.id) { f in
             DisclosureGroup(f.level > 0 ? L10n.strings.featureAtLevel(name: f.name, level: f.level) : f.name) {
-                Text(f.source).font(.caption)
-                Text(f.description_).font(.callout)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(f.source).lanternSupporting()
+                    Text(f.description_).font(LanternFont.bodyMedium)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -407,9 +404,9 @@ private struct InventoryTab: View {
 
     var body: some View {
         if let sheet = s.sheet {
-            Text(tr("Armor Class %1$@", "\(sheet.armorClass)")).font(.title3)
+            Text(tr("Armor Class %1$@", "\(sheet.armorClass)")).font(LanternFont.titleLarge)
             if !sheet.unresolvedInventory.isEmpty {
-                Text(tr("Some equipped items are not in the loaded content, so AC may be inaccurate.")).foregroundColor(.red)
+                Text(tr("Some equipped items are not in the loaded content, so AC may be inaccurate.")).foregroundColor(Lantern.error)
             }
         }
         GroupBox(tr("Coins")) {
@@ -418,7 +415,7 @@ private struct InventoryTab: View {
                 let amount = Int(currency?.amount(unit: unit) ?? 0)
                 let name = L10n.strings.coin(unit: unit)
                 HStack {
-                    Text("\(amount) \(L10n.strings.coinAbbr(slug: unit.name.lowercased()))").font(.headline)
+                    Text("\(amount) \(L10n.strings.coinAbbr(slug: unit.name.lowercased()))").font(LanternFont.titleMedium)
                         .accessibilityLabel(tr("%1$@ %2$@ pieces", "\(amount)", name))
                     Spacer()
                     Button("−10") { vm.adjustCurrency(unit: unit, delta: -10) }.disabled(amount == 0).accessibilityLabel(tr("Remove %1$@ %2$@", "10", name))
@@ -426,13 +423,13 @@ private struct InventoryTab: View {
                     Button("+1") { vm.adjustCurrency(unit: unit, delta: 1) }.accessibilityLabel(tr("Add %1$@ %2$@", "1", name))
                     Button("+10") { vm.adjustCurrency(unit: unit, delta: 10) }.accessibilityLabel(tr("Add %1$@ %2$@", "10", name))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.lantern)
             }
             Button(tr(showAllCoins ? "Hide electrum and platinum" : "Show electrum and platinum")) { showAllCoins.toggle() }
         }
         ForEach(s.inventoryRows(strings: L10n.strings), id: \.position) { row in
             HStack {
-                VStack(alignment: .leading) { Text(row.name).bold(); Text(row.detail).font(.caption) }
+                VStack(alignment: .leading) { Text(row.name).font(LanternFont.titleMedium); Text(row.detail).lanternSupporting() }
                 Spacer()
                 Button("−") { vm.setQuantity(position: row.position, qty: row.qty - 1) }
                     .disabled(row.qty <= 1)
@@ -445,13 +442,13 @@ private struct InventoryTab: View {
                 ).labelsHidden()
                 Button("✕") { vm.removeItem(position: row.position) }.accessibilityLabel(tr("Remove %1$@", row.name))
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.lantern)
         }
         HStack {
-            TextField(tr("Custom item name"), text: $custom).textFieldStyle(.roundedBorder)
+            TextField(tr("Custom item name"), text: $custom).lanternField()
             Button(tr("Add")) { vm.addItem(id: nil, name: custom); custom = "" }.disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
         }
-        Button(tr("Custom item with bonuses…")) { showCustom = true }.buttonStyle(.bordered)
+        Button(tr("Custom item with bonuses…")) { showCustom = true }.buttonStyle(.lantern)
             .sheet(isPresented: $showCustom) {
                 CustomItemSheet(initialName: custom) { name, effects in
                     vm.addCustomItem(name: name, effects: effects, equipped: true)
@@ -471,11 +468,11 @@ private struct NotesTab: View {
     @State private var backstory = ""
 
     var body: some View {
-        Text(tr("Notes")).font(.headline)
-        TextEditor(text: $notes).frame(minHeight: 140).border(Color.secondary)
+        Text(tr("Notes")).font(LanternFont.titleMedium).foregroundColor(Lantern.primary)
+        TextEditor(text: $notes).frame(minHeight: 140).lanternField()
             .onChange(of: notes) { vm.setNotes(text: $0) }
-        Text(tr("Backstory")).font(.headline)
-        TextEditor(text: $backstory).frame(minHeight: 140).border(Color.secondary)
+        Text(tr("Backstory")).font(LanternFont.titleMedium).foregroundColor(Lantern.primary)
+        TextEditor(text: $backstory).frame(minHeight: 140).lanternField()
             .onChange(of: backstory) { vm.setBackstory(text: $0) }
             .onAppear {
                 notes = s.character?.profile.notes ?? ""

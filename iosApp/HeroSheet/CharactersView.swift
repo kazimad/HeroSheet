@@ -24,8 +24,8 @@ struct CharactersView: View {
                 ForEach(box.state.items, id: \.id) { item in
                     Button { path.append(item.id) } label: {
                         VStack(alignment: .leading) {
-                            Text(item.name).font(.title3)
-                            Text(item.summary).font(.subheadline).foregroundColor(.secondary)
+                            Text(item.name).font(LanternFont.titleMedium).foregroundColor(Lantern.onSurface)
+                            Text(item.summary).font(LanternFont.bodyMedium).foregroundColor(Lantern.onSurfaceVariant)
                         }
                     }
                     .contextMenu {
@@ -36,7 +36,9 @@ struct CharactersView: View {
                         Button(tr("Delete"), role: .destructive) { toDelete = item }
                     }
                 }
+                .listRowBackground(Lantern.surfaceContainer)
             }
+            .lanternPage()
             .navigationTitle(tr("Characters"))
             .onChange(of: start) { state in applyStart(state.destination) }
             .onAppear { applyStart(start.destination) }

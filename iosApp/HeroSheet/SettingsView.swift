@@ -20,53 +20,56 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                // HeroSheetApp watches the same setting and switches the idle timer.
-                Toggle(tr("Keep screen on"), isOn: Binding(
-                    get: { themeBox.state.keepScreenOn },
-                    set: { viewModel.onKeepScreenOnChanged(enabled: $0) }
-                ))
-                Section(tr("Theme")) {
-                    Picker(tr("Theme"), selection: Binding(get: { themeBox.state.themeMode }, set: { viewModel.onThemeModeChanged(mode: $0) })) {
-                        Text(tr("System")).tag(ThemeMode.system)
-                        Text(tr("Light")).tag(ThemeMode.light)
-                        Text(tr("Dark")).tag(ThemeMode.dark)
+                Group {
+                    // HeroSheetApp watches the same setting and switches the idle timer.
+                    Toggle(tr("Keep screen on"), isOn: Binding(
+                        get: { themeBox.state.keepScreenOn },
+                        set: { viewModel.onKeepScreenOnChanged(enabled: $0) }
+                    ))
+                    Section(tr("Theme")) {
+                        LanternSegments(
+                            options: [(ThemeMode.system, tr("System")), (.light, tr("Light")), (.dark, tr("Dark"))],
+                            selection: Binding(get: { themeBox.state.themeMode }, set: { viewModel.onThemeModeChanged(mode: $0) })
+                        )
+                        .listRowInsets(EdgeInsets())
                     }
-                    .pickerStyle(.segmented)
-                }
-                Section(tr("Language")) {
-                    // Language names stay in their own language. The app rebuilds its screens on a change (ADR-029).
-                    Picker(tr("Language"), selection: Binding(
-                        get: { themeBox.state.language?.tag ?? "" },
-                        set: { tag in viewModel.onLanguageChanged(language: AppLanguage.entries.first { $0.tag == tag }) }
-                    )) {
-                        Text(tr("System language")).tag("")
-                        Text("English").tag("en")
-                        Text("Русский").tag("ru")
-                    }
-                    // A menu: "System language" does not fit in a segment.
-                    .pickerStyle(.menu)
-                }
-                Section(tr("Content packs")) {
-                    ForEach(s.packs, id: \.id) { p in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(p.name)
-                                Text(tr("%1$@ entries · version %2$@ · %3$@", "\(p.entityCount)", p.version, p.license)
-                                     + (p.isPrivate ? " · " + tr("private") : ""))
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            if p.isPrivate { Button(tr("Remove")) { toRemove = p }.buttonStyle(.borderless) }
-                            Toggle("", isOn: Binding(get: { p.enabled }, set: { vm.setEnabled(packId: p.id, enabled: $0) })).labelsHidden()
+                    Section(tr("Language")) {
+                        // Language names stay in their own language. The app rebuilds its screens on a change (ADR-029).
+                        Picker(tr("Language"), selection: Binding(
+                            get: { themeBox.state.language?.tag ?? "" },
+                            set: { tag in viewModel.onLanguageChanged(language: AppLanguage.entries.first { $0.tag == tag }) }
+                        )) {
+                            Text(tr("System language")).tag("")
+                            Text("English").tag("en")
+                            Text("Русский").tag("ru")
                         }
+                        // A menu: "System language" does not fit in a segment.
+                        .pickerStyle(.menu)
                     }
-                    Button(tr("Import pack…")) { importing = true }.disabled(s.importing)
-                    // swiftlint:disable:next line_length - the English text is the translation key.
-                    Text(tr("A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations."))
-                        .font(.caption)
+                    Section(tr("Content packs")) {
+                        ForEach(s.packs, id: \.id) { p in
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(p.name)
+                                    Text(tr("%1$@ entries · version %2$@ · %3$@", "\(p.entityCount)", p.version, p.license)
+                                         + (p.isPrivate ? " · " + tr("private") : ""))
+                                        .lanternSupporting()
+                                }
+                                Spacer()
+                                if p.isPrivate { Button(tr("Remove")) { toRemove = p }.buttonStyle(.borderless) }
+                                Toggle("", isOn: Binding(get: { p.enabled }, set: { vm.setEnabled(packId: p.id, enabled: $0) })).labelsHidden()
+                            }
+                        }
+                        Button(tr("Import pack…")) { importing = true }.disabled(s.importing)
+                        // swiftlint:disable:next line_length - the English text is the translation key.
+                        Text(tr("A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations."))
+                            .font(LanternFont.bodySmall)
+                    }
+                    Section { NavigationLink(tr("About & legal")) { AboutView(state: s) } }
                 }
-                Section { NavigationLink(tr("About & legal")) { AboutView(state: s) } }
+                .listRowBackground(Lantern.surfaceContainer)
             }
+            .lanternPage()
             .navigationTitle(tr("Settings"))
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText]) { result in
                 switch result {
@@ -104,19 +107,20 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(AboutText.shared.APP_NAME).font(.title2)
+                Text(AboutText.shared.APP_NAME).font(LanternFont.titleLarge)
                 Text(L10n.strings.aboutDisclaimer)
-                Text(tr("Content licences")).font(.headline)
+                Text(tr("Content licences")).font(LanternFont.titleMedium).foregroundColor(Lantern.primary)
                 Text(L10n.strings.aboutSrdNote)
                 ForEach(Array(state.attributions.enumerated()), id: \.offset) { _, pair in
-                    Text((pair.first ?? "") as String).font(.subheadline).bold()
+                    Text((pair.first ?? "") as String).font(LanternFont.titleSmall)
                     Text((pair.second ?? "") as String)
                 }
-                Text(tr("Content versions")).font(.headline)
+                Text(tr("Content versions")).font(LanternFont.titleMedium).foregroundColor(Lantern.primary)
                 ForEach(state.packs, id: \.id) { p in Text("\(p.name): \(p.version)" + (p.enabled ? "" : " (\(tr("off")))")) }
             }
             .padding()
         }
+        .lanternPage()
         .navigationTitle(tr("About & legal"))
     }
 }

@@ -22,20 +22,23 @@ struct CompendiumView: View {
                     tr("Search %1$@", s.category.title(strings: L10n.strings).lowercased()),
                     text: Binding(get: { s.query }, set: { vm.setQuery(query: $0) })
                 )
-                    .textFieldStyle(.roundedBorder)
+                    .lanternField()
                     .padding(.horizontal)
                 filters
-                Text(tr("%1$@ of %2$@", "\(s.rows.count)", "\(s.total)")).font(.caption).padding(.horizontal)
+                Text(tr("%1$@ of %2$@", "\(s.rows.count)", "\(s.total)")).lanternSupporting().padding(.horizontal)
                 List(s.rows, id: \.id) { row in
                     Button { vm.open(id: row.id) } label: {
                         VStack(alignment: .leading) {
-                            Text(row.name)
-                            if !row.subtitle.isEmpty { Text(row.subtitle).font(.caption).foregroundColor(.secondary) }
+                            Text(row.name).font(LanternFont.titleMedium).foregroundColor(Lantern.onSurface)
+                            if !row.subtitle.isEmpty { Text(row.subtitle).lanternSupporting() }
                         }
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparatorTint(Lantern.outlineVariant)
                 }
                 .listStyle(.plain)
             }
+            .lanternPage()
             .navigationTitle(tr("Compendium"))
             .sheet(isPresented: Binding(get: { s.detail != nil }, set: { if !$0 { vm.closeDetail() } })) {
                 if let d = s.detail { DetailView(detail: d, close: { vm.closeDetail() }) }
@@ -71,7 +74,7 @@ struct CompendiumView: View {
     }
 
     private func chip(_ title: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(title, action: action).buttonStyle(.borderedProminent).tint(on ? .accentColor : .gray)
+        Button(title, action: action).buttonStyle(.lanternChip(selected: on)).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -82,15 +85,17 @@ private struct DetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(detail.subtitle).foregroundColor(.secondary)
+                    Text(detail.subtitle).foregroundColor(Lantern.onSurfaceVariant)
                     ForEach(detail.facts, id: \.self) { Text($0) }
                     ForEach(detail.sections, id: \.title) { sec in
-                        Text(sec.title).font(.headline).padding(.top, 8)
+                        Text(sec.title).font(LanternFont.titleMedium).foregroundColor(Lantern.primary).accessibilityAddTraits(.isHeader).padding(.top, 8)
                         Text(sec.text)
                     }
                 }
                 .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .lanternPage()
             .navigationTitle(detail.title)
             .toolbar { Button(tr("Close"), action: close) }
         }

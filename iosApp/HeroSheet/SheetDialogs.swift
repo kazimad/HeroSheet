@@ -16,7 +16,7 @@ struct CustomItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(tr("Name"), text: $name)
+                TextField(tr("Name"), text: $name).listRowBackground(Lantern.surfaceContainer)
                 ForEach([CustomEffectGroup.stat, .abilityScore, .skill], id: \.self) { group in
                   Section(L10n.strings.customEffectGroup(g: group)) {
                     ForEach(CustomEffect.entries.filter { $0.group == group }, id: \.key) { effect in
@@ -27,8 +27,10 @@ struct CustomItemSheet: View {
                         )
                     }
                   }
+                  .listRowBackground(Lantern.surfaceContainer)
                 }
             }
+            .lanternPage()
             .navigationTitle(tr("Custom item"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -67,6 +69,7 @@ struct LevelUpSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Lantern.surfaceContainer)
                 if let cls = selected {
                     Section(tr("Hit Points")) {
                         SelectRow(title: tr("Average (%1$@)", "\(cls.hitDie / 2 + 1)"), selected: !useRoll) { useRoll = false }
@@ -74,9 +77,12 @@ struct LevelUpSheet: View {
                         SelectRow(title: tr("Roll d%1$@", "\(cls.hitDie)") + rolled, selected: useRoll) { useRoll = true }
                         if useRoll { Button(tr("Roll d%1$@", "\(cls.hitDie)")) { roll = vm.rollDie(sides: cls.hitDie) } }
                     }
-                    Text(tr("Con modifier is added automatically. New choices appear under \"Needs decision\".")).font(.caption)
+                    .listRowBackground(Lantern.surfaceContainer)
+                    Text(tr("Con modifier is added automatically. New choices appear under \"Needs decision\".")).font(LanternFont.bodySmall)
+                        .listRowBackground(Color.clear)
                 }
             }
+            .lanternPage()
             .navigationTitle(tr("Level Up"))
             .toolbar {
                 Button(tr("Cancel"), action: close)
@@ -107,17 +113,23 @@ struct ShortRestSheet: View {
                         HStack {
                             Text(tr("d%1$@ · %2$@ left", "\(row.die)", "\(row.left)"))
                             Spacer()
-                            Button(tr("Roll d%1$@", "\(row.die)")) { vm.rollHitDie(die: row.die) }.disabled(row.left == 0)
+                            Button(tr("Roll d%1$@", "\(row.die)")) { vm.rollHitDie(die: row.die) }
+                                .buttonStyle(.lantern)
+                                .disabled(row.left == 0)
                         }
                     }
                 }
+                .listRowBackground(Lantern.surfaceContainer)
                 Section(tr("Rolled")) {
                     ForEach(Array(rolls.enumerated()), id: \.offset) { _, r in
                         Text(tr("d%1$@: %2$@ %3$@ = %4$@ HP", "\(r.die)", "\(r.roll)", signed(con), "\(max(0, r.roll + con))"))
                     }
                 }
-                Text(tr("Resources that recharge on a Short Rest are restored.")).font(.caption)
+                .listRowBackground(Lantern.surfaceContainer)
+                Text(tr("Resources that recharge on a Short Rest are restored.")).font(LanternFont.bodySmall)
+                    .listRowBackground(Color.clear)
             }
+            .lanternPage()
             .navigationTitle(tr("Short Rest"))
             .toolbar {
                 Button(tr("Cancel")) { vm.cancelShortRest() }

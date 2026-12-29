@@ -17,9 +17,9 @@ struct ContentView: View {
         if box.state is ContentStateReady {
             tabs
         } else if let failed = box.state as? ContentStateFailed {
-            VStack { Text(tr("Could not load game content")).font(.title3); Text(failed.message) }.padding()
+            VStack { Text(tr("Could not load game content")).font(LanternFont.titleLarge); Text(failed.message) }.padding().lanternPage()
         } else {
-            VStack { ProgressView(); Text(tr("Preparing game content…")) }
+            VStack { ProgressView(); Text(tr("Preparing game content…")) }.frame(maxHeight: .infinity).lanternPage()
         }
     }
 

@@ -57,10 +57,12 @@ struct SelectRow: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundColor(selected ? Lantern.primary : Lantern.outline)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading) {
                     Text(title)
-                    if let subtitle = subtitle { Text(subtitle).font(.caption).foregroundColor(.secondary) }
+                    if let subtitle = subtitle { Text(subtitle).lanternSupporting() }
                 }
                 Spacer()
             }
@@ -80,9 +82,9 @@ struct ChoicePickerView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(I18nKt.engineText(L10n.strings, text: info.prompt)).font(.headline)
+            Text(I18nKt.engineText(L10n.strings, text: info.prompt)).font(LanternFont.titleMedium)
             Text(tr("%1$@ of %2$@ chosen · %3$@", "\(info.picked.count)", "\(info.choose)", I18nKt.engineText(L10n.strings, text: info.sourceName)))
-                .font(.caption).foregroundColor(.secondary)
+                .lanternSupporting()
             if info.repeatable {
                 ForEach(info.options, id: \.id) { option in
                     let count = info.picked.filter { $0 == option.id }.count
@@ -94,7 +96,7 @@ struct ChoicePickerView: View {
                         Button("+") { onChange(info.picked + [option.id]) }
                             .disabled(info.picked.count >= Int(info.choose))
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.lantern)
                 }
             } else {
                 ForEach(info.options, id: \.id) { option in
