@@ -21,6 +21,7 @@ jobs:
       # Not yet exercised: no Xcode was available when these steps were written (see docs/decisions.md ADR-017).
       - run: brew install xcodegen swiftlint
       - run: cd iosApp && swiftlint && xcodegen
+      # No device name: the simulators on the runner change. The shared framework has no x86_64 simulator target.
       - run: >
           cd iosApp && xcodebuild -project HeroSheet.xcodeproj -scheme HeroSheet
-          -destination 'platform=iOS Simulator,name=iPhone 16' build
+          -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
