@@ -115,7 +115,8 @@ from Swift, so `SheetRows.kt` offers flat projections (`header()`, `abilityRows(
 domain model directly.
 
 **Consequences.** All Swift in `iosApp/HeroSheet` and `HeroSheetUITests` is **unverified**. Expect small compile fixes
-(Kotlin/Native name mangling such as `description_`, `Int32` conversions). View models are never `clear()`ed on iOS yet.
+(Kotlin/Native name mangling such as `description_`, `Int32` conversions). View models are never `clear()`ed on iOS yet
+(done since: ADR-034).
 
 **Update 2026-12-29.** The Swift code builds with Xcode 27.3 and was checked in the simulator (B-019). Extension functions
 such as `SheetUiState.header()` are methods in Swift: `s.header(strings:)`, not `SheetRowsKt.header(s, ...)`.
@@ -363,3 +364,24 @@ Equipped items are listed first, then the rest; each group by name until the pla
 place is `InventoryEntry.sortIndex`: the stored list itself is not reordered, so positions (used by edits and by custom
 item effects) stay stable. Dragging stays within a group. An item that is equipped or unequipped forgets its place; in a
 hand-ordered group, items without a place follow by name. "Sort by name" drops every place.
+
+## ADR-034: iOS screens own and clear their view models; edits outlive the screen
+
+**Context.** Shared view models extend `androidx.lifecycle.ViewModel`. On Android the activity's `ViewModelStore` clears
+them. On iOS nobody did: `ViewModelBox` closed its state subscription only, so `viewModelScope` stayed active and every
+opened sheet kept listening to `ContentLanguage` (seen in the simulator: two sheets opened and closed, none cleared).
+
+**Decision.**
+
+- `ViewModelOwner` (presentation, common) puts a view model into its own `ViewModelStore`. `ViewModelBox` holds one and
+  calls `clear()` in `deinit`. Objects that are not view models (`ContentBootstrap`) are ignored.
+- The view model is created **inside** the `StateObject` autoclosure. `SheetView.init` created it before the closure, so
+  each extra run of that init would have made another view model.
+- Clearing cancels `viewModelScope`, so `SheetViewModel` runs every edit in `NonCancellable`: an edit made just before
+  Back is still saved, in order.
+- Android notes are saved when the field leaves the screen and on `ON_STOP`, not only 600 ms after the last keystroke.
+  The fields belong to one view model (`key(vm)`): in the wide layout the text typed for one character used to stay in the
+  field, and be saved, for the next one.
+
+**Consequences.** New iOS screens get this for free through `ViewModelBox`. An edit that never finishes would keep its view
+model alive; edits only touch the local database.

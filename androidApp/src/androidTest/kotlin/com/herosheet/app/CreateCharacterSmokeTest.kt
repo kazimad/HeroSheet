@@ -1,10 +1,12 @@
 package com.herosheet.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
@@ -14,54 +16,51 @@ class CreateCharacterSmokeTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private fun waitFor(text: String) {
-        rule.waitUntil(timeoutMillis = 30_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
-    }
+    private fun next() = rule.tap(hasText("Next"))
 
-    private fun next() = rule.onNodeWithText("Next").performClick()
+    private fun inDialog(text: String) = hasText(text) and hasAnyAncestor(isDialog())
 
     @Test
     fun createsAPaladin() {
-        waitFor("New character")
-        rule.onNodeWithText("New character").performClick()
+        rule.openCharacterList()
+        rule.tap(named("New character"))
 
-        waitFor("Choose a class")
-        waitFor("Paladin") // options load asynchronously
-        rule.onNodeWithText("Paladin").performClick()
+        rule.waitFor(hasText("Choose a class"))
+        rule.scrollAndTap(hasText("Paladin"))
         next()
-        rule.onNodeWithText("Dwarf").performClick()
+        rule.scrollAndTap(hasText("Dwarf"))
         next()
-        rule.onNodeWithText("Acolyte").performClick()
+        rule.scrollAndTap(hasText("Acolyte"))
         // Background ability score increase: +1 to each of the three offered scores.
-        repeat(3) { rule.onAllNodesWithText("+")[it].performClick() }
+        listOf("Intelligence", "Wisdom", "Charisma").forEach { rule.scrollAndTap(named("Increase $it")) }
         next()
-        rule.onNodeWithText("Standard Array").performClick()
+        rule.scrollAndTap(hasText("Standard Array"))
         next()
-        rule.onNodeWithText("Athletics").performClick()
-        rule.onNodeWithText("Insight").performClick()
+        rule.scrollAndTap(hasText("Athletics"))
+        rule.scrollAndTap(hasText("Persuasion")) // not Insight: Acolyte already gives it, so its row is disabled
         next()
         next() // equipment: default option A
-        rule.onNodeWithText("Name").performTextInput("Test Hero")
-        rule.onNodeWithText("Create").performClick()
+        rule.waitFor(hasText("Name") and hasSetTextAction())
+        rule.onNode(hasText("Name") and hasSetTextAction()).performTextInput("Test Hero")
+        rule.tap(hasText("Create"))
 
-        waitFor("Hit Points")
+        rule.waitFor(named("Hit points", substring = true))
         rule.onNodeWithText("Test Hero").assertIsDisplayed()
-        rule.onNodeWithText("Paladin 1", substring = true).assertIsDisplayed()
+        rule.waitFor(hasText("Paladin 1", substring = true))
 
-        // Level Up to 2: the Fighting Style feat becomes a decision.
-        rule.onNodeWithText("Level Up").performClick()
-        rule.onNodeWithText("Paladin").performClick()
-        rule.onAllNodesWithText("Level Up")[1].performClick()
-        waitFor("Paladin 2")
-        waitFor("Needs decision (1)")
+        // Level Up to 2 (the current class is preselected): the Fighting Style feat becomes a decision.
+        rule.scrollAndTap(hasText("Level Up"))
+        rule.tap(inDialog("Level Up"))
+        rule.waitFor(hasText("Paladin 2", substring = true))
+        rule.waitFor(hasText("Needs decision (1)"))
 
         // Short Rest: spend a Hit Die, finish.
-        rule.onNodeWithText("Short Rest").performClick()
-        rule.onNodeWithText("Roll d10").performClick()
-        rule.onNodeWithText("Finish rest").performClick()
+        rule.scrollAndTap(hasText("Short Rest"))
+        rule.tap(inDialog("Roll d10"))
+        rule.tap(inDialog("Finish rest"))
         // Long Rest.
-        rule.onNodeWithText("Long Rest").performClick()
-        rule.onNodeWithText("Take Long Rest").performClick()
-        waitFor("Hit Points")
+        rule.scrollAndTap(hasText("Long Rest"))
+        rule.tap(inDialog("Take Long Rest"))
+        rule.waitFor(named("Hit points", substring = true))
     }
 }

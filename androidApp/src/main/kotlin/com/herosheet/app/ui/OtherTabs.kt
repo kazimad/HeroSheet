@@ -30,10 +30,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.herosheet.domain.model.ClassDef
 import com.herosheet.domain.model.CoinUnit
 import com.herosheet.presentation.sheet.CustomEffect
@@ -403,25 +407,41 @@ fun NotesTab(
     vm: SheetViewModel,
 ) {
     val profile = state.character?.profile ?: return
-    DebouncedField(stringResource(R.string.tab_notes), profile.notes.orEmpty(), vm::setNotes)
-    DebouncedField(stringResource(R.string.backstory), profile.backstory.orEmpty(), vm::setBackstory)
+    // In the wide layout another character can replace this one in place: its fields must not inherit the typed text.
+    key(vm) {
+        DebouncedField(stringResource(R.string.tab_notes), profile.notes.orEmpty(), vm::setNotes)
+        DebouncedField(stringResource(R.string.backstory), profile.backstory.orEmpty(), vm::setBackstory)
+    }
 }
 
-/** Text is kept locally while typing and saved shortly after the last keystroke. */
+/**
+ * Text is kept locally while typing and saved shortly after the last keystroke, or at once when the field goes away (tab
+ * change, Back) or the app goes to the background, so the last words are never lost.
+ */
 @Composable
 private fun DebouncedField(
     label: String,
-    initial: String,
+    stored: String,
     onSave: (String) -> Unit,
 ) {
-    var text by remember { mutableStateOf(initial) }
-    LaunchedEffect(text) {
-        if (text != initial) {
-            delay(SAVE_DELAY_MS)
-            onSave(text)
-        }
+    // Null until the user types: until then the field follows the stored text, which may still be on its way.
+    var typed by remember { mutableStateOf<String?>(null) }
+    var saved by remember { mutableStateOf<String?>(null) }
+    val save by rememberUpdatedState(onSave)
+
+    fun flush() {
+        val text = typed ?: return
+        if (text == saved) return
+        saved = text
+        save(text)
     }
-    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(bottom = 12.dp), label = { Text(label) }, minLines = 5)
+    LaunchedEffect(typed) {
+        delay(SAVE_DELAY_MS)
+        flush()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { flush() }
+    DisposableEffect(Unit) { onDispose { flush() } }
+    OutlinedTextField(typed ?: stored, { typed = it }, Modifier.fillMaxWidth().padding(bottom = 12.dp), label = { Text(label) }, minLines = 5)
 }
 
 private const val SAVE_DELAY_MS = 600L

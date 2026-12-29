@@ -91,7 +91,8 @@ fun CharactersScreen(
         ExtendedFloatingActionButton(
             onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            // The button hides its text from the accessibility tree, so the icon has to carry the name.
+            icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_character)) },
             text = { Text(stringResource(R.string.new_character)) },
         )
     }

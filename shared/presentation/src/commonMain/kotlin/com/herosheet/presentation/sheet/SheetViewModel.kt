@@ -29,6 +29,7 @@ import com.herosheet.presentation.i18n.Strings
 import com.herosheet.presentation.i18n.UiText
 import com.herosheet.presentation.i18n.toUiText
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.drop
@@ -243,13 +244,11 @@ class SheetViewModel(
         }
 
     fun setPrepared(spellIds: List<String>) {
-        viewModelScope.launch {
-            lock.withLock {
-                val c = mutable.value.character ?: return@withLock
-                when (val r = prepareSpells(c, spellIds)) {
-                    is AppResult.Success -> publish(r.value, save = true)
-                    is AppResult.Failure -> mutable.update { it.copy(message = r.error.toUiText()) }
-                }
+        edit {
+            val c = mutable.value.character ?: return@edit
+            when (val r = prepareSpells(c, spellIds)) {
+                is AppResult.Success -> publish(r.value, save = true)
+                is AppResult.Failure -> mutable.update { it.copy(message = r.error.toUiText()) }
             }
         }
     }
@@ -339,13 +338,11 @@ class SheetViewModel(
     fun setChoice(key: String, picks: List<String>) = mutate { c, _ -> applyChoice(c, key, picks) }
 
     fun levelUp(classId: String, hpRoll: Int?) {
-        viewModelScope.launch {
-            lock.withLock {
-                val c = mutable.value.character ?: return@withLock
-                when (val r = levelUp(c, classId, hpRoll)) {
-                    is AppResult.Success -> publish(r.value, save = true)
-                    is AppResult.Failure -> mutable.update { it.copy(message = r.error.toUiText()) }
-                }
+        edit {
+            val c = mutable.value.character ?: return@edit
+            when (val r = levelUp(c, classId, hpRoll)) {
+                is AppResult.Success -> publish(r.value, save = true)
+                is AppResult.Failure -> mutable.update { it.copy(message = r.error.toUiText()) }
             }
         }
     }
@@ -402,21 +399,28 @@ class SheetViewModel(
 
     private fun fail(error: com.herosheet.core.AppError): Nothing = throw Rejected(error)
 
-    /** Runs [change] on the current character, saves it and recomputes the sheet. */
-    private fun mutate(change: (Character, CharacterSheet) -> Character) {
+    /**
+     * Runs one edit at a time. An edit is finished even if the screen goes away and the view model is cleared meanwhile:
+     * otherwise the last tap or the last words of a note, still waiting for their turn, would not be saved (ADR-034).
+     */
+    private fun edit(block: suspend () -> Unit) {
         viewModelScope.launch {
-            lock.withLock {
-                val s = mutable.value
-                val c = s.character ?: return@withLock
-                val sheet = s.sheet ?: return@withLock
-                try {
-                    publish(change(c, sheet), save = true)
-                } catch (e: Rejected) {
-                    mutable.update { it.copy(message = e.error.toUiText()) }
-                }
-            }
+            withContext(NonCancellable) { lock.withLock { block() } }
         }
     }
+
+    /** Runs [change] on the current character, saves it and recomputes the sheet. */
+    private fun mutate(change: (Character, CharacterSheet) -> Character) =
+        edit {
+            val s = mutable.value
+            val c = s.character ?: return@edit
+            val sheet = s.sheet ?: return@edit
+            try {
+                publish(change(c, sheet), save = true)
+            } catch (e: Rejected) {
+                mutable.update { it.copy(message = e.error.toUiText()) }
+            }
+        }
 
     private suspend fun publish(character: Character, save: Boolean) {
         if (save) {

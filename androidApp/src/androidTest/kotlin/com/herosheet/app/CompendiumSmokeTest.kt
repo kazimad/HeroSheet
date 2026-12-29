@@ -1,9 +1,8 @@
 package com.herosheet.app
 
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
@@ -13,25 +12,21 @@ class CompendiumSmokeTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private fun waitFor(text: String) {
-        rule.waitUntil(timeoutMillis = 30_000) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
-    }
-
     @Test
     fun searchesSpellsAndShowsLegalText() {
-        waitFor("New character")
-        rule.onNodeWithText("Compendium").performClick()
-        waitFor("Search spells")
+        rule.openCharacterList()
+        rule.tap(hasText("Compendium"))
+        rule.waitFor(hasText("Search spells"))
         rule.onNodeWithText("Search spells").performTextInput("fireball")
-        waitFor("2 of 339") // Fireball and Delayed Blast Fireball
-        rule.onNodeWithText("Fireball").performClick()
-        waitFor("Casting time")
-        rule.onNodeWithText("Close").performClick()
+        rule.waitFor(hasText("2 of 339")) // Fireball and Delayed Blast Fireball
+        rule.tap(hasText("Fireball"))
+        rule.waitFor(hasText("Casting time", substring = true))
+        rule.tap(hasText("Close"))
 
-        rule.onNodeWithText("Settings").performClick()
-        waitFor("Content packs")
-        waitFor("System Reference Document 5.2.1")
-        rule.onNodeWithText("About & legal").performClick()
-        waitFor("Creative Commons Attribution 4.0")
+        rule.tap(hasText("Settings"))
+        rule.waitFor(hasText("Content packs"))
+        rule.waitFor(hasText("System Reference Document 5.2.1", substring = true))
+        rule.scrollAndTap(hasText("About & legal"))
+        rule.waitFor(hasText("Creative Commons Attribution 4.0", substring = true))
     }
 }

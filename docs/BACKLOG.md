@@ -27,6 +27,7 @@ Improvements after the MVP (stages 1–6). One item = one section. Newest ideas 
 | [B-023](#b-023-russian-ui-language) | Russian UI language and pack content (system language or in-app choice) | P2 | done on Android and iOS |
 | [B-024](#b-024-option-descriptions-in-pickers) | Read what an option does before picking it | P2 | done on Android |
 | [B-026](#b-026-inventory-order) | Equipped items first, by name, and ordering by hand | P2 | done on Android |
+| [B-027](#b-027-run-the-ui-tests-in-ci) | Run the UI tests in CI | P2 | todo |
 | [B-025](#b-025-features-change-the-sheet) | Species, class and feat features change the sheet | P1 | done on Android; limits open |
 
 ---
@@ -215,6 +216,7 @@ Xcode 27.3.
 - [x] XcodeGen 2.49.1 generates `HeroSheet.xcodeproj` from `project.yml` (git-ignored); it builds for the simulator and,
   unsigned, for a device. SwiftLint 0.65.1 reports no violations; the sheets of `SheetView.swift` moved to
   `SheetDialogs.swift`.
+- [x] View models are cleared when their screen closes, and a sheet makes only one (ADR-034); checked in the simulator.
 - [ ] Run the CI job (`ci.yml`, never exercised).
 - [ ] Run on a real iPhone; check iPad, VoiceOver, large Dynamic Type and the dark theme.
 - [x] `CreateCharacterUITests` also passes when a character exists: it goes back from the sheet to the list first.
@@ -332,3 +334,13 @@ features and items), the total, other speeds, and conditional modifiers that are
 - [x] Equipped items first, then the rest, each by name; press and hold a card to drag it within its group; "Sort by name".
 - [ ] Try dragging on a device (long lists scroll while dragging); not checked on the emulator.
 - [ ] iOS lists in the same order but has no dragging (B-019).
+
+## B-027: Run the UI tests in CI
+
+**Priority:** P2 · **Status:** todo.
+
+CI builds the apps but runs no UI test on either platform. Both Android smoke tests had been failing unnoticed: the "New
+character" button had no spoken name (fixed), and the scenario picked a skill the background already gives.
+
+- [ ] Run `:androidApp:connectedDebugAndroidTest` on an emulator in the Android job.
+- [ ] Run `CreateCharacterUITests` in the iOS job.

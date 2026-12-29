@@ -17,14 +17,17 @@ final class Observed<T: AnyObject>: ObservableObject {
     deinit { subscription?.close() }
 }
 
-/// Owns one Kotlin view model for the lifetime of a screen (via @StateObject) and publishes its state.
+/// Owns one Kotlin view model for the lifetime of a screen (via @StateObject), publishes its state and clears it when the
+/// screen is gone (ADR-034). Create the view model inside the `StateObject` autoclosure, never before it.
 final class ViewModelBox<VM: AnyObject, S: AnyObject>: ObservableObject {
     let vm: VM
     @Published private(set) var state: S
     private var subscription: Subscription?
+    private let owner: ViewModelOwner
 
     init(_ vm: VM, flow: Kotlinx_coroutines_coreStateFlow) {
         self.vm = vm
+        owner = ViewModelOwner(owned: vm)
         let watcher = StateWatcher<S>(flow: flow)
         state = watcher.value
         subscription = watcher.watch { [weak self] next in
@@ -32,7 +35,10 @@ final class ViewModelBox<VM: AnyObject, S: AnyObject>: ObservableObject {
         }
     }
 
-    deinit { subscription?.close() }
+    deinit {
+        subscription?.close()
+        owner.clear()
+    }
 }
 
 /// Shared look for rows of text with a trailing value.
