@@ -1,5 +1,5 @@
-import SwiftUI
 import HeroSheetShared
+import SwiftUI
 
 struct CompendiumView: View {
     @StateObject private var box: ViewModelBox<CompendiumViewModel, CompendiumUiState> = {
@@ -18,7 +18,10 @@ struct CompendiumView: View {
                         chip(c.title(strings: L10n.strings), s.category == c) { vm.selectCategory(category: c) }
                     }
                 }
-                TextField(tr("Search %1$@", s.category.title(strings: L10n.strings).lowercased()), text: Binding(get: { s.query }, set: { vm.setQuery(query: $0) }))
+                TextField(
+                    tr("Search %1$@", s.category.title(strings: L10n.strings).lowercased()),
+                    text: Binding(get: { s.query }, set: { vm.setQuery(query: $0) })
+                )
                     .textFieldStyle(.roundedBorder)
                     .padding(.horizontal)
                 filters
@@ -44,7 +47,8 @@ struct CompendiumView: View {
         if s.category == .spells {
             chips {
                 ForEach(0..<10, id: \.self) { l in
-                    chip(l == 0 ? L10n.strings.spellLevel(level: 0) : tr("Lv %1$@", "\(l)"), vm.isSpellLevelSelected(level: Int32(l))) { vm.toggleSpellLevel(level: Int32(l)) }
+                    let title = l == 0 ? L10n.strings.spellLevel(level: 0) : tr("Lv %1$@", "\(l)")
+                    chip(title, vm.isSpellLevelSelected(level: Int32(l))) { vm.toggleSpellLevel(level: Int32(l)) }
                 }
             }
             chips {

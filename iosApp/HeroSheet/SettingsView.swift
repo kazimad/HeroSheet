@@ -1,6 +1,6 @@
+import HeroSheetShared
 import SwiftUI
 import UniformTypeIdentifiers
-import HeroSheetShared
 
 struct SettingsView: View {
     @StateObject private var themeBox: ViewModelBox<SettingsViewModel, SettingsUiState> = {
@@ -12,7 +12,6 @@ struct SettingsView: View {
         let vm = SharedFactory.shared.packsViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
-    @State private var keepScreenOn = true
     @State private var importing = false
     @State private var toRemove: PackInfo?
     private var vm: PacksViewModel { box.vm }
@@ -21,12 +20,11 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Toggle(tr("Keep screen on"), isOn: $keepScreenOn)
-                    .onChange(of: keepScreenOn) { value in
-                        viewModel.onKeepScreenOnChanged(enabled: value)
-                        KeepScreenOn.shared.enabled = value
-                        UIApplication.shared.isIdleTimerDisabled = value
-                    }
+                // HeroSheetApp watches the same setting and switches the idle timer.
+                Toggle(tr("Keep screen on"), isOn: Binding(
+                    get: { themeBox.state.keepScreenOn },
+                    set: { viewModel.onKeepScreenOnChanged(enabled: $0) }
+                ))
                 Section(tr("Theme")) {
                     Picker(tr("Theme"), selection: Binding(get: { themeBox.state.themeMode }, set: { viewModel.onThemeModeChanged(mode: $0) })) {
                         Text(tr("System")).tag(ThemeMode.system)
@@ -45,14 +43,16 @@ struct SettingsView: View {
                         Text("English").tag("en")
                         Text("Русский").tag("ru")
                     }
-                    .pickerStyle(.segmented)
+                    // A menu: "System language" does not fit in a segment.
+                    .pickerStyle(.menu)
                 }
                 Section(tr("Content packs")) {
                     ForEach(s.packs, id: \.id) { p in
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(p.name)
-                                Text(tr("%1$@ entries · version %2$@ · %3$@", "\(p.entityCount)", p.version, p.license) + (p.isPrivate ? " · " + tr("private") : ""))
+                                Text(tr("%1$@ entries · version %2$@ · %3$@", "\(p.entityCount)", p.version, p.license)
+                                     + (p.isPrivate ? " · " + tr("private") : ""))
                                     .font(.caption).foregroundColor(.secondary)
                             }
                             Spacer()
@@ -61,6 +61,7 @@ struct SettingsView: View {
                         }
                     }
                     Button(tr("Import pack…")) { importing = true }.disabled(s.importing)
+                    // swiftlint:disable:next line_length - the English text is the translation key.
                     Text(tr("A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations."))
                         .font(.caption)
                 }
@@ -91,7 +92,8 @@ struct SettingsView: View {
                    isPresented: Binding(get: { s.importMessage != nil || !s.importErrors.isEmpty }, set: { if !$0 { vm.dismissImportResult() } })) {
                 Button(tr("OK")) { vm.dismissImportResult() }
             } message: {
-                Text(s.importMessage?.resolve(strings: L10n.strings) ?? (s.importErrors.map { "• \($0)" }.joined(separator: "\n") + "\n" + tr("Nothing was changed.")))
+                Text(s.importMessage?.resolve(strings: L10n.strings)
+                     ?? (s.importErrors.map { "• \($0)" } + [tr("Nothing was changed.")]).joined(separator: "\n"))
             }
         }
     }
@@ -107,8 +109,8 @@ struct AboutView: View {
                 Text(tr("Content licences")).font(.headline)
                 Text(L10n.strings.aboutSrdNote)
                 ForEach(Array(state.attributions.enumerated()), id: \.offset) { _, pair in
-                    Text(pair.first as! String).font(.subheadline).bold()
-                    Text(pair.second as! String)
+                    Text((pair.first ?? "") as String).font(.subheadline).bold()
+                    Text((pair.second ?? "") as String)
                 }
                 Text(tr("Content versions")).font(.headline)
                 ForEach(state.packs, id: \.id) { p in Text("\(p.name): \(p.version)" + (p.enabled ? "" : " (\(tr("off")))")) }

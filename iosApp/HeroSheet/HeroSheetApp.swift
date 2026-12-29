@@ -1,5 +1,5 @@
-import SwiftUI
 import HeroSheetShared
+import SwiftUI
 
 @main
 struct HeroSheetApp: App {
@@ -20,6 +20,7 @@ struct HeroSheetApp: App {
     var body: some Scene {
         WindowGroup {
             // The in-app language override (ADR-029): set before the views read it, and rebuild them when it changes.
+            // swiftlint:disable:next redundant_discardable_let - a bare `_ =` is not allowed in a view builder.
             let _ = {
                 L10n.overrideTag = settings.state.language?.tag
                 // Pack content (names, descriptions) follows the same language (ADR-030).
@@ -30,16 +31,17 @@ struct HeroSheetApp: App {
                 .preferredColorScheme(colorScheme(for: settings.state.themeMode))
         }
         .onChange(of: scenePhase) { phase in
-            // Keep the screen awake only while the app is in the foreground.
-            UIApplication.shared.isIdleTimerDisabled = (phase == .active) && KeepScreenOn.shared.enabled
+            keepScreenAwake(active: phase == .active, enabled: settings.state.keepScreenOn)
+        }
+        .onChange(of: settings.state.keepScreenOn) { enabled in
+            keepScreenAwake(active: scenePhase == .active, enabled: enabled)
         }
     }
 }
 
-/// Mirrors the shared `keepScreenOn` setting (default on) for the scene-phase handler.
-final class KeepScreenOn {
-    static let shared = KeepScreenOn()
-    var enabled = true
+/// Keeps the screen awake only while the app is in the foreground and the setting is on.
+private func keepScreenAwake(active: Bool, enabled: Bool) {
+    UIApplication.shared.isIdleTimerDisabled = active && enabled
 }
 
 /// `nil` follows the system setting.

@@ -58,4 +58,4 @@ scale ≥ 1.5. Slot pips and keypad keys keep ≥ 48 dp touch targets; each abil
 | Font scale 2.0 + dark theme, Android | checked by screenshots on the emulator |
 | Compose smoke tests | pass |
 | TalkBack pass by a person | **not done**: labels are set, nobody has listened to them yet |
-| VoiceOver, Dynamic Type, dark mode on iOS | **not done**: no Xcode |
+| VoiceOver, Dynamic Type, dark mode on iOS | **not done** (B-019) |

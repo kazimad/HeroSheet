@@ -1,14 +1,15 @@
-import SwiftUI
 import HeroSheetShared
+import SwiftUI
 
-/// Publishes a Kotlin `StateFlow` to SwiftUI. UNVERIFIED: written without Xcode (see docs/decisions.md ADR-017).
+/// Publishes a Kotlin `StateFlow` to SwiftUI. See docs/decisions.md ADR-017.
 final class Observed<T: AnyObject>: ObservableObject {
     @Published private(set) var value: T
     private var subscription: Subscription?
 
     init(_ flow: Kotlinx_coroutines_coreStateFlow) {
-        value = flow.value as! T
-        subscription = StateWatcher<T>(flow: flow).watch { [weak self] next in
+        let watcher = StateWatcher<T>(flow: flow)
+        value = watcher.value
+        subscription = watcher.watch { [weak self] next in
             self?.value = next
         }
     }
@@ -24,8 +25,9 @@ final class ViewModelBox<VM: AnyObject, S: AnyObject>: ObservableObject {
 
     init(_ vm: VM, flow: Kotlinx_coroutines_coreStateFlow) {
         self.vm = vm
-        state = flow.value as! S
-        subscription = StateWatcher<S>(flow: flow).watch { [weak self] next in
+        let watcher = StateWatcher<S>(flow: flow)
+        state = watcher.value
+        subscription = watcher.watch { [weak self] next in
             self?.state = next
         }
     }
@@ -49,7 +51,7 @@ func signed(_ n: Int32) -> String { n >= 0 ? "+\(n)" : "−\(-n)" }
 /// A tappable list row that shows a selection mark (radio or checkbox style).
 struct SelectRow: View {
     let title: String
-    var subtitle: String? = nil
+    var subtitle: String?
     let selected: Bool
     let action: () -> Void
     var body: some View {
@@ -63,6 +65,8 @@ struct SelectRow: View {
                 Spacer()
             }
             .frame(minHeight: 44)
+            // Without it only the text and the mark take taps, not the empty part of the row.
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

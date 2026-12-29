@@ -1,5 +1,5 @@
-import SwiftUI
 import HeroSheetShared
+import SwiftUI
 
 struct CharactersView: View {
     @StateObject private var box: ViewModelBox<CharactersViewModel, CharactersUiState> = {

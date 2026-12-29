@@ -21,10 +21,7 @@ class BundleContentSource : ContentSource {
             .filter { NSFileManager.defaultManager.fileExistsAtPath("$root/$it/pack.json") }
             .sorted()
 
-    override suspend fun read(
-        packId: String,
-        path: String,
-    ): String =
+    override suspend fun read(packId: String, path: String): String =
         NSString.stringWithContentsOfFile("$root/$packId/$path", NSUTF8StringEncoding, null)
             ?: error("Missing bundled content: $packId/$path")
 }
