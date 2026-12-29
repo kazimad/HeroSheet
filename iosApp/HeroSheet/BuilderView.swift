@@ -22,20 +22,21 @@ struct BuilderView: View {
                     VStack(alignment: .leading, spacing: 8) { content }.padding()
                 }
                 if let message = s.message {
-                    Text(message.resolve(strings: L10n.strings)).foregroundColor(.red).padding(.horizontal)
+                    Text(message.resolve(strings: L10n.strings)).foregroundColor(Lantern.error).padding(.horizontal)
                 }
                 HStack {
                     Button(tr(step == 0 ? "Cancel" : "Back")) { if step == 0 { onClose() } else { vm.back() } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.lantern)
                     Spacer()
                     if step == 6 {
-                        Button(tr("Create")) { vm.finish() }.buttonStyle(.borderedProminent).disabled(s.saving)
+                        Button(tr("Create")) { vm.finish() }.buttonStyle(.lanternPrimary).disabled(s.saving)
                     } else {
-                        Button(tr("Next")) { vm.next() }.buttonStyle(.borderedProminent)
+                        Button(tr("Next")) { vm.next() }.buttonStyle(.lanternPrimary)
                     }
                 }
                 .padding()
             }
+            .lanternPage()
             .navigationTitle(tr("New character · %1$@", s.step.title(strings: L10n.strings)))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: s.createdId) { id in if let id = id { onCreated(id) } }
@@ -60,7 +61,7 @@ struct BuilderView: View {
         case 5:
             if s.equipment.isEmpty { Text(tr("No starting equipment choices.")) }
             ForEach(s.equipment, id: \.key) { choice in
-                Text(tr("%1$@ equipment", choice.owner)).font(.headline)
+                Text(tr("%1$@ equipment", choice.owner)).font(LanternFont.titleMedium)
                 ForEach(Array(choice.options.enumerated()), id: \.offset) { i, label in
                     SelectRow(title: label.resolve(strings: L10n.strings), selected: Int(choice.selected) == i) {
                         vm.setEquipment(key: choice.key, option: Int32(i))
@@ -89,30 +90,29 @@ struct BuilderView: View {
     }
 
     @ViewBuilder private var abilities: some View {
-        HStack {
-            Button(tr("Standard Array")) { vm.setMethod(method: .standardArray) }
-            Button(tr("Point Buy")) { vm.setMethod(method: .pointBuy) }
-            Button(tr("Rolled")) { vm.setMethod(method: .rolled) }
+        FlowLayout(spacing: 8) {
+            method(tr("Standard Array"), .standardArray)
+            method(tr("Point Buy"), .pointBuy)
+            method(tr("Rolled"), .rolled)
         }
-        .buttonStyle(.bordered)
         if s.draft.method == .rolled {
             let rolled = s.draft.rolledValues.map { $0.intValue }
             Text(rolled.isEmpty
                  ? tr("Roll 4d6 and drop the lowest die, six times. Then assign the results to your abilities.")
                  : tr("You rolled %1$@. Assign each result to an ability. One roll per character.", rolled.map(String.init).joined(separator: ", ")))
-                .font(.callout)
+                .font(LanternFont.bodyMedium)
             if rolled.isEmpty {
                 Button(tr("Roll 4d6")) { vm.rollScores() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.lantern)
             }
         }
         if s.draft.scores.isEmpty {
             if s.draft.method != .rolled { Text(tr("Pick a method to set the scores.")) }
         } else {
-            if let left = s.pointBuyRemaining { Text(tr("Points left: %1$@", "\(left)")).font(.headline) }
+            if let left = s.pointBuyRemaining { Text(tr("Points left: %1$@", "\(left)")).font(LanternFont.titleMedium) }
             ForEach(s.scoreRows, id: \.ability) { row in
                 HStack {
-                    Text(L10n.strings.ability(a: row.ability)).font(.headline)
+                    Text(L10n.strings.ability(a: row.ability)).font(LanternFont.titleMedium)
                     Spacer()
                     switch s.draft.method {
                     case .standardArray, .rolled:
@@ -132,19 +132,22 @@ struct BuilderView: View {
                         Text("\(row.score)").frame(minWidth: 40)
                     }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.lantern)
             }
         }
     }
 
+    private func method(_ title: String, _ method: AbilityMethod) -> some View {
+        let selected = s.draft.method == method
+        return Button(title) { vm.setMethod(method: method) }
+            .buttonStyle(.lanternChip(selected: selected))
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     @ViewBuilder private var details: some View {
-        TextField(tr("Name"), text: Binding(get: { s.draft.name }, set: { vm.setName(name: $0) }))
-            .textFieldStyle(.roundedBorder)
-        TextField(tr("Alignment"), text: Binding(get: { s.draft.profile.alignment ?? "" }, set: { vm.setAlignment(text: $0) }))
-            .textFieldStyle(.roundedBorder)
-        TextField(tr("Personality"), text: Binding(get: { s.draft.profile.personality ?? "" }, set: { vm.setPersonality(text: $0) }))
-            .textFieldStyle(.roundedBorder)
-        TextField(tr("Backstory"), text: Binding(get: { s.draft.profile.backstory ?? "" }, set: { vm.setBackstory(text: $0) }), axis: .vertical)
-            .textFieldStyle(.roundedBorder)
+        LanternTextField(title: tr("Name"), text: Binding(get: { s.draft.name }, set: { vm.setName(name: $0) }))
+        LanternTextField(title: tr("Alignment"), text: Binding(get: { s.draft.profile.alignment ?? "" }, set: { vm.setAlignment(text: $0) }))
+        LanternTextField(title: tr("Personality"), text: Binding(get: { s.draft.profile.personality ?? "" }, set: { vm.setPersonality(text: $0) }))
+        LanternTextField(title: tr("Backstory"), text: Binding(get: { s.draft.profile.backstory ?? "" }, set: { vm.setBackstory(text: $0) }), axis: .vertical)
     }
 }

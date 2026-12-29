@@ -28,6 +28,9 @@ struct HeroSheetApp: App {
             }()
             ContentView()
                 .id(settings.state.language?.tag ?? "system")
+                .tint(Lantern.primary)
+                .font(LanternFont.bodyLarge)
+                .monospacedDigit()
                 .preferredColorScheme(colorScheme(for: settings.state.themeMode))
         }
         .onChange(of: scenePhase) { phase in

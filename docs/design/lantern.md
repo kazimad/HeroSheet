@@ -26,7 +26,7 @@ Tracked as backlog item B-021.
 
 ## Screens proposed
 
-Built on Android: theme, combat strip, HP keypad, ability tiles and skills, spells tab, character list. Open items are on
+Built on Android and iOS: theme, combat strip, HP keypad, ability tiles and skills, spells tab, character list. Open items are on
 the B-021 checklist.
 
 1. Sheet Main: pinned combat strip with Hit / Heal buttons; saves merged into the six ability tiles; skills in two
@@ -39,8 +39,15 @@ the B-021 checklist.
 4. Characters: "Last played" card, HP bar per character, icons in the bottom bar.
 5. Wide / unfolded: rail + always-visible core column (HP, abilities, rests, level up) + tabbed detail pane.
 
+## iOS differences
+
+- Colours are dynamic `UIColor`s (`Lantern` in `Theme.swift`), so they follow the in-app theme choice. Text uses the
+  system text styles with tabular figures; touch targets are ≥ 44 pt.
+- A swipe up on the open strip closes it; after that it opens by a tap until the tab changes. At accessibility text sizes
+  the strip is one line on Main too, because the full strip covers most of the screen there.
+- The strip caps its text at `accessibility2`, segmented controls at `accessibility1`.
+
 ## Open
 
 - Display font for character names (mockups use Fraunces, a serif). Must be bundled as a font resource (no network at
   runtime); not added yet. Body stays the platform sans.
-- iOS (SwiftUI) colours are not ported yet.

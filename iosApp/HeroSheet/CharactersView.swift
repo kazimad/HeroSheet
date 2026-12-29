@@ -17,26 +17,24 @@ struct CharactersView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
+            // A list, not a scroll view, so rows keep the swipe to delete.
             List {
-                if box.state.items.isEmpty {
-                    Text(tr("No characters yet. Create your first one."))
-                }
-                ForEach(box.state.items, id: \.id) { item in
-                    Button { path.append(item.id) } label: {
-                        VStack(alignment: .leading) {
-                            Text(item.name).font(.title3)
-                            Text(item.summary).font(.subheadline).foregroundColor(.secondary)
-                        }
-                    }
-                    .contextMenu {
-                        Button(tr("Duplicate")) { viewModel.duplicate(id: item.id) }
-                        Button(tr("Delete"), role: .destructive) { toDelete = item }
-                    }
-                    .swipeActions {
-                        Button(tr("Delete"), role: .destructive) { toDelete = item }
+                Group {
+                    if box.state.loading {
+                        Text(tr("Loading…"))
+                    } else if box.state.items.isEmpty {
+                        Text(tr("No characters yet. Create your first one."))
+                    } else {
+                        cards
                     }
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
             }
+            .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 0)
+            .lanternPage()
             .navigationTitle(tr("Characters"))
             .onChange(of: start) { state in applyStart(state.destination) }
             .onAppear { applyStart(start.destination) }
@@ -58,6 +56,35 @@ struct CharactersView: View {
             } message: {
                 Text(tr("%1$@ will be removed. This cannot be undone.", toDelete?.name ?? ""))
             }
+        }
+    }
+
+    /// The character opened last on top under "Last played", the rest under "All"; a single character needs no headings.
+    @ViewBuilder private var cards: some View {
+        let items = box.state.items
+        let last = items.count > 1 ? items.first { $0.id == box.state.lastPlayedId } : nil
+        if let last = last {
+            heading(tr("Last played"))
+            card(last, highlighted: true)
+            heading(tr("All"))
+        }
+        ForEach(items.filter { $0.id != last?.id }, id: \.id) { card($0, highlighted: false) }
+    }
+
+    private func heading(_ text: String) -> some View {
+        LanternHeading(text).padding(.leading, 6).padding(.top, 6)
+    }
+
+    private func card(_ item: CharacterListItem, highlighted: Bool) -> some View {
+        CharacterCard(
+            item: item,
+            highlighted: highlighted,
+            onOpen: { path.append(item.id) },
+            onDuplicate: { viewModel.duplicate(id: item.id) },
+            onDelete: { toDelete = item }
+        )
+        .swipeActions {
+            Button(tr("Delete"), role: .destructive) { toDelete = item }
         }
     }
 
