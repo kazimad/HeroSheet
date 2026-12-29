@@ -8,6 +8,8 @@ struct SheetView: View {
     @State private var showChoices = false
     @State private var showLevelUp = false
     @State private var showLongRest = false
+    @State private var strip = StripCollapse()
+    @State private var scroll = ScrollMetrics()
 
     init(characterId: String) {
         self.characterId = characterId
@@ -22,20 +24,32 @@ struct SheetView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let header = s.header(strings: L10n.strings) {
-                SheetTabBar(titles: tabs, selection: $tab)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        switch tab {
-                        case 0: MainTab(vm: vm, s: s, header: header, levelUp: { showLevelUp = true }, longRest: { showLongRest = true })
-                        case 1: ActionsTab(vm: vm, s: s)
-                        case 2: SpellsTab(vm: vm, s: s)
-                        case 3: FeaturesTab(s: s)
-                        case 4: InventoryTab(vm: vm, s: s)
-                        default: NotesTab(vm: vm, s: s)
+                ScrollViewReader { proxy in
+                    CombatStrip(vm: vm, s: s, header: header, expanded: strip.expanded) {
+                        withAnimation {
+                            if tab == 0 { proxy.scrollTo(topAnchor, anchor: .top) }
+                            strip.opened(at: scroll)
                         }
                     }
-                    .padding()
+                    SheetTabBar(titles: tabs, selection: $tab)
+                    MeasuredScrollView(onScroll: scrolled) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            switch tab {
+                            case 0: MainTab(vm: vm, s: s, header: header, levelUp: { showLevelUp = true }, longRest: { showLongRest = true })
+                            case 1: ActionsTab(vm: vm, s: s)
+                            case 2: SpellsTab(vm: vm, s: s)
+                            case 3: FeaturesTab(s: s)
+                            case 4: InventoryTab(vm: vm, s: s)
+                            default: NotesTab(vm: vm, s: s)
+                            }
+                        }
+                        .padding()
+                        .id(topAnchor)
+                    }
+                    // Each tab starts at the top.
+                    .id(tab)
                 }
+                .onChange(of: tab) { tab in withAnimation { strip.tabChanged(toMain: tab == 0) } }
             } else if s.notFound {
                 Text(tr("This character no longer exists.")).padding()
             } else {
@@ -68,6 +82,15 @@ struct SheetView: View {
         }
     }
 
+    private let topAnchor = "top"
+
+    private func scrolled(_ metrics: ScrollMetrics) {
+        scroll = metrics
+        var next = strip
+        next.scrolled(metrics)
+        if next != strip { withAnimation(.easeInOut(duration: 0.2)) { strip = next } }
+    }
+
     private var choicesSheet: some View {
         NavigationStack {
             ScrollView {
@@ -97,22 +120,10 @@ private struct MainTab: View {
     let levelUp: () -> Void
     let longRest: () -> Void
     @State private var amount = ""
-    @State private var described: String?
 
     var body: some View {
         Text(header.classLine).font(LanternFont.titleLarge)
         Text(header.subtitle).font(LanternFont.bodyMedium).foregroundColor(Lantern.onSurfaceVariant)
-        // Adaptive grid: cards wrap at large Dynamic Type sizes instead of truncating.
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 140), spacing: 8)], spacing: 8) {
-            stat(tr("AC"), "\(header.armorClass)", spoken: tr("Armor Class %1$@", "\(header.armorClass)"))
-            stat(tr("Initiative"), signed(header.initiative), spoken: tr("Initiative %1$@", signed(header.initiative)))
-            stat(tr("Speed"), "\(header.speed)", spoken: tr("Speed %1$@ feet", "\(header.speed)"))
-            stat(tr("Prof."), signed(header.proficiencyBonus), spoken: tr("Proficiency bonus %1$@", signed(header.proficiencyBonus)))
-        }
-        // At most 4 columns, so the 4 cards form full rows (4x1 or 2x2) and the grid sits in the middle on wide screens.
-        .frame(maxWidth: 4 * 140 + 3 * 8)
-        .frame(maxWidth: .infinity)
-
         GroupBox(tr("Hit Points")) {
             VStack {
                 VStack {
@@ -205,40 +216,6 @@ private struct MainTab: View {
                 }
             }
         }
-        GroupBox(tr("Conditions")) {
-            ScrollView(.horizontal) {
-                HStack {
-                    let active = s.conditionNames()
-                    ForEach(SheetRowsKt.ALL_CONDITIONS, id: \.self) { c in
-                        Button(L10n.strings.condition(name: c)) { vm.toggleCondition(name: c) }
-                            .buttonStyle(.lanternChip(selected: active.contains(c)))
-                            // Long press shows the SRD description; VoiceOver gets the same as a custom action.
-                            // High priority: with `onLongPressGesture` the button took the press and toggled the condition.
-                            .highPriorityGesture(LongPressGesture().onEnded { _ in described = c })
-                            .accessibilityAction(named: tr("Show description")) { described = c }
-                    }
-                }
-            }
-            Button(tr("Heroic Inspiration") + (header.inspiration ? " ✓" : "")) { vm.toggleInspiration() }
-                .buttonStyle(.lantern)
-        }
-        .alert(
-            described.map { L10n.strings.condition(name: $0) } ?? "",
-            isPresented: Binding(get: { described != nil }, set: { if !$0 { described = nil } })
-        ) {
-            Button(tr("Close"), role: .cancel) {}
-        } message: {
-            Text(described.flatMap { s.conditionDescription(name: $0) } ?? tr("No description in the loaded content."))
-        }
-    }
-
-    private func stat(_ label: String, _ value: String, spoken: String) -> some View {
-        VStack { Text(value).font(LanternFont.titleLarge); Text(label).font(LanternFont.labelMedium).lineLimit(1).minimumScaleFactor(0.7) }
-            .frame(maxWidth: .infinity)
-            .padding(8)
-            .lanternCard(LanternShape.small)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken)
     }
 }
 

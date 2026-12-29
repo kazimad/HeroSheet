@@ -8,7 +8,9 @@
 "%1$@ of %2$@ chosen · %3$@" = "Выбрано %1$@ из %2$@ · %3$@";
 "%1$@ will be removed. This cannot be undone." = "Персонаж %1$@ будет удалён. Это действие нельзя отменить.";
 "%1$@: %2$@ · Spell save DC %3$@ · Spell attack %4$@" = "%1$@: %2$@ · Сл спасброска %3$@ · Атака заклинанием %4$@";
+"+ Condition" = "+ Состояние";
 "+%1$@ temp" = "+%1$@ врем.";
+", conditions active" = ", есть состояния";
 "A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations." = "Пакет — это один JSON-файл (см. docs/data-model/pack-bundle.md). Выключенный пакет не участвует в выборах и расчётах.";
 "AC" = "КД";
 "Ability scores" = "Характеристики";
@@ -59,6 +61,7 @@
 "Done" = "Готово";
 "Duplicate" = "Дублировать";
 "Equipped: %1$@" = "Надето: %1$@";
+"Exhaustion %1$@" = "Истощение %1$@";
 "Features" = "Умения";
 "Filter spells" = "Фильтр заклинаний";
 "Finish rest" = "Завершить отдых";
@@ -68,10 +71,12 @@
 "Hide electrum and platinum" = "Скрыть электрум и платину";
 "Hit Points" = "Хиты";
 "Hit points %1$@ of %2$@" = "Хиты: %1$@ из %2$@";
+"Hit points %1$@ of %2$@, Armor Class %3$@" = "Хиты: %1$@ из %2$@, класс доспеха %3$@";
 "Hit points %1$@ of %2$@, temporary %3$@" = "Хиты: %1$@ из %2$@, временных %3$@";
 "Import pack…" = "Импортировать пакет…";
 "Increase quantity of %1$@" = "Увеличить количество: %1$@";
 "Increase temporary hit points" = "Увеличить временные хиты";
+"Init" = "Иниц.";
 "Initiative" = "Инициатива";
 "Initiative %1$@" = "Инициатива %1$@";
 "Items" = "Снаряжение";
@@ -85,6 +90,7 @@
 "Light" = "Светлая";
 "Loading…" = "Загрузка…";
 "Long Rest" = "Долгий отдых";
+"Lower exhaustion" = "Уменьшить истощение";
 "Lv %1$@" = "%1$@ кр.";
 "Main" = "Главное";
 "Manage spells" = "Выбор заклинаний";
@@ -113,6 +119,7 @@
 "Preparing game content…" = "Подготовка игровых данных…";
 "Prof." = "БМ";
 "Proficiency bonus %1$@" = "Бонус мастерства %1$@";
+"Raise exhaustion" = "Увеличить истощение";
 "Remove" = "Удалить";
 "Remove %1$@" = "Убрать: %1$@";
 "Remove %1$@ %2$@" = "%2$@: убрать %1$@";
@@ -132,11 +139,12 @@
 "Senses: %1$@" = "Чувства: %1$@";
 "Settings" = "Настройки";
 "Short Rest" = "Короткий отдых";
+"Show combat details" = "Показать боевые параметры";
 "Show description" = "Показать описание";
 "Show electrum and platinum" = "Показать электрум и платину";
 "Skills" = "Навыки";
 "Some equipped items are not in the loaded content, so AC may be inaccurate." = "Некоторых надетых предметов нет в загруженном контенте, поэтому КД может быть неточным.";
-"Speed" = "Скорость";
+"Speed" = "Скор.";
 "Speed %1$@ feet" = "Скорость %1$@ футов";
 "Speed: %1$@" = "Скорость: %1$@";
 "Spell slots" = "Ячейки заклинаний";
@@ -147,6 +155,7 @@
 "System language" = "Как в системе";
 "Take %1$@ damage" = "Получить %1$@ урона";
 "Take Long Rest" = "Отдохнуть";
+"Tap to apply or remove, long press for the rules." = "Нажмите, чтобы наложить или снять; удерживайте, чтобы прочитать правила.";
 "Temp HP %1$@" = "Временные хиты %1$@";
 "The file could not be read as UTF-8 text." = "Файл не удалось прочитать как текст UTF-8.";
 "Theme" = "Тема";

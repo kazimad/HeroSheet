@@ -31,6 +31,8 @@ data class SheetHeader(
     val deathSuccesses: Int,
     val deathFailures: Int,
     val inspiration: Boolean,
+    /** 0 (none) to 6. */
+    val exhaustion: Int,
 )
 
 data class AbilityRow(
@@ -108,6 +110,7 @@ fun SheetUiState.header(strings: Strings): SheetHeader? {
         deathSuccesses = c.state.deathSaves.success,
         deathFailures = c.state.deathSaves.failure,
         inspiration = c.state.inspiration,
+        exhaustion = c.state.exhaustion,
     )
 }
 
