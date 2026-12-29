@@ -145,9 +145,25 @@ extension View {
     func lanternSupporting() -> some View {
         font(LanternFont.bodySmall).foregroundColor(Lantern.onSurfaceVariant)
     }
+}
 
-    /// Small capitals-like heading above a group: "ABILITIES · SAVES".
-    func lanternHeading(_ color: Color = Lantern.onSurfaceVariant) -> some View {
-        font(LanternFont.labelMedium).tracking(0.6).foregroundColor(color).accessibilityAddTraits(.isHeader)
+/// Heading above a group, in small spaced capitals: "SPELL SLOTS". VoiceOver gets the text as written, since it may spell
+/// out capitals.
+struct LanternHeading: View {
+    let text: String
+    var color = Lantern.onSurfaceVariant
+
+    init(_ text: String, color: Color = Lantern.onSurfaceVariant) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(LanternFont.labelMedium)
+            .tracking(0.6)
+            .foregroundColor(color)
+            .accessibilityLabel(text)
+            .accessibilityAddTraits(.isHeader)
     }
 }

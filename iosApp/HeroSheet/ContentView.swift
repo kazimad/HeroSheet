@@ -25,9 +25,10 @@ struct ContentView: View {
 
     private var tabs: some View {
         TabView {
-            CharactersView(start: startup.state, onOpened: { startup.vm.remember(id: $0) }).tabItem { Text(tr("Characters")) }
-            CompendiumView().tabItem { Text(tr("Compendium")) }
-            SettingsView().tabItem { Text(tr("Settings")) }
+            CharactersView(start: startup.state, onOpened: { startup.vm.remember(id: $0) })
+                .tabItem { Label(tr("Characters"), systemImage: "person.fill") }
+            CompendiumView().tabItem { Label(tr("Compendium"), systemImage: "book.fill") }
+            SettingsView().tabItem { Label(tr("Settings"), systemImage: "gearshape.fill") }
         }
     }
 }
