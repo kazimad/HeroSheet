@@ -53,6 +53,7 @@ struct ConditionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button(tr("Done"), action: onClose) }
         }
+        .lanternSheet()
         .presentationDetents([.medium, .large])
         .conditionDescription($described, in: s)
     }

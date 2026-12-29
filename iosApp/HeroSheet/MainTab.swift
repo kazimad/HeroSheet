@@ -167,6 +167,7 @@ private struct SkillLine: View {
             Text(signed(skill.bonus)).font(LanternFont.titleSmall)
         }
         .padding(.horizontal, 4)
+        .padding(.vertical, 3)
         .frame(minHeight: 36)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(

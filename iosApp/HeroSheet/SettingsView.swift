@@ -56,11 +56,11 @@ struct SettingsView: View {
                                         .lanternSupporting()
                                 }
                                 Spacer()
-                                if p.isPrivate { Button(tr("Remove")) { toRemove = p }.buttonStyle(.borderless) }
+                                if p.isPrivate { Button(tr("Remove")) { toRemove = p }.buttonStyle(.lanternText) }
                                 Toggle("", isOn: Binding(get: { p.enabled }, set: { vm.setEnabled(packId: p.id, enabled: $0) })).labelsHidden()
                             }
                         }
-                        Button(tr("Import pack…")) { importing = true }.disabled(s.importing)
+                        Button(tr("Import pack…")) { importing = true }.foregroundColor(Lantern.primary).disabled(s.importing)
                         // swiftlint:disable:next line_length - the English text is the translation key.
                         Text(tr("A pack bundle is one JSON file (see docs/data-model/pack-bundle.md). A switched-off pack takes no part in choices or calculations."))
                             .font(LanternFont.bodySmall)

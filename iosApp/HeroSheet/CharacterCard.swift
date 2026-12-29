@@ -9,13 +9,15 @@ struct CharacterCard: View {
     let onOpen: () -> Void
     let onDuplicate: () -> Void
     let onDelete: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title2) private var monogramSize: CGFloat = 52
 
     var body: some View {
         HStack(spacing: 0) {
             Button(action: onOpen) {
                 HStack(spacing: 14) {
-                    monogram
+                    // Only decoration; at the largest sizes the name needs its room.
+                    if !typeSize.isAccessibilitySize { monogram }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name).font(LanternFont.titleMedium).foregroundColor(Lantern.onSurface)
                         Text(item.summary).font(LanternFont.bodyMedium).foregroundColor(Lantern.onSurfaceVariant)

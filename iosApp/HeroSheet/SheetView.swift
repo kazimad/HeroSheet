@@ -9,6 +9,7 @@ struct SheetView: View {
     @State private var showLevelUp = false
     @State private var showLongRest = false
     @State private var strip = StripCollapse()
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Not observed: the position changes on every frame, and only the strip state has to redraw the screen.
     @State private var scroll = ScrollPosition()
 
@@ -31,6 +32,8 @@ struct SheetView: View {
                             if tab == 0 { proxy.scrollTo(topAnchor, anchor: .top) }
                             strip.opened(at: scroll.metrics)
                         }
+                    } onCollapse: {
+                        withAnimation { strip.closed() }
                     }
                     SheetTabBar(titles: tabs, selection: $tab)
                     MeasuredScrollView(onScroll: scrolled) {
@@ -50,7 +53,9 @@ struct SheetView: View {
                     // Each tab starts at the top.
                     .id(tab)
                 }
-                .onChange(of: tab) { tab in withAnimation { strip.tabChanged(toMain: tab == 0) } }
+                .onAppear { strip.reset(opensAtTop: tab == 0 && !typeSize.isAccessibilitySize) }
+                .onChange(of: tab) { tab in withAnimation { strip.reset(opensAtTop: tab == 0 && !typeSize.isAccessibilitySize) } }
+                .onChange(of: typeSize) { size in strip.reset(opensAtTop: tab == 0 && !size.isAccessibilitySize) }
             } else if s.notFound {
                 Text(tr("This character no longer exists.")).padding()
             } else {
@@ -135,9 +140,9 @@ private struct ActionsTab: View {
             let rows = s.resourceRows(strings: L10n.strings)
             if rows.isEmpty { Text(tr("This character has no tracked resources.")) }
             ForEach(rows, id: \.id) { r in
-                HStack {
+                AdaptiveRow {
                     VStack(alignment: .leading) { Text(r.name).font(LanternFont.titleMedium); Text(r.recharge).lanternSupporting() }
-                    Spacer()
+                } controls: {
                     Button("−") { vm.spend(resourceId: r.id, amount: 1) }.disabled(r.left == 0).accessibilityLabel(tr("Use one %1$@", r.name))
                     Text("\(r.left)/\(r.max)").frame(minWidth: 56)
                     Button("+") { vm.spend(resourceId: r.id, amount: -1) }.disabled(r.left == r.max).accessibilityLabel(tr("Restore one %1$@", r.name))
@@ -166,78 +171,6 @@ private func typeLabel(_ type: String) -> String {
     ["action", "bonus", "reaction"].contains(type) ? L10n.strings.castingTime(amount: 1, unit: type) : type
 }
 
-// MARK: - Spells
-
-private struct SpellsTab: View {
-    let vm: SheetViewModel
-    let s: SheetUiState
-    @State private var query = ""
-    @State private var managing = false
-
-    var body: some View {
-        if (s.sheet?.spellcasting ?? []).isEmpty && s.knownSpellRows(strings: L10n.strings).isEmpty {
-            Text(tr("This character has no spells."))
-        } else {
-            ForEach(s.sheet?.spellcasting ?? [], id: \.classId) { sc in
-                Text(tr(
-                    "%1$@: %2$@ · Spell save DC %3$@ · Spell attack %4$@",
-                    s.nameOf(id: sc.classId), L10n.strings.abilityAbbr(a: sc.ability), "\(sc.spellDc)", signed(sc.spellAttack)
-                )).bold()
-            }
-            Text(s.spellCounts(selected: Set(s.character?.state.preparedSpells ?? [])).label(strings: L10n.strings))
-            GroupBox(tr("Spell slots")) {
-                ForEach(s.slotRows(), id: \.level) { row in
-                    HStack {
-                        Text(tr("Level %1$@", "\(row.level)"))
-                        Spacer()
-                        ForEach(0..<Int(row.total), id: \.self) { k in
-                            Image(systemName: k < Int(row.used) ? "square.fill" : "square").foregroundColor(Lantern.secondary)
-                                .onTapGesture { vm.setSlotSpent(levelIndex: row.level - 1, spent: k >= Int(row.used)) }
-                                .accessibilityLabel(tr(
-                                    k < Int(row.used) ? "Level %1$@ slot %2$@, spent" : "Level %1$@ slot %2$@, available",
-                                    "\(row.level)", "\(k + 1)"
-                                ))
-                                .accessibilityAddTraits(.isButton)
-                        }
-                    }
-                }
-            }
-            Button(tr("Manage spells")) { managing = true }.buttonStyle(.lantern)
-                .sheet(isPresented: $managing) { manage }
-            TextField(tr("Filter spells"), text: $query).lanternField()
-            ForEach(s.knownSpellRows(strings: L10n.strings).filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }, id: \.id) { sp in
-                DisclosureGroup(sp.name + (sp.alwaysPrepared ? " · " + tr("always prepared") : "")) {
-                    Text(sp.summary).lanternSupporting()
-                    Text(sp.description_).font(LanternFont.bodyMedium)
-                }
-            }
-        }
-    }
-
-    @State private var picked: Set<String> = []
-    private var manage: some View {
-        NavigationStack {
-            List(s.availableSpellRows(strings: L10n.strings), id: \.id) { sp in
-                // Unselected spells are disabled once a class limit is reached.
-                let canPick = s.canPickSpell(selected: picked, spellId: sp.id)
-                let subtitle = L10n.strings.spellLevel(level: sp.level) + (canPick ? "" : " · " + tr("limit reached"))
-                SelectRow(title: sp.name, subtitle: subtitle, selected: picked.contains(sp.id)) {
-                    if picked.contains(sp.id) { picked.remove(sp.id) } else { picked.insert(sp.id) }
-                }
-                .disabled(!canPick)
-                .listRowBackground(Lantern.surfaceContainer)
-            }
-            .lanternPage()
-            .navigationTitle(s.spellCounts(selected: picked).label(strings: L10n.strings))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                Button(tr("Save")) { vm.setPrepared(spellIds: Array(picked)); managing = false }
-            }
-            .onAppear { picked = Set(s.character?.state.preparedSpells ?? []) }
-        }
-    }
-}
-
 // MARK: - Features
 
 private struct FeaturesTab: View {
@@ -251,13 +184,20 @@ private struct FeaturesTab: View {
                 }
             }
         }
-        ForEach(s.featureRows(), id: \.id) { f in
-            DisclosureGroup(f.level > 0 ? L10n.strings.featureAtLevel(name: f.name, level: f.level) : f.name) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(f.source).lanternSupporting()
-                    Text(f.description_).font(LanternFont.bodyMedium)
+        VStack(spacing: 0) {
+            ForEach(s.featureRows(), id: \.id) { f in
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(f.source).lanternSupporting()
+                        Text(f.description_).font(LanternFont.bodyMedium)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 8)
+                } label: {
+                    Text(f.level > 0 ? L10n.strings.featureAtLevel(name: f.name, level: f.level) : f.name)
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: touchTarget)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -284,23 +224,26 @@ private struct InventoryTab: View {
             ForEach(showAllCoins ? [CoinUnit.pp, .gp, .ep, .sp, .cp] : [CoinUnit.gp, .sp, .cp], id: \.self) { unit in
                 let amount = Int(currency?.amount(unit: unit) ?? 0)
                 let name = L10n.strings.coin(unit: unit)
-                HStack {
+                AdaptiveRow {
                     Text("\(amount) \(L10n.strings.coinAbbr(slug: unit.name.lowercased()))").font(LanternFont.titleMedium)
                         .accessibilityLabel(tr("%1$@ %2$@ pieces", "\(amount)", name))
-                    Spacer()
+                } controls: {
                     Button("−10") { vm.adjustCurrency(unit: unit, delta: -10) }.disabled(amount == 0).accessibilityLabel(tr("Remove %1$@ %2$@", "10", name))
                     Button("−1") { vm.adjustCurrency(unit: unit, delta: -1) }.disabled(amount == 0).accessibilityLabel(tr("Remove %1$@ %2$@", "1", name))
                     Button("+1") { vm.adjustCurrency(unit: unit, delta: 1) }.accessibilityLabel(tr("Add %1$@ %2$@", "1", name))
                     Button("+10") { vm.adjustCurrency(unit: unit, delta: 10) }.accessibilityLabel(tr("Add %1$@ %2$@", "10", name))
                 }
                 .buttonStyle(.lantern)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             }
             Button(tr(showAllCoins ? "Hide electrum and platinum" : "Show electrum and platinum")) { showAllCoins.toggle() }
+                .buttonStyle(.lanternText)
         }
         ForEach(s.inventoryRows(strings: L10n.strings), id: \.position) { row in
-            HStack {
+            AdaptiveRow {
                 VStack(alignment: .leading) { Text(row.name).font(LanternFont.titleMedium); Text(row.detail).lanternSupporting() }
-                Spacer()
+            } controls: {
                 Button("−") { vm.setQuantity(position: row.position, qty: row.qty - 1) }
                     .disabled(row.qty <= 1)
                     .accessibilityLabel(tr("Decrease quantity of %1$@", row.name))
@@ -314,9 +257,12 @@ private struct InventoryTab: View {
             }
             .buttonStyle(.lantern)
         }
-        HStack {
-            TextField(tr("Custom item name"), text: $custom).lanternField()
-            Button(tr("Add")) { vm.addItem(id: nil, name: custom); custom = "" }.disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
+        AdaptiveRow {
+            LanternTextField(title: tr("Custom item name"), text: $custom)
+        } controls: {
+            Button(tr("Add")) { vm.addItem(id: nil, name: custom); custom = "" }
+                .buttonStyle(.lantern)
+                .disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         Button(tr("Custom item with bonuses…")) { showCustom = true }.buttonStyle(.lantern)
             .sheet(isPresented: $showCustom) {
@@ -339,10 +285,10 @@ private struct NotesTab: View {
 
     var body: some View {
         Text(tr("Notes")).font(LanternFont.titleMedium).foregroundColor(Lantern.primary)
-        TextEditor(text: $notes).frame(minHeight: 140).lanternField()
+        TextEditor(text: $notes).scrollContentBackground(.hidden).frame(minHeight: 140).lanternField()
             .onChange(of: notes) { vm.setNotes(text: $0) }
         Text(tr("Backstory")).font(LanternFont.titleMedium).foregroundColor(Lantern.primary)
-        TextEditor(text: $backstory).frame(minHeight: 140).lanternField()
+        TextEditor(text: $backstory).scrollContentBackground(.hidden).frame(minHeight: 140).lanternField()
             .onChange(of: backstory) { vm.setBackstory(text: $0) }
             .onAppear {
                 notes = s.character?.profile.notes ?? ""

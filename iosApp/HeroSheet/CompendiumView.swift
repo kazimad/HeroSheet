@@ -18,11 +18,10 @@ struct CompendiumView: View {
                         chip(c.title(strings: L10n.strings), s.category == c) { vm.selectCategory(category: c) }
                     }
                 }
-                TextField(
-                    tr("Search %1$@", s.category.title(strings: L10n.strings).lowercased()),
+                LanternTextField(
+                    title: tr("Search %1$@", s.category.title(strings: L10n.strings).lowercased()),
                     text: Binding(get: { s.query }, set: { vm.setQuery(query: $0) })
                 )
-                    .lanternField()
                     .padding(.horizontal)
                 filters
                 Text(tr("%1$@ of %2$@", "\(s.rows.count)", "\(s.total)")).lanternSupporting().padding(.horizontal)

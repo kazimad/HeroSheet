@@ -13,6 +13,7 @@ struct LanternButtonStyle: ButtonStyle {
     var minHeight: CGFloat = touchTarget
     var font = LanternFont.labelLarge
     var fullWidth = false
+    var inset: CGFloat = 12
 
     func makeBody(configuration: Configuration) -> some View {
         ButtonBody(configuration: configuration, style: self)
@@ -27,7 +28,7 @@ struct LanternButtonStyle: ButtonStyle {
             configuration.label
                 .font(style.font)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, style.inset)
                 .padding(.vertical, 8)
                 .frame(minWidth: touchTarget, maxWidth: style.fullWidth ? .infinity : nil, minHeight: style.minHeight)
                 .foregroundColor(style.content)
@@ -41,6 +42,8 @@ struct LanternButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == LanternButtonStyle {
     /// Neutral button.
     static var lantern: LanternButtonStyle { LanternButtonStyle() }
+    /// A button without a container: amber text.
+    static var lanternText: LanternButtonStyle { LanternButtonStyle(container: .clear, content: Lantern.primary, inset: 0) }
     /// The main action of a screen.
     static var lanternPrimary: LanternButtonStyle { LanternButtonStyle(container: Lantern.primary, content: Lantern.onPrimary) }
 }
@@ -58,6 +61,8 @@ struct LanternChipStyle: ButtonStyle {
             .foregroundColor(selected ? Lantern.onPrimaryContainer : Lantern.onSurfaceVariant)
             .background(shape.fill(selected ? Lantern.primaryContainer : .clear))
             .overlay(shape.strokeBorder(selected ? Lantern.primary.opacity(0.5) : Lantern.outline, lineWidth: 1))
+            // The gap between wrapped rows when large text makes the chip taller than the touch target.
+            .padding(.vertical, 4)
             .frame(minHeight: touchTarget)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
@@ -93,6 +98,8 @@ struct LanternSegments<Value: Hashable>: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        // The options share one row, so very large text would only be cut off.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(3)
         .lanternCard(LanternShape.medium)
     }
@@ -133,6 +140,11 @@ extension View {
             .background(Lantern.surface.ignoresSafeArea())
     }
 
+    /// Around the `NavigationStack` of a sheet opened from inside a page: the page's text colour would reach the bar buttons.
+    func lanternSheet() -> some View {
+        foregroundColor(nil)
+    }
+
     /// Outlined text field or editor.
     func lanternField() -> some View {
         padding(.horizontal, 12)
@@ -144,6 +156,38 @@ extension View {
     /// Small secondary text under a title.
     func lanternSupporting() -> some View {
         font(LanternFont.bodySmall).foregroundColor(Lantern.onSurfaceVariant)
+    }
+}
+
+/// A text and its controls: side by side, or the controls under the text at accessibility text sizes.
+struct AdaptiveRow<Leading: View, Controls: View>: View {
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let controls: () -> Controls
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                leading()
+                HStack(spacing: 8, content: controls).frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        } else {
+            HStack(spacing: 8) {
+                leading().frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 8, content: controls).fixedSize()
+            }
+        }
+    }
+}
+
+/// Text field with a readable hint; the system one is too pale on these surfaces.
+struct LanternTextField: View {
+    let title: String
+    @Binding var text: String
+    var axis = Axis.horizontal
+
+    var body: some View {
+        TextField(title, text: $text, prompt: Text(title).foregroundColor(Lantern.onSurfaceVariant), axis: axis).lanternField()
     }
 }
 

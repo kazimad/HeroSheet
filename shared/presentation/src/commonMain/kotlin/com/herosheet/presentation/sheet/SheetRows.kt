@@ -88,10 +88,25 @@ data class SpellRow(
     val id: String,
     val name: String,
     val level: Int,
-    val summary: String,
+    /** Casting time and range: "Action", "120 ft". */
+    val tags: List<String>,
+    val concentration: Boolean,
+    val ritual: Boolean,
+    /** What it does at a glance ("8d6 fire"); null for utility spells. */
+    val effect: String?,
+    /** School, duration and casting condition: "Evocation · Instantaneous". */
+    val details: String,
     val description: String,
+    val higherLevels: String?,
     val alwaysPrepared: Boolean,
     val selected: Boolean,
+)
+
+data class SpellLevelGroup(
+    val level: Int,
+    /** "Cantrips", "1st level". */
+    val heading: String,
+    val spells: List<SpellRow>,
 )
 
 fun SheetUiState.header(strings: Strings): SheetHeader? {
@@ -223,6 +238,13 @@ fun SheetUiState.knownSpellRows(strings: Strings): List<SpellRow> {
         .map { it.toRow(always = it.id in s.alwaysPrepared, selected = true, strings = strings) }
 }
 
+/** [knownSpellRows] whose name contains [query], by spell level. */
+fun SheetUiState.knownSpellGroups(strings: Strings, query: String = ""): List<SpellLevelGroup> =
+    knownSpellRows(strings)
+        .filter { it.name.contains(query.trim(), ignoreCase = true) }
+        .groupBy { it.level }
+        .map { (level, spells) -> SpellLevelGroup(level, spellLevelHeading(level, strings), spells) }
+
 /** Spells the player may pick from (class lists, up to the highest available slot level). */
 fun SheetUiState.availableSpellRows(strings: Strings): List<SpellRow> {
     val c = character ?: return emptyList()
@@ -279,13 +301,18 @@ private fun SpellDef.toRow(always: Boolean, selected: Boolean, strings: Strings)
         id = id,
         name = name,
         level = level,
-        summary =
+        tags = listOfNotNull(castingLabel(strings), rangeLabel(strings)),
+        concentration = concentration,
+        ritual = ritual,
+        effect = effectLabel(strings),
+        details =
             listOfNotNull(
                 strings.school(school),
-                castingLabel(strings),
-                rangeLabel(strings),
+                duration?.let { strings.duration(it.amount, it.unit, it.type) },
+                castingTime?.condition,
             ).joinToString(" · "),
         description = description.orEmpty(),
+        higherLevels = higherLevels,
         alwaysPrepared = always,
         selected = selected,
     )

@@ -145,13 +145,9 @@ struct BuilderView: View {
     }
 
     @ViewBuilder private var details: some View {
-        TextField(tr("Name"), text: Binding(get: { s.draft.name }, set: { vm.setName(name: $0) }))
-            .lanternField()
-        TextField(tr("Alignment"), text: Binding(get: { s.draft.profile.alignment ?? "" }, set: { vm.setAlignment(text: $0) }))
-            .lanternField()
-        TextField(tr("Personality"), text: Binding(get: { s.draft.profile.personality ?? "" }, set: { vm.setPersonality(text: $0) }))
-            .lanternField()
-        TextField(tr("Backstory"), text: Binding(get: { s.draft.profile.backstory ?? "" }, set: { vm.setBackstory(text: $0) }), axis: .vertical)
-            .lanternField()
+        LanternTextField(title: tr("Name"), text: Binding(get: { s.draft.name }, set: { vm.setName(name: $0) }))
+        LanternTextField(title: tr("Alignment"), text: Binding(get: { s.draft.profile.alignment ?? "" }, set: { vm.setAlignment(text: $0) }))
+        LanternTextField(title: tr("Personality"), text: Binding(get: { s.draft.profile.personality ?? "" }, set: { vm.setPersonality(text: $0) }))
+        LanternTextField(title: tr("Backstory"), text: Binding(get: { s.draft.profile.backstory ?? "" }, set: { vm.setBackstory(text: $0) }), axis: .vertical)
     }
 }

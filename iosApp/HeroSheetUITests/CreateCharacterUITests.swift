@@ -8,7 +8,7 @@ final class CreateCharacterUITests: XCTestCase {
         app.launch()
 
         // With saved characters the app opens the last sheet: go back to the list.
-        if app.staticTexts["Hit Points"].waitForExistence(timeout: 5) {
+        if app.buttons["Short Rest"].waitForExistence(timeout: 5) {
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
         XCTAssertTrue(app.buttons["New"].waitForExistence(timeout: 30))
@@ -34,7 +34,7 @@ final class CreateCharacterUITests: XCTestCase {
         name.typeText("Test Hero")
         app.buttons["Create"].tap()
 
-        XCTAssertTrue(app.staticTexts["Hit Points"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Short Rest"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Paladin 1"].exists)
     }
 }

@@ -16,7 +16,8 @@ struct CustomItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(tr("Name"), text: $name).listRowBackground(Lantern.surfaceContainer)
+                TextField(tr("Name"), text: $name, prompt: Text(tr("Name")).foregroundColor(Lantern.onSurfaceVariant))
+                    .listRowBackground(Lantern.surfaceContainer)
                 ForEach([CustomEffectGroup.stat, .abilityScore, .skill], id: \.self) { group in
                   Section(L10n.strings.customEffectGroup(g: group)) {
                     ForEach(CustomEffect.entries.filter { $0.group == group }, id: \.key) { effect in
@@ -43,6 +44,7 @@ struct CustomItemSheet: View {
             }
             .onAppear { name = initialName }
         }
+        .lanternSheet()
     }
 }
 
@@ -75,7 +77,7 @@ struct LevelUpSheet: View {
                         SelectRow(title: tr("Average (%1$@)", "\(cls.hitDie / 2 + 1)"), selected: !useRoll) { useRoll = false }
                         let rolled = roll.map { " — " + tr("rolled %1$@", "\($0)") } ?? ""
                         SelectRow(title: tr("Roll d%1$@", "\(cls.hitDie)") + rolled, selected: useRoll) { useRoll = true }
-                        if useRoll { Button(tr("Roll d%1$@", "\(cls.hitDie)")) { roll = vm.rollDie(sides: cls.hitDie) } }
+                        if useRoll { Button(tr("Roll d%1$@", "\(cls.hitDie)")) { roll = vm.rollDie(sides: cls.hitDie) }.buttonStyle(.lantern) }
                     }
                     .listRowBackground(Lantern.surfaceContainer)
                     Text(tr("Con modifier is added automatically. New choices appear under \"Needs decision\".")).font(LanternFont.bodySmall)
@@ -110,9 +112,9 @@ struct ShortRestSheet: View {
             List {
                 Section(tr("Spend Hit Dice")) {
                     ForEach(s.hitDiceRows(), id: \.die) { row in
-                        HStack {
+                        AdaptiveRow {
                             Text(tr("d%1$@ · %2$@ left", "\(row.die)", "\(row.left)"))
-                            Spacer()
+                        } controls: {
                             Button(tr("Roll d%1$@", "\(row.die)")) { vm.rollHitDie(die: row.die) }
                                 .buttonStyle(.lantern)
                                 .disabled(row.left == 0)

@@ -4,12 +4,14 @@ import SwiftUI
 /// Combat strip pinned above the sheet tabs (docs/design/lantern.md): what a player needs mid-fight, on every tab.
 /// Expanded: HP with Hit / Heal, AC, initiative, speed, proficiency, conditions and inspiration.
 /// Collapsed: one line (HP, HP bar, AC, a dot when conditions are active); a tap calls `onExpand`.
+/// A swipe up on the expanded strip calls `onCollapse`: with large text the strip covers most of the screen.
 struct CombatStrip: View {
     let vm: SheetViewModel
     let s: SheetUiState
     let header: SheetHeader
     let expanded: Bool
     let onExpand: () -> Void
+    let onCollapse: () -> Void
     @State private var keypad: HpKeypadRequest?
     @State private var showConditions = false
     @State private var described: String?
@@ -18,10 +20,12 @@ struct CombatStrip: View {
 
     var body: some View {
         Group {
-            if expanded { full } else { oneLine }
+            if expanded { full.contentShape(Rectangle()).highPriorityGesture(swipeUp) } else { oneLine }
         }
         // Numbers this big stay readable, and a larger strip would leave no room for the tab under it.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        // The scroll view below would otherwise squeeze it, and the text that may shrink would shrink.
+        .fixedSize(horizontal: false, vertical: true)
         .lanternCard(LanternShape.large)
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
@@ -32,6 +36,12 @@ struct CombatStrip: View {
         }
         .sheet(isPresented: $showConditions) { ConditionsSheet(vm: vm, s: s, exhaustion: header.exhaustion) { showConditions = false } }
         .conditionDescription($described, in: s)
+    }
+
+    private var swipeUp: some Gesture {
+        DragGesture(minimumDistance: 24).onEnded { drag in
+            if drag.translation.height < -abs(drag.translation.width) { onCollapse() }
+        }
     }
 
     // MARK: Collapsed
@@ -61,7 +71,7 @@ struct CombatStrip: View {
         VStack(alignment: .leading, spacing: 12) {
             // The buttons go under the numbers when the text is too large for one row.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { hitPoints; hitAndHeal(fullWidth: false) }
+                HStack(spacing: 8) { hitPoints; hitAndHeal(fullWidth: false).fixedSize() }
                 VStack(spacing: 12) { hitPoints; HStack(spacing: 8) { hitAndHeal(fullWidth: true) } }
             }
             HStack(spacing: 8) {
