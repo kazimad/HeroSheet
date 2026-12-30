@@ -13,7 +13,7 @@ struct SheetView: View {
         self.characterId = characterId
         // Everything inside the autoclosure: SwiftUI may run this init many times but evaluates the closure only once.
         _box = StateObject(wrappedValue: {
-            let vm = SharedFactory.shared.sheetViewModel(id: characterId)
+            let vm = AppDependencies.graph.sheetViewModelFactory.create(characterId: characterId)
             return ViewModelBox(vm, flow: vm.state)
         }())
     }

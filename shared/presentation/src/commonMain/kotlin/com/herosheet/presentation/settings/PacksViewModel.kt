@@ -7,6 +7,7 @@ import com.herosheet.domain.repository.PackInfo
 import com.herosheet.domain.repository.PackRepository
 import com.herosheet.presentation.i18n.UiText
 import com.herosheet.presentation.i18n.uiText
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,7 @@ data class PacksUiState(
         get() = packs.filter { it.attribution.isNotBlank() }.map { it.name to it.attribution }
 }
 
+@Inject
 class PacksViewModel(
     private val packs: PackRepository,
 ) : ViewModel() {

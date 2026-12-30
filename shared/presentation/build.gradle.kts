@@ -1,12 +1,20 @@
+import dev.zacsweers.metro.gradle.OptionalBindingBehavior
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidKmpLibrary)
+    alias(libs.plugins.metro)
     alias(libs.plugins.ktlint)
 }
 
 val iosEnabled = gradle.extra["iosEnabled"] as Boolean
+
+// A constructor default is used only where `@OptionalBinding` says so; otherwise a missing binding fails the build instead of
+// silently creating a second instance (ADR-035).
+metro {
+    optionalBindingBehavior.set(OptionalBindingBehavior.REQUIRE_OPTIONAL_BINDING)
+}
 
 kotlin {
     android {
@@ -36,8 +44,6 @@ kotlin {
             api(project(":shared:core"))
             implementation(project(":shared:data"))
             api(libs.lifecycle.viewmodel)
-            api(libs.koin.core)
-            api(libs.koin.core.viewmodel)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

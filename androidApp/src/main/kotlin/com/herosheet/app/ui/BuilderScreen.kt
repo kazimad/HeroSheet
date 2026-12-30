@@ -59,7 +59,7 @@ import com.herosheet.presentation.builder.BuilderViewModel
 fun BuilderScreen(
     onClose: () -> Unit,
     onCreated: (String) -> Unit,
-    viewModel: BuilderViewModel = koinViewModelOf(),
+    viewModel: BuilderViewModel = graphViewModel { builderViewModel() },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }

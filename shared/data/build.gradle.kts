@@ -1,9 +1,12 @@
+import dev.zacsweers.metro.gradle.OptionalBindingBehavior
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.metro)
     alias(libs.plugins.ktlint)
 }
 
@@ -31,13 +34,18 @@ kotlin {
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
             implementation(libs.datastore.preferences.core)
-            implementation(libs.koin.core)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+// A constructor default is used only where `@OptionalBinding` says so; otherwise a missing binding fails the build instead of
+// silently creating a second instance (ADR-035).
+metro {
+    optionalBindingBehavior.set(OptionalBindingBehavior.REQUIRE_OPTIONAL_BINDING)
 }
 
 room {
@@ -54,7 +62,7 @@ dependencies {
 }
 
 // KSP's generated Room code lands in the jvm and per-architecture iOS source sets, where ktlint cannot filter it. The jvm
-// target exists for tests only; its two small hand-written files are formatted by `ktlintFormat` on the common/test source
+// target exists for tests only; its one small hand-written file is formatted by `ktlintFormat` on the common/test source
 // sets. The iosArm64/iosSimulatorArm64 source sets hold generated code only (hand-written iOS code is in iosMain).
 val generatedOnlySourceSets = Regex("ktlint(JvmMain|IosArm64Main|IosSimulatorArm64Main)SourceSet.*")
 tasks.matching { it.name.matches(generatedOnlySourceSets) }.configureEach {

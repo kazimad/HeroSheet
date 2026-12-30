@@ -10,6 +10,7 @@ import com.herosheet.domain.settings.AppSettings
 import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.domain.usecase.DuplicateCharacter
 import com.herosheet.presentation.sheet.classLine
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +36,7 @@ data class CharactersUiState(
     val lastPlayedId: String? = null,
 )
 
+@Inject
 class CharactersViewModel(
     private val characters: CharacterRepository,
     private val content: ContentRepository,

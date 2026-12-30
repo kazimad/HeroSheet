@@ -32,7 +32,7 @@ import com.herosheet.presentation.compendium.CompendiumViewModel
 import com.herosheet.presentation.compendium.FilterOption
 
 @Composable
-fun CompendiumScreen(viewModel: CompendiumViewModel = koinViewModelOf()) {
+fun CompendiumScreen(viewModel: CompendiumViewModel = graphViewModel { compendiumViewModel() }) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val strings = strings
     LaunchedEffect(strings) { viewModel.setStrings(strings) }

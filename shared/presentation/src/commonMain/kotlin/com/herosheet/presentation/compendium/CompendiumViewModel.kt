@@ -16,6 +16,7 @@ import com.herosheet.domain.repository.PackRepository
 import com.herosheet.domain.settings.ContentLanguage
 import com.herosheet.presentation.i18n.EnStrings
 import com.herosheet.presentation.i18n.Strings
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -73,6 +74,7 @@ data class CompendiumUiState(
     val total: Int = 0,
 )
 
+@Inject
 class CompendiumViewModel(
     private val content: ContentRepository,
     private val packs: PackRepository,

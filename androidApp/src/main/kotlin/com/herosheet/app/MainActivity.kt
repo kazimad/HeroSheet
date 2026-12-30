@@ -1,30 +1,37 @@
 package com.herosheet.app
 
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import android.util.Log
+import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.herosheet.app.ui.HeroSheetRoot
-import com.herosheet.presentation.content.ContentBootstrap
+import com.herosheet.app.ui.LocalAppGraph
 import com.herosheet.presentation.content.ContentState
 import com.herosheet.presentation.settings.SettingsViewModel
 import com.herosheet.presentation.startup.StartupViewModel
-import org.koin.core.context.GlobalContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
-    private val settingsViewModel: SettingsViewModel by viewModel()
-    private val startupViewModel: StartupViewModel by viewModel()
+    private val graph by lazy { (application as HeroSheetApp).graph }
+    private val settingsViewModel: SettingsViewModel by viewModels {
+        viewModelFactory { initializer { graph.settingsViewModel() } }
+    }
+    private val startupViewModel: StartupViewModel by viewModels {
+        viewModelFactory { initializer { graph.startupViewModel() } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,13 +50,15 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val bootstrap = GlobalContext.get().get<ContentBootstrap>()
+        val bootstrap = graph.contentBootstrap
         setContent {
             val content by bootstrap.state.collectAsStateWithLifecycle()
             LaunchedEffect(content) {
                 if (content == ContentState.Ready) Log.i("HeroSheet", "content ready after ${bootstrap.loadMillis} ms")
             }
-            HeroSheetRoot(settingsViewModel, startupViewModel, content)
+            CompositionLocalProvider(LocalAppGraph provides graph) {
+                HeroSheetRoot(settingsViewModel, startupViewModel, content)
+            }
         }
     }
 }

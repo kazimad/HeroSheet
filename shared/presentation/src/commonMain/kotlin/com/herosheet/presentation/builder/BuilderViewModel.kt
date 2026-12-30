@@ -29,6 +29,7 @@ import com.herosheet.presentation.i18n.UiText
 import com.herosheet.presentation.i18n.engineText
 import com.herosheet.presentation.i18n.toUiText
 import com.herosheet.presentation.i18n.uiText
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -96,6 +97,7 @@ data class BuilderUiState(
         get() = Ability.entries.map { ScoreRow(it, draft.scores[it] ?: 10) }
 }
 
+@Inject
 class BuilderViewModel(
     private val content: ContentRepository,
     private val packs: PackRepository,

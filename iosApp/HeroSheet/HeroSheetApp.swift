@@ -5,17 +5,9 @@ import SwiftUI
 struct HeroSheetApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var settings: ViewModelBox<SettingsViewModel, SettingsUiState> = {
-        let vm = SharedFactory.shared.settingsViewModel()
+        let vm = AppDependencies.graph.settingsViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
-
-    init() {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        KoinIosKt.doInitKoin(
-            databasePath: docs.appendingPathComponent("herosheet.db").path,
-            settingsPath: docs.appendingPathComponent("settings.preferences_pb").path
-        )
-    }
 
     var body: some Scene {
         WindowGroup {
@@ -24,7 +16,7 @@ struct HeroSheetApp: App {
             let _ = {
                 L10n.overrideTag = settings.state.language?.tag
                 // Pack content (names, descriptions) follows the same language (ADR-030).
-                SharedFactory.shared.setContentLanguage(tag: L10n.languageCode)
+                AppDependencies.graph.contentLanguage.set(language: AppLanguage.companion.fromTag(tag: L10n.languageCode))
             }()
             ContentView()
                 .id(settings.state.language?.tag ?? "system")

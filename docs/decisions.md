@@ -2,7 +2,7 @@
 
 ## ADR-001: Toolchain versions (stage 1)
 - **Context:** Brief requires latest stable versions pinned in `gradle/libs.versions.toml`.
-- **Decision:** Kotlin 2.4.21, AGP 9.5.1 (needs Gradle 9.6.0), Room 2.8.5 + `BundledSQLiteDriver`, Koin 4.2.2, DataStore 1.3.0.
+- **Decision:** Kotlin 2.4.21, AGP 9.5.1 (needs Gradle 9.6.0), Room 2.8.5 + `BundledSQLiteDriver`, Koin 4.2.2 (replaced by Metro, ADR-035), DataStore 1.3.0.
   Compose BOM pinned to 2026.06.01 and lifecycle 2.10.0: newer androidx releases require compileSdk 37.1, which is not installed. Bump together with the SDK.
 - **Consequences:** AGP 9 forces the `com.android.kotlin.multiplatform.library` plugin for shared modules.
 
@@ -385,3 +385,26 @@ opened sheet kept listening to `ContentLanguage` (seen in the simulator: two she
 
 **Consequences.** New iOS screens get this for free through `ViewModelBox`. An edit that never finishes would keep its view
 model alive; edits only touch the local database.
+
+## ADR-035: Metro instead of Koin
+
+**Context.** Koin resolves the object graph at run time, so a forgotten binding shows up as a crash on the screen that
+needs it. Metro is a Kotlin compiler plugin: a missing or duplicate binding fails the build, on Android and iOS alike.
+
+**Decision.** Metro 1.6.1, the release that supports Kotlin 2.4.20 and later.
+
+- `DataGraph` (data) is what the data layer offers: repositories, settings, the importer and the content language, each a
+  single instance. Every platform has its own graph (`AndroidDataGraph`, `IosDataGraph`) on top of the shared
+  `DataBindings`; Room, the DAOs and DataStore are not visible outside. The app graphs take it with `@Includes`.
+- `AppGraph` (presentation) lists what the screens need. `AndroidAppGraph` (androidApp) and `IosAppGraph` (presentation,
+  iosMain) implement it, so a platform can add its own bindings.
+- View models, `ContentBootstrap` and the repositories use `@Inject`. The domain module stays free of frameworks (brief §3),
+  so use cases are bound by hand in `UseCaseBindings`.
+- `SheetViewModel` needs the character id: screens call `sheetViewModelFactory.create(id)` (assisted injection).
+- `optionalBindingBehavior = REQUIRE_OPTIONAL_BINDING`: several constructors default to `ContentLanguage()` for tests.
+  Without this option a missing binding would silently give a screen its own language instead of failing the build.
+- There is no global container. `HeroSheetApp` owns the Android graph and screens reach it through `LocalAppGraph` and
+  `graphViewModel { ... }`; Swift keeps it in `AppDependencies.graph`, which replaces `SharedFactory`.
+
+**Consequences.** A Kotlin update needs a Metro release that supports it: check Metro's compatibility table first. A new use
+case needs a line in `UseCaseBindings`. `DataGraphTest` covers what the compiler cannot: which instances are shared.

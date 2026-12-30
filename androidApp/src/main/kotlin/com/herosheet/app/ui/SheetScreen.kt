@@ -58,7 +58,7 @@ fun SheetScreen(
     characterId: String,
     /** Null when the sheet is a pane next to the character list (wide layout): no Back button. */
     onBack: (() -> Unit)?,
-    viewModel: SheetViewModel = koinViewModelOf(key = "sheet:$characterId", characterId),
+    viewModel: SheetViewModel = graphViewModel("sheet:$characterId") { sheetViewModelFactory.create(characterId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }

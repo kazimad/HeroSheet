@@ -39,14 +39,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.herosheet.domain.engine.ChoiceInfo
 import com.herosheet.domain.engine.ContentIndex
-import org.koin.core.context.GlobalContext
-import org.koin.core.parameter.parametersOf
 
 /** Icon-only "back" button for toolbars. */
 @Composable
@@ -56,16 +50,6 @@ fun BackIconButton(onClick: () -> Unit) {
 
 /** Minimum touch target for table-side use (AGENT_PROMPT: large targets for counters). */
 val TouchTarget = 48.dp
-
-@Composable
-inline fun <reified T : ViewModel> koinViewModelOf(key: String? = null, vararg params: Any): T =
-    viewModel(
-        key = key,
-        factory =
-            viewModelFactory {
-                initializer { GlobalContext.get().get<T>(parameters = { parametersOf(*params) }) }
-            },
-    )
 
 @Composable
 fun Section(

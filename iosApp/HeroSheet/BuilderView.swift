@@ -6,7 +6,7 @@ struct BuilderView: View {
     let onCreated: (String) -> Void
 
     @StateObject private var box: ViewModelBox<BuilderViewModel, BuilderUiState> = {
-        let vm = SharedFactory.shared.builderViewModel()
+        let vm = AppDependencies.graph.builderViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
 

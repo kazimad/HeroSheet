@@ -3,13 +3,13 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var box: ViewModelBox<ContentBootstrap, ContentState> = {
-        let bootstrap = SharedFactory.shared.contentBootstrap()
+        let bootstrap = AppDependencies.graph.contentBootstrap
         bootstrap.start()
         return ViewModelBox(bootstrap, flow: bootstrap.state)
     }()
 
     @StateObject private var startup: ViewModelBox<StartupViewModel, StartupState> = {
-        let vm = SharedFactory.shared.startupViewModel()
+        let vm = AppDependencies.graph.startupViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
 

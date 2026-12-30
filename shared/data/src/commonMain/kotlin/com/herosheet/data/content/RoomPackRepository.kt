@@ -9,6 +9,9 @@ import com.herosheet.domain.model.Ruleset
 import com.herosheet.domain.repository.PackImportResult
 import com.herosheet.domain.repository.PackInfo
 import com.herosheet.domain.repository.PackRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.json.JsonArray
@@ -19,6 +22,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 
 /** Pack management: switching packs on and off, removing private ones, and importing pack bundles. */
+@Inject
+@SingleIn(AppScope::class)
 class RoomPackRepository(
     private val dao: ContentDao,
     private val importer: ContentImporter,

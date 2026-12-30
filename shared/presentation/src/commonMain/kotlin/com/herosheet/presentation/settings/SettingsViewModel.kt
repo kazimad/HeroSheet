@@ -10,6 +10,7 @@ import com.herosheet.domain.usecase.ObserveThemeMode
 import com.herosheet.domain.usecase.SetKeepScreenOn
 import com.herosheet.domain.usecase.SetLanguage
 import com.herosheet.domain.usecase.SetThemeMode
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -23,6 +24,7 @@ data class SettingsUiState(
     val language: AppLanguage? = null,
 )
 
+@Inject
 class SettingsViewModel(
     observeKeepScreenOn: ObserveKeepScreenOn,
     private val setKeepScreenOn: SetKeepScreenOn,

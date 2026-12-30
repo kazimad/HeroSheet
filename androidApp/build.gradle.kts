@@ -1,6 +1,9 @@
+import dev.zacsweers.metro.gradle.OptionalBindingBehavior
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinCompose)
+    alias(libs.plugins.metro)
     alias(libs.plugins.ktlint)
 }
 
@@ -38,6 +41,12 @@ android {
     }
 }
 
+// A constructor default is used only where `@OptionalBinding` says so; otherwise a missing binding fails the build instead of
+// silently creating a second instance (ADR-035).
+metro {
+    optionalBindingBehavior.set(OptionalBindingBehavior.REQUIRE_OPTIONAL_BINDING)
+}
+
 dependencies {
     implementation(project(":shared:presentation"))
     implementation(project(":shared:data"))
@@ -50,7 +59,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
-    implementation(libs.koin.android)
     implementation(libs.androidx.window)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

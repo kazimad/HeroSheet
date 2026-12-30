@@ -47,13 +47,13 @@
 - `domain` не зависит ни от чего, кроме `core` и kotlinx (coroutines, serialization).
 - `data` → `domain`. `presentation` → `domain`. UI → `presentation`.
 - Use cases — по одному на действие: `CreateCharacter`, `LevelUp`, `ApplyChoice`, `ComputeCharacterSheet`, `TakeLongRest`, `TakeShortRest`, `SpendResource`, `ChangeHp`, `PrepareSpells`, `GetAvailableOptions(choice)` и т. д.
-- DI — **Koin** (поддерживает KMP).
+- DI — **Metro** (compile-time граф, поддерживает KMP; ADR-035 заменил Koin). `domain` не знает о DI.
 - Сериализация — `kotlinx.serialization`.
 - Для iOS: обёртки над `StateFlow`, удобные для SwiftUI (например, SKIE или KMP-NativeCoroutines — выбери одно, запиши в ADR).
 
 ### Версии
 
-Используй актуальные **стабильные** версии Kotlin, Compose, Room (KMP-поддержка, `BundledSQLiteDriver`), Koin. Зафиксируй их в `gradle/libs.versions.toml`. Не используй alpha/beta, если стабильной версии достаточно.
+Используй актуальные **стабильные** версии Kotlin, Compose, Room (KMP-поддержка, `BundledSQLiteDriver`), Metro. Зафиксируй их в `gradle/libs.versions.toml`. Не используй alpha/beta, если стабильной версии достаточно.
 
 ## 4. Данные
 
@@ -114,7 +114,7 @@
 
 ## 8. Этапы и критерии готовности
 
-1. **Каркас.** KMP-проект, модули, Koin, Room с `BundledSQLiteDriver`, пустые экраны на Compose и SwiftUI, keep-screen-on на обеих платформах, CI-задачи `./gradlew check` и сборка iOS framework. *Готово, когда:* оба приложения запускаются в эмуляторе/симуляторе, экран не гаснет.
+1. **Каркас.** KMP-проект, модули, DI, Room с `BundledSQLiteDriver`, пустые экраны на Compose и SwiftUI, keep-screen-on на обеих платформах, CI-задачи `./gradlew check` и сборка iOS framework. *Готово, когда:* оба приложения запускаются в эмуляторе/симуляторе, экран не гаснет.
 2. **Движок + домен.** Модели, формулы, вычисление листа, все тесты из §5 зелёные на эталонных JSON из `docs/data-model/examples`.
 3. **Контент-пайплайн + импорт в БД.** Конвертер 5e-database 2024 → наши пакеты; импорт в Room; `report.md`. *Готово, когда:* в БД 12 классов, 12 подклассов, 9 видов, 4 предыстории, 17 черт, ~339 заклинаний; повторный запуск не переимпортирует.
 4. **Character Builder + Sheet + Level Up + Rests** на обеих платформах.

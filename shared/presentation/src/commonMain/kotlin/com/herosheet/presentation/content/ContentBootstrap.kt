@@ -1,6 +1,9 @@
 package com.herosheet.presentation.content
 
 import com.herosheet.data.content.ContentImporter
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +23,8 @@ sealed interface ContentState {
 }
 
 /** Imports the bundled packs on start-up (a no-op when versions are unchanged) and reports progress to the UI. */
+@Inject
+@SingleIn(AppScope::class)
 class ContentBootstrap(
     private val importer: ContentImporter,
 ) {

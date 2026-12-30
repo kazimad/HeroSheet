@@ -43,7 +43,7 @@ import com.herosheet.presentation.settings.SettingsViewModel
 @Composable
 fun SettingsScreen(
     settingsViewModel: SettingsViewModel,
-    packsViewModel: PacksViewModel = koinViewModelOf(),
+    packsViewModel: PacksViewModel = graphViewModel { packsViewModel() },
 ) {
     val settings by settingsViewModel.state.collectAsStateWithLifecycle()
     val packs by packsViewModel.state.collectAsStateWithLifecycle()

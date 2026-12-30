@@ -9,6 +9,9 @@ import com.herosheet.domain.model.ContentPack
 import com.herosheet.domain.repository.ContentRepository
 import com.herosheet.domain.settings.AppLanguage
 import com.herosheet.domain.settings.ContentLanguage
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,6 +21,8 @@ import kotlinx.coroutines.withContext
  * Builds the engine's [ContentIndex] from the database, applying patches of the requested packs only. Content text is
  * translated into the [language] when the packs carry a translation (ADR-030).
  */
+@Inject
+@SingleIn(AppScope::class)
 class RoomContentRepository(
     private val dao: ContentDao,
     private val language: ContentLanguage = ContentLanguage(),

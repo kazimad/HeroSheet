@@ -3,7 +3,7 @@ import SwiftUI
 
 struct CompendiumView: View {
     @StateObject private var box: ViewModelBox<CompendiumViewModel, CompendiumUiState> = {
-        let vm = SharedFactory.shared.compendiumViewModel()
+        let vm = AppDependencies.graph.compendiumViewModel()
         vm.setStrings(strings: L10n.strings)
         return ViewModelBox(vm, flow: vm.state)
     }()

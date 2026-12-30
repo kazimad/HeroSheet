@@ -4,12 +4,12 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @StateObject private var themeBox: ViewModelBox<SettingsViewModel, SettingsUiState> = {
-        let vm = SharedFactory.shared.settingsViewModel()
+        let vm = AppDependencies.graph.settingsViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
     private var viewModel: SettingsViewModel { themeBox.vm }
     @StateObject private var box: ViewModelBox<PacksViewModel, PacksUiState> = {
-        let vm = SharedFactory.shared.packsViewModel()
+        let vm = AppDependencies.graph.packsViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
     @State private var importing = false

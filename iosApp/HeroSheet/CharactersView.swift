@@ -3,7 +3,7 @@ import SwiftUI
 
 struct CharactersView: View {
     @StateObject private var box: ViewModelBox<CharactersViewModel, CharactersUiState> = {
-        let vm = SharedFactory.shared.charactersViewModel()
+        let vm = AppDependencies.graph.charactersViewModel()
         return ViewModelBox(vm, flow: vm.state)
     }()
     private var viewModel: CharactersViewModel { box.vm }

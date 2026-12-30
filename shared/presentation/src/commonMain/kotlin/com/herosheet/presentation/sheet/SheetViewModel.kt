@@ -28,6 +28,10 @@ import com.herosheet.domain.usecase.TakeShortRest
 import com.herosheet.presentation.i18n.Strings
 import com.herosheet.presentation.i18n.UiText
 import com.herosheet.presentation.i18n.toUiText
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.OptionalBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -148,8 +152,9 @@ data class SheetUiState(
     fun nameOf(id: String): String = index[id]?.name ?: id.substringAfterLast('/').replace('-', ' ')
 }
 
+@AssistedInject
 class SheetViewModel(
-    private val characterId: String,
+    @Assisted private val characterId: String,
     private val characters: CharacterRepository,
     private val content: ContentRepository,
     private val applyChoice: ApplyChoice,
@@ -160,9 +165,15 @@ class SheetViewModel(
     private val takeLongRest: TakeLongRest,
     private val levelUp: LevelUp,
     private val prepareSpells: PrepareSpells,
-    private val random: Random = Random.Default,
+    @OptionalBinding private val random: Random = Random.Default,
     language: ContentLanguage = ContentLanguage(),
 ) : ViewModel() {
+    /** The character is known only when a sheet opens, so screens make the view model through this factory. */
+    @AssistedFactory
+    fun interface Factory {
+        fun create(characterId: String): SheetViewModel
+    }
+
     private val mutable = MutableStateFlow(SheetUiState())
     val state: StateFlow<SheetUiState> = mutable
     private val lock = Mutex()

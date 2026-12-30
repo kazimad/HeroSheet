@@ -53,7 +53,7 @@ import com.herosheet.presentation.characters.CharactersViewModel
 fun CharactersScreen(
     onOpen: (String) -> Unit,
     onNew: () -> Unit,
-    viewModel: CharactersViewModel = koinViewModelOf(),
+    viewModel: CharactersViewModel = graphViewModel { charactersViewModel() },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var toDelete by remember { mutableStateOf<CharacterListItem?>(null) }

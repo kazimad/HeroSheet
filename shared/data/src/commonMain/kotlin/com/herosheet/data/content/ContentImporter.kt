@@ -14,6 +14,9 @@ import com.herosheet.domain.model.Entity
 import com.herosheet.domain.model.SpellDef
 import com.herosheet.domain.model.SpellListDef
 import com.herosheet.domain.model.SubclassDef
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -32,6 +35,8 @@ enum class ImportResult { IMPORTED, UNCHANGED }
  * Patches are stored as rows of type `patch` and applied when the index is built (ADR-013), so that disabling
  * a pack also withdraws its patches from other packs' entities.
  */
+@Inject
+@SingleIn(AppScope::class)
 class ContentImporter(
     private val source: ContentSource,
     private val dao: ContentDao,
