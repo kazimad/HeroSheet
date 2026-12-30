@@ -36,8 +36,8 @@
   /domain         — модели, интерфейсы репозиториев, use cases, ДВИЖОК ПРАВИЛ (чистый Kotlin, без зависимостей от Room/платформ)
   /data           — Room (entities, DAO, database), мапперы, реализация репозиториев, импорт контента в БД
   /presentation   — общие ViewModel / state holders (StateFlow), UI-state модели
-/androidApp       — Jetpack Compose UI, DI-инициализация, keep-screen-on
-/iosApp           — Xcode-проект, SwiftUI UI, подключение shared как framework
+/androidApp       — Jetpack Compose UI, DI-инициализация, keep-screen-on; внутри domain / data / presentation (ADR-036)
+/iosApp           — Xcode-проект, SwiftUI UI, подключение shared как framework; внутри Domain / Data / Presentation (ADR-036)
 /content-pipeline — JVM-утилита (НЕ в приложении): 5e-database → JSON-пакеты по нашей схеме
 /docs             — data-model, decisions.md
 ```

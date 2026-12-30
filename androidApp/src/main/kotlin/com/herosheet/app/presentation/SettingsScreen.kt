@@ -1,11 +1,10 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import com.herosheet.domain.settings.AppLanguage
 import com.herosheet.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.FlowRow
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.herosheet.domain.repository.PackInfo
@@ -49,12 +47,12 @@ fun SettingsScreen(
     val packs by packsViewModel.state.collectAsStateWithLifecycle()
     var about by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<PackInfo?>(null) }
-    val context = LocalContext.current
+    val packFileReader = LocalAppGraph.current.packFileReader
     val readFailed = stringResource(R.string.read_file_failed)
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                runCatching { readText(context, uri) }
+                runCatching { packFileReader.read(uri.toString()) }
                     .onSuccess(packsViewModel::importPack)
                     .onFailure { packsViewModel.importFailed(readFailed.format(it.message.orEmpty())) }
             }
@@ -143,21 +141,13 @@ fun SettingsScreen(
     }
 }
 
-private fun readText(
-    context: Context,
-    uri: android.net.Uri,
-): String =
-    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-        ?: error("The file could not be opened")
-
 @Composable
 private fun AboutScreen(
     attributions: List<Pair<String, String>>,
     packs: List<PackInfo>,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    val version = LocalAppGraph.current.appInfo.versionName
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BackIconButton(onBack)
         Text(stringResource(R.string.about_legal), style = MaterialTheme.typography.headlineMedium)

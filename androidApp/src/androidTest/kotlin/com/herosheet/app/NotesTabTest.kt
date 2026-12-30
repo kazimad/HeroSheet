@@ -11,7 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.herosheet.app.ui.NotesTab
+import com.herosheet.app.presentation.NotesTab
 import com.herosheet.domain.engine.ContentIndex
 import com.herosheet.domain.model.Ability
 import com.herosheet.domain.model.AbilityMethod

@@ -3,7 +3,7 @@
 ## Themes
 
 `ThemeMode` (System / Light / Dark) is a setting stored in DataStore and offered in *Settings → Theme*; the default
-follows the system. Android uses two fixed Material 3 palettes, the "Lantern" direction (`ui/Theme.kt`, `docs/design/lantern.md`), rather than wallpaper colours, so contrast
+follows the system. Android uses two fixed Material 3 palettes, the "Lantern" direction (`presentation/Theme.kt`, `docs/design/lantern.md`), rather than wallpaper colours, so contrast
 is the same on every phone; status/navigation bar icons follow the in-app choice. SwiftUI applies
 `preferredColorScheme` from the same setting.
 

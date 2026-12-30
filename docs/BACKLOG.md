@@ -233,9 +233,9 @@ skill bonuses, resistances, conditional bonuses.
 
 Direction, colour roles and screen list: [docs/design/lantern.md](design/lantern.md).
 
-- [x] Android theme: Lantern light/dark palettes, shapes, tabular figures, window background (`ui/Theme.kt`,
+- [x] Android theme: Lantern light/dark palettes, shapes, tabular figures, window background (`presentation/Theme.kt`,
   `res/values*/themes.xml`); neutral tonal buttons and muted unselected tabs. Checked on the emulator in both modes.
-- [x] Pinned combat strip on the sheet (`ui/CombatStrip.kt`): HP with Hit / Heal, AC, initiative, speed, proficiency,
+- [x] Pinned combat strip on the sheet (`presentation/CombatStrip.kt`): HP with Hit / Heal, AC, initiative, speed, proficiency,
   active conditions, inspiration. Collapses to one line on other tabs and once Main is scrolled; tap opens it. Wide layout:
   always open above the left pane. Conditions and exhaustion are set in a dialog from the strip; death saves stay on Main
   at 0 HP. Hit / Heal open an interim amount dialog (Damage / Heal / Temp HP; temp HP keeps the higher value).
@@ -243,15 +243,15 @@ Direction, colour roles and screen list: [docs/design/lantern.md](design/lantern
 - [ ] Connected UI smoke tests fail on the API 37 emulator before any UI step (`InputManager.getInstance` missing in
   the Espresso version used); same failure without these changes. Note: the connected run uninstalls the app, which
   wipes characters on the device. Update the test dependencies or run on API ≤ 36.
-- [x] HP keypad bottom sheet (`ui/HpKeypad.kt`), opened by Hit / Heal in the combat strip; replaces the interim
+- [x] HP keypad bottom sheet (`presentation/HpKeypad.kt`), opened by Hit / Heal in the combat strip; replaces the interim
   amount dialog. Damage / Heal / Temp HP, large keys (no system keyboard), +1/+5/+10, ½ for resistance, result preview
   (temp HP absorbs first; warnings for dropping to 0 and for instant death). Preview logic is shared
   (`presentation/sheet/HpChange.kt`, `HpChangeTest`). Checked on the emulator, also at font scale 2.0.
 - [ ] Concentration: not tracked yet, so the keypad shows no concentration save prompt (mockup has one).
-- [x] Main tab (`ui/MainTab.kt`): six ability tiles (modifier, score, saving throw; proficient saves in amber with a
+- [x] Main tab (`presentation/MainTab.kt`): six ability tiles (modifier, score, saving throw; proficient saves in amber with a
   dot) replace the ability cards and the separate Saving throws section. Skills keep the B-006 grouping by ability, split
   over two balanced columns; one column below 320 dp or at font scale ≥ 1.5. Checked on the emulator at 1.0 and 2.0.
-- [x] Spells tab (`ui/SpellsTab.kt`, moved out of `OtherTabs.kt`): save DC / attack / ability tiles per casting class,
+- [x] Spells tab (`presentation/SpellsTab.kt`, moved out of `OtherTabs.kt`): save DC / attack / ability tiles per casting class,
   slots as pips in the magic colour (tap a filled pip to spend, a hollow one to restore; 48 dp targets), filter + Manage
   in one row, cards with casting time, range, concentration / ritual / always-prepared tags and the effect
   ("2d8 radiant", "Ranged attack · 1d10 fire"); tap for the full text. Labels are shared
@@ -259,7 +259,7 @@ Direction, colour roles and screen list: [docs/design/lantern.md](design/lantern
 - [ ] Spell cards: saving throws are missing in the SRD bundle (`save` is null for most spells), so the effect shows
   damage and attack type only; map saves in the content pipeline.
 - [ ] Pact slots: still text only ("tracked on your table"); track them as pips too.
-- [x] Characters list (`ui/CharactersScreen.kt`): "Last played" (from `AppSettings.lastCharacterId`) above "All",
+- [x] Characters list (`presentation/CharactersScreen.kt`): "Last played" (from `AppSettings.lastCharacterId`) above "All",
   cards with monogram, class line and HP bar; HP max computed with the engine off the main thread
   (`CharactersViewModel`). Bottom bar and rail: icons (Person, Book, Settings) and amber selection. Checked on the
   emulator, folded and unfolded, light and dark.

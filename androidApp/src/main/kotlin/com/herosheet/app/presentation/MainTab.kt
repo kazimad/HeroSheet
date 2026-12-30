@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import com.herosheet.presentation.i18n.refName
 import com.herosheet.app.R

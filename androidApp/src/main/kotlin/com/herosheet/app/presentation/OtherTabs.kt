@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import androidx.compose.material3.CardDefaults
 import com.herosheet.presentation.sheet.inventoryRows

@@ -71,9 +71,7 @@ struct SettingsView: View {
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText]) { result in
                 switch result {
                 case .success(let url):
-                    let scoped = url.startAccessingSecurityScopedResource()
-                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                    if let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) {
+                    if let text = AppDependencies.packFileReader.text(at: url) {
                         vm.importPack(json: text)
                     } else {
                         vm.importFailed(message: tr("The file could not be read as UTF-8 text."))

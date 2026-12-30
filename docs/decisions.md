@@ -408,3 +408,24 @@ needs it. Metro is a Kotlin compiler plugin: a missing or duplicate binding fail
 
 **Consequences.** A Kotlin update needs a Metro release that supports it: check Metro's compatibility table first. A new use
 case needs a line in `UseCaseBindings`. `DataGraphTest` covers what the compiler cannot: which instances are shared.
+
+## ADR-036: Domain, Data and Presentation inside the apps
+
+**Context.** The shared modules follow Clean Architecture, but each app was one flat folder, and screens called the platform
+directly: the settings screen read the picked file and asked the package manager for the version.
+
+**Decision.** Each app has the same three layers, as packages on Android and folders on iOS:
+
+| Layer | Android (`com.herosheet.app`) | iOS (`iosApp/HeroSheet`) |
+|---|---|---|
+| Domain: what the app needs from the platform | `domain`: `PackFileReader`, `AppInfo` | `Domain`: `PackFileReader` |
+| Data: how the platform does it | `data`: `UriPackFileReader`, `PackageAppInfo`, `AndroidPlatformPaths` | `Data`: `SecurityScopedPackFileReader`, `StoragePaths` |
+| Presentation: screens, theme, UI language | `presentation` (was `ui`), with `MainActivity` | `Presentation` |
+
+- Presentation and data depend on domain, never on each other. `di` / `DI` and the app class (`HeroSheetApp`) connect them
+  and are the only place that knows all three.
+- The layers stay thin: rules, repositories and view models belong in the shared modules. Only code that needs a platform API
+  goes here.
+
+**Consequences.** The Android launcher activity is now `com.herosheet.app.presentation.MainActivity`; a home-screen icon placed
+by hand has to be added again after the update. Older ADRs and `docs/prompts` name the old paths.

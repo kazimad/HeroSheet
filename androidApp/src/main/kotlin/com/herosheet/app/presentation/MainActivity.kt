@@ -1,4 +1,4 @@
-package com.herosheet.app
+package com.herosheet.app.presentation
 
 import android.os.Bundle
 import android.util.Log
@@ -16,8 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.herosheet.app.ui.HeroSheetRoot
-import com.herosheet.app.ui.LocalAppGraph
+import com.herosheet.app.HeroSheetApp
 import com.herosheet.presentation.content.ContentState
 import com.herosheet.presentation.settings.SettingsViewModel
 import com.herosheet.presentation.startup.StartupViewModel

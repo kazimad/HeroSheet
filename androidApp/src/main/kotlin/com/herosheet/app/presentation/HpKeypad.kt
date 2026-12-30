@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import com.herosheet.app.R
 import androidx.compose.foundation.layout.fillMaxSize

@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable

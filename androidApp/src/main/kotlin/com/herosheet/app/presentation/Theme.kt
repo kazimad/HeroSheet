@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme

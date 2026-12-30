@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import com.herosheet.presentation.i18n.engineText
 import androidx.compose.foundation.layout.FlowRow

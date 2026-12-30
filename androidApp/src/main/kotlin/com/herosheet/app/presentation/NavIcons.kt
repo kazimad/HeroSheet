@@ -1,4 +1,4 @@
-package com.herosheet.app.ui
+package com.herosheet.app.presentation
 
 import androidx.compose.material.icons.materialIcon
 import androidx.compose.material.icons.materialPath
